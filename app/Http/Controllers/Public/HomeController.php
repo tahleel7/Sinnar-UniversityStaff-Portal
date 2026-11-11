@@ -1,0 +1,43 @@
+<?php
+
+namespace App\Http\Controllers\Public;
+
+use App\Http\Controllers\Controller;
+use App\Models\Department;
+use App\Models\FacultyMember;
+use App\Models\Publication;
+use App\Models\ResearchProject;
+
+class HomeController extends Controller
+{
+    public function index()
+    {
+        $stats = [
+            'faculty'      => FacultyMember::where('profile_status', 'published')->count(),
+            'departments'  => Department::where('is_active', true)->count(),
+            'publications' => Publication::where('verification_status', 'verified')->count(),
+            'projects'     => ResearchProject::where('status', '!=', 'cancelled')->count(),
+        ];
+
+        $featuredFaculty = FacultyMember::where('profile_status', 'published')
+            ->with(['academicRank', 'department', 'researchInterests'])
+            ->latest('published_at')
+            ->take(6)
+            ->get();
+
+        $departments = Department::where('is_active', true)
+            ->with('college')
+            ->withCount(['facultyMembers' => fn($q) => $q->where('profile_status', 'published')])
+            ->orderBy('name_ar')
+            ->get();
+
+        $recentPublications = Publication::where('verification_status', 'verified')
+            ->with('authors')
+            ->orderByDesc('publication_year')
+            ->orderByDesc('created_at')
+            ->take(5)
+            ->get();
+
+        return view('public.home', compact('stats', 'featuredFaculty', 'departments', 'recentPublications'));
+    }
+}
