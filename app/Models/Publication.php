@@ -89,6 +89,34 @@ class Publication extends Model
         });
     }
 
+    public function getIsVerifiedAttribute(): bool
+    {
+        return $this->verification_status === 'verified';
+    }
+
+    public function getFacultyMemberAttribute(): ?FacultyMember
+    {
+        return $this->facultyMembers->first() ?? $this->createdBy?->facultyMember;
+    }
+
+    public function getAuthorsTextAttribute(): string
+    {
+        if ($this->authors->isNotEmpty()) {
+            return $this->authors->map(function ($a) {
+                return app()->getLocale() === 'ar' ? ($a->author_name_ar ?: $a->author_name_en) : ($a->author_name_en ?: $a->author_name_ar);
+            })->filter()->join(', ');
+        }
+
+        $fm = $this->facultyMember;
+        if ($fm) {
+            $name = $fm->display_name;
+            $rank = app()->getLocale() === 'ar' ? $fm->academicRank?->name_ar : $fm->academicRank?->name_en;
+            return $rank ? "{$name} ({$rank})" : $name;
+        }
+
+        return '';
+    }
+
     public function getTitleAttribute(): string
     {
         return app()->getLocale() === 'ar' ? ($this->title_ar ?: $this->title_en) : ($this->title_en ?: $this->title_ar);

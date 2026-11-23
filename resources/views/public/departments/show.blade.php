@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', (app()->getLocale() === 'ar' ? $department->name_ar : $department->name_en) . ' — ' . (app()->getLocale() === 'ar' ? 'الأقسام الأكاديمية' : 'Department'))
+@section('title', (app()->getLocale() === 'ar' ? $department->name_ar : $department->name_en) . ' — ' . (app()->getLocale() === 'ar' ? 'البرامج الأكاديمية' : 'Academic Program'))
 
 @section('content')
 <div class="page-hero-banner">
@@ -7,7 +7,7 @@
         <div class="breadcrumbs">
             <a href="{{ route('public.home', ['locale' => app()->getLocale()]) }}"><i class="fas fa-home"></i> {{ app()->getLocale() === 'ar' ? 'الرئيسية' : 'Home' }}</a>
             <i class="fas fa-chevron-{{ app()->getLocale() === 'ar' ? 'left' : 'right' }}" style="font-size:.65rem; opacity:.7;"></i>
-            <a href="{{ route('public.departments.index', ['locale' => app()->getLocale()]) }}">{{ app()->getLocale() === 'ar' ? 'الأقسام الأكاديمية' : 'Departments' }}</a>
+            <a href="{{ route('public.departments.index', ['locale' => app()->getLocale()]) }}">{{ app()->getLocale() === 'ar' ? 'البرامج الأكاديمية' : 'Academic Programs' }}</a>
             <i class="fas fa-chevron-{{ app()->getLocale() === 'ar' ? 'left' : 'right' }}" style="font-size:.65rem; opacity:.7;"></i>
             <span>{{ app()->getLocale() === 'ar' ? $department->name_ar : $department->name_en }}</span>
         </div>
@@ -36,7 +36,7 @@
         <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:2rem;">
             <h2 style="font-size:1.45rem; font-weight:900; color:var(--primary-navy); display:flex; align-items:center; gap:.6rem;">
                 <i class="fas fa-users" style="color:var(--primary-gold);"></i>
-                <span>{{ app()->getLocale() === 'ar' ? 'أعضاء هيئة التدريس بالقسم' : 'Faculty Members in this Department' }}</span>
+                <span>{{ app()->getLocale() === 'ar' ? 'أعضاء هيئة التدريس بالبرنامج' : 'Faculty Members in this Program' }}</span>
                 <span style="font-size:1rem; font-weight:700; color:var(--text-muted);">({{ $faculty->count() }})</span>
             </h2>
         </div>
@@ -44,7 +44,7 @@
         @if($faculty->isEmpty())
         <div class="search-wrapper" style="text-align:center; padding:3.5rem;">
             <div style="font-size:3rem; margin-bottom:.75rem; color:var(--text-light);"><i class="fas fa-user-friends"></i></div>
-            <h3 style="color:var(--primary-navy); font-weight:800;">{{ app()->getLocale() === 'ar' ? 'لا يوجد أعضاء هيئة تدريس معتمدين في هذا القسم حالياً' : 'No verified faculty members in this department yet' }}</h3>
+            <h3 style="color:var(--primary-navy); font-weight:800;">{{ app()->getLocale() === 'ar' ? 'لا يوجد أعضاء هيئة تدريس معتمدين في هذا البرنامج حالياً' : 'No verified faculty members in this program yet' }}</h3>
         </div>
         @else
         <div class="grid-3">

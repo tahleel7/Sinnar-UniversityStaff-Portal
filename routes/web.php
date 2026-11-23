@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Faculty\DashboardController;
 use App\Http\Controllers\Faculty\ProfileController;
 use App\Http\Controllers\Faculty\PublicationFacultyController;
@@ -10,9 +11,12 @@ use App\Http\Controllers\Public\FacultyDirectoryController;
 use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\PublicationController;
 use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\AdminAccountController;
 use App\Http\Controllers\Admin\ReviewController;
 use App\Http\Controllers\Admin\FacultyManagementController;
 use App\Http\Controllers\Admin\AcademicStructureController;
+use App\Http\Controllers\Admin\ProgramCoordinatorController;
+use App\Http\Controllers\Faculty\ProgramCoordinatorFacultyController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -39,6 +43,11 @@ Route::get('/login', function () {
     return redirect()->route('login', ['locale' => session('locale', 'ar')]);
 });
 
+// Default redirect to Arabic forgot password
+Route::get('/forgot-password', function () {
+    return redirect()->route('password.request', ['locale' => session('locale', 'ar')]);
+});
+
 // ─── Bilingual Public Routes ───────────────────────────────────────────────
 Route::prefix('{locale}')->whereIn('locale', ['ar', 'en'])->group(function () {
 
@@ -55,8 +64,14 @@ Route::prefix('{locale}')->whereIn('locale', ['ar', 'en'])->group(function () {
     Route::post('/login', [AuthenticatedSessionController::class, 'store'])->name('login.store');
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 
+    // Password Reset
+    Route::get('/forgot-password', [PasswordResetController::class, 'create'])->name('password.request');
+    Route::post('/forgot-password', [PasswordResetController::class, 'store'])->name('password.email');
+    Route::get('/reset-password/{token}', [PasswordResetController::class, 'showResetForm'])->name('password.reset');
+    Route::post('/reset-password', [PasswordResetController::class, 'updatePassword'])->name('password.update');
+
     // Faculty Member Portal (authenticated)
-    Route::middleware(['auth', 'role:faculty_member,faculty_affairs,department_manager,research_admin,super_admin'])->prefix('portal')->name('faculty.')->group(function () {
+    Route::middleware(['auth', 'role:faculty_member,super_admin'])->prefix('portal')->name('faculty.')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
         // Profile management
@@ -94,11 +109,20 @@ Route::prefix('{locale}')->whereIn('locale', ['ar', 'en'])->group(function () {
 
         // Profile preview
         Route::get('/preview', [ProfileController::class, 'preview'])->name('profile.preview');
+
+        // Program Coordinator: Manage program faculty members
+        Route::get('/coordinator/faculty', [ProgramCoordinatorFacultyController::class, 'index'])->name('coordinator.members');
+        Route::post('/coordinator/faculty', [ProgramCoordinatorFacultyController::class, 'store'])->name('coordinator.members.store');
     });
 
-    // Admin / Staff Portal
-    Route::middleware(['auth', 'role:super_admin,faculty_affairs,department_manager,research_admin'])->prefix('admin')->name('admin.')->group(function () {
+    // Admin / Coordinator Portal
+    Route::middleware(['auth', 'role:super_admin,program_coordinator'])->prefix('admin')->name('admin.')->group(function () {
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+
+        // Admin Account Credentials & Security Settings
+        Route::get('/account', [AdminAccountController::class, 'edit'])->name('account.edit');
+        Route::put('/account/profile', [AdminAccountController::class, 'updateProfile'])->name('account.profile.update');
+        Route::put('/account/password', [AdminAccountController::class, 'updatePassword'])->name('account.password.update');
 
         // Review workflow
         Route::get('/reviews', [ReviewController::class, 'index'])->name('reviews.index');
@@ -108,9 +132,39 @@ Route::prefix('{locale}')->whereIn('locale', ['ar', 'en'])->group(function () {
 
         // Faculty management
         Route::get('/faculty', [FacultyManagementController::class, 'index'])->name('faculty.index');
+        Route::post('/faculty', [FacultyManagementController::class, 'store'])->name('faculty.store');
         Route::get('/faculty/{member}', [FacultyManagementController::class, 'show'])->name('faculty.show');
+        Route::put('/faculty/{member}', [FacultyManagementController::class, 'update'])->name('faculty.update');
+        Route::delete('/faculty/{member}', [FacultyManagementController::class, 'destroy'])->name('faculty.destroy');
 
-        // Academic structure
-        Route::get('/structure', [AcademicStructureController::class, 'index'])->name('structure.index');
+        // Super Admin ONLY: Program Coordinators and Academic Structure
+        Route::middleware(['role:super_admin'])->group(function () {
+            // Program Coordinators Management
+            Route::get('/coordinators', [ProgramCoordinatorController::class, 'index'])->name('coordinators.index');
+            Route::post('/coordinators', [ProgramCoordinatorController::class, 'store'])->name('coordinators.store');
+            Route::put('/coordinators/{department}', [ProgramCoordinatorController::class, 'update'])->name('coordinators.update');
+            Route::delete('/coordinators/{department}', [ProgramCoordinatorController::class, 'destroy'])->name('coordinators.destroy');
+
+            // Academic structure CRUD
+            Route::get('/structure', [AcademicStructureController::class, 'index'])->name('structure.index');
+            
+            // Departments (Academic Programs) CRUD
+            Route::post('/structure/department', [AcademicStructureController::class, 'storeDepartment'])->name('structure.department.store');
+            Route::put('/structure/department/{id}', [AcademicStructureController::class, 'updateDepartment'])->name('structure.department.update');
+            Route::delete('/structure/department/{id}', [AcademicStructureController::class, 'destroyDepartment'])->name('structure.department.destroy');
+            Route::get('/structure/department/{id}', fn($locale) => redirect()->route('admin.structure.index', ['locale' => $locale, 'tab' => 'programs']));
+
+            // Academic Ranks CRUD
+            Route::post('/structure/rank', [AcademicStructureController::class, 'storeRank'])->name('structure.rank.store');
+            Route::put('/structure/rank/{id}', [AcademicStructureController::class, 'updateRank'])->name('structure.rank.update');
+            Route::delete('/structure/rank/{id}', [AcademicStructureController::class, 'destroyRank'])->name('structure.rank.destroy');
+            Route::get('/structure/rank/{id}', fn($locale) => redirect()->route('admin.structure.index', ['locale' => $locale, 'tab' => 'ranks']));
+
+            // Specializations CRUD
+            Route::post('/structure/specialization', [AcademicStructureController::class, 'storeSpecialization'])->name('structure.specialization.store');
+            Route::put('/structure/specialization/{id}', [AcademicStructureController::class, 'updateSpecialization'])->name('structure.specialization.update');
+            Route::delete('/structure/specialization/{id}', [AcademicStructureController::class, 'destroySpecialization'])->name('structure.specialization.destroy');
+            Route::get('/structure/specialization/{id}', fn($locale) => redirect()->route('admin.structure.index', ['locale' => $locale, 'tab' => 'specializations']));
+        });
     });
 });

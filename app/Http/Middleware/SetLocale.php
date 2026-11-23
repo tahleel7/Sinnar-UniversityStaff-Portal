@@ -23,6 +23,7 @@ class SetLocale
         }
 
         App::setLocale($locale);
+        \Carbon\Carbon::setLocale($locale);
         session(['locale' => $locale]);
         URL::defaults(['locale' => $locale]);
 

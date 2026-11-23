@@ -1,4 +1,4 @@
-﻿@extends('layouts.faculty')
+@extends('layouts.faculty')
 @section('title', isset($employment) ? (app()->getLocale() === 'ar' ? 'تعديل الخبرة المهنية' : 'Edit Employment') : (app()->getLocale() === 'ar' ? 'إضافة خبرة مهنية' : 'Add Employment'))
 
 @section('content')
@@ -50,7 +50,7 @@
                     </div>
 
                     <div class="form-group">
-                        <label class="form-label">{{ app()->getLocale() === 'ar' ? 'القسم أو الكلية (عربي)' : 'Department / College (Arabic)' }}</label>
+                        <label class="form-label">{{ app()->getLocale() === 'ar' ? 'البرنامج الأكاديمي أو الكلية (عربي)' : 'Academic Program / College (Arabic)' }}</label>
                         <input type="text" name="department_ar" value="{{ old('department_ar', $employment->department_ar ?? '') }}" class="form-control" dir="rtl" placeholder="مثال: قسم علوم الحاسوب">
                     </div>
                     <div class="form-group">

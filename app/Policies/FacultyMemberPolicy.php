@@ -48,7 +48,7 @@ class FacultyMemberPolicy
 
     public function create(User $user): bool
     {
-        return $user->isFacultyAffairs();
+        return $user->isSuperAdmin() || $user->isProgramCoordinator() || $user->isFacultyAffairs();
     }
 
     public function update(User $user, FacultyMember $facultyMember): bool

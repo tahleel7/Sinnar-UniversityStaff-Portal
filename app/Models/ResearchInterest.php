@@ -18,7 +18,9 @@ class ResearchInterest extends Model
 
     public function facultyMembers(): BelongsToMany
     {
-        return $this->belongsToMany(FacultyMember::class, 'faculty_research_interests');
+        return $this->belongsToMany(FacultyMember::class, 'faculty_research_interests')
+            ->withPivot(['is_verified', 'verified_by_user_id', 'verified_at'])
+            ->withTimestamps();
     }
 
     public function getNameAttribute(): string

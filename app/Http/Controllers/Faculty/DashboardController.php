@@ -11,24 +11,32 @@ class DashboardController extends Controller
     {
         /** @var \App\Models\User $user */
         $user = auth()->user();
+
+        if ($user->isSuperAdmin() && !$user->facultyMember) {
+            return redirect()->route('admin.dashboard', ['locale' => app()->getLocale()]);
+        }
+
         $faculty = $user->facultyMember()->with([
-            'academicRank', 'department', 'researchInterests',
+            'academicRank', 'department', 'researchInterests', 'qualifications', 'employmentHistories', 'publications'
         ])->firstOrFail();
 
-        $pendingRequests   = $faculty->profileUpdateRequests()->where('status', 'submitted')->count();
-        $publicationCount  = $faculty->publications()->count();
-        $projectCount      = $faculty->researchProjects()->count();
-        $interestCount     = $faculty->researchInterests()->count();
+        // Dynamically compute live completion percentage from real database attributes
+        $completionPercentage = $faculty->calculateCompletionPercentage();
+        if ($faculty->completion_percentage !== $completionPercentage) {
+            $faculty->update(['completion_percentage' => $completionPercentage]);
+        }
 
-        $recentRequests = $faculty->profileUpdateRequests()
-            ->with('reviewedBy')
-            ->latest()
-            ->take(5)
-            ->get();
+        $pendingRequests    = $faculty->profileUpdateRequests()->whereIn('status', ['submitted', 'pending', 'under_review'])->count();
+        $publicationCount   = $faculty->publications()->count();
+        $qualificationCount = $faculty->qualifications()->count();
+        $employmentCount    = $faculty->employmentHistories()->count();
+        $interestCount      = $faculty->researchInterests()->count();
+        $identifierCount    = $faculty->academicIdentifiers()->count();
 
         return view('faculty.dashboard', compact(
             'faculty', 'pendingRequests', 'publicationCount',
-            'projectCount', 'interestCount', 'recentRequests'
+            'qualificationCount', 'employmentCount', 'interestCount', 'identifierCount',
+            'completionPercentage'
         ));
     }
 }

@@ -34,6 +34,7 @@ class FacultyMember extends Model
         'sub_specialization_ar',
         'sub_specialization_en',
         'photo_path',
+        'cv_path',
         'biography_ar',
         'biography_en',
         'profile_status',
@@ -87,9 +88,16 @@ class FacultyMember extends Model
         return $this->hasMany(EmploymentHistory::class)->orderBy('is_current', 'desc')->orderBy('start_date', 'desc');
     }
 
+    public function employmentHistory(): HasMany
+    {
+        return $this->employmentHistories();
+    }
+
     public function researchInterests(): BelongsToMany
     {
-        return $this->belongsToMany(ResearchInterest::class, 'faculty_research_interests');
+        return $this->belongsToMany(ResearchInterest::class, 'faculty_research_interests')
+            ->withPivot(['is_verified', 'verified_by_user_id', 'verified_at'])
+            ->withTimestamps();
     }
 
     public function academicIdentifiers(): HasMany
@@ -174,13 +182,38 @@ class FacultyMember extends Model
 
     public function getPhotoUrlAttribute(): string
     {
-        if ($this->photo_path && file_exists(public_path('storage/' . $this->photo_path))) {
-            return asset('storage/' . $this->photo_path);
+        if ($this->photo_path) {
+            if (file_exists(public_path('storage/' . $this->photo_path))) {
+                return asset('storage/' . $this->photo_path);
+            }
+            if (file_exists(public_path($this->photo_path))) {
+                return asset($this->photo_path);
+            }
+            if (\Illuminate\Support\Facades\Storage::disk('public')->exists($this->photo_path)) {
+                return asset('storage/' . $this->photo_path);
+            }
         }
 
-        // Professional SVG / Initials fallback
-        $name = urlencode($this->full_name_en ?: $this->full_name_ar);
-        return "https://ui-avatars.com/api/?name={$name}&background=0f2b48&color=ffffff&size=256";
+        // Clean name for initials fallback without academic titles
+        $name = $this->first_name_en && $this->last_name_en
+            ? trim($this->first_name_en . ' ' . $this->last_name_en)
+            : trim(preg_replace('/^(د\.|أ\.د\.|دكتور|بروفيسور)\s+/u', '', $this->full_name_ar));
+
+        $nameEncoded = urlencode($name);
+
+        // Smart Blue Theme shades (harmonized with the portal palette)
+        $themeShades = ['0284c7', '0369a1', '0284c7', '0ea5e9'];
+        $bg = $themeShades[($this->id ?? 1) % count($themeShades)];
+
+        return "https://ui-avatars.com/api/?name={$nameEncoded}&background={$bg}&color=ffffff&size=256&bold=true&font-size=0.42";
+    }
+
+    public function getCvUrlAttribute(): ?string
+    {
+        if (!$this->cv_path) {
+            return null;
+        }
+        return asset('storage/' . $this->cv_path);
     }
 
     public function calculateCompletionPercentage(): int

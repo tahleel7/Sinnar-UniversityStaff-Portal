@@ -1,4 +1,13 @@
-﻿@extends('layouts.app')
+@extends('layouts.app')
+
+@php
+    $member = $member ?? $faculty ?? null;
+    $qualifications = $qualifications ?? $member?->qualifications ?? collect();
+    $employment = $employment ?? $member?->employmentHistories ?? collect();
+    $publications = $publications ?? $member?->publications ?? collect();
+    $projects = $projects ?? $member?->projects ?? collect();
+    $identifiers = $identifiers ?? $member?->academicIdentifiers ?? collect();
+@endphp
 
 @section('title', (app()->getLocale() === 'ar' ? $member->full_name_ar : $member->full_name_en) . ' — ' . (app()->getLocale() === 'ar' ? 'الملف الأكاديمي — كلية الفجر للعلوم والتكنولوجيا' : 'Academic Profile — Al Fajr College'))
 @section('meta_description', app()->getLocale() === 'ar' ? ($member->biography_ar ? Str::limit($member->biography_ar, 160) : 'الملف الأكاديمي لـ ' . $member->full_name_ar) : ($member->biography_en ? Str::limit($member->biography_en, 160) : 'Academic profile of ' . $member->full_name_en))
@@ -299,6 +308,15 @@
                         </a>
                     @endforeach
                 </div>
+
+                @if($member->cv_path)
+                <div style="margin-top:1.15rem;">
+                    <a href="{{ asset('storage/' . $member->cv_path) }}" target="_blank" download style="display:inline-flex; align-items:center; gap:.65rem; background:linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color:#ffffff; padding:.65rem 1.45rem; border-radius:30px; font-weight:800; font-size:.88rem; text-decoration:none; box-shadow:0 6px 20px rgba(2,132,199,0.35); transition:all .25s ease;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 10px 24px rgba(2,132,199,0.45)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 6px 20px rgba(2,132,199,0.35)'">
+                        <i class="fas fa-file-arrow-down" style="font-size:1.05rem;"></i>
+                        <span>{{ app()->getLocale() === 'ar' ? 'تحميل السيرة الذاتية (CV)' : 'Download Curriculum Vitae (CV)' }}</span>
+                    </a>
+                </div>
+                @endif
             </div>
         </div>
     </div>
@@ -328,6 +346,15 @@
                     @if($projects->isNotEmpty())
                         <a href="#projects" class="profile-nav-item"><i class="fas fa-project-diagram"></i> {{ app()->getLocale() === 'ar' ? 'المشاريع البحثية' : 'Projects' }}</a>
                     @endif
+
+                    @if($member->cv_path)
+                    <div style="margin-top:1.25rem; padding-top:1.1rem; border-top:1px dashed #cbd5e1;">
+                        <a href="{{ asset('storage/' . $member->cv_path) }}" target="_blank" download style="display:flex; align-items:center; justify-content:center; gap:.5rem; width:100%; padding:.65rem 1rem; background:#f0f9ff; color:#0284c7; border:1.5px solid #bae6fd; border-radius:12px; font-weight:800; font-size:.85rem; text-decoration:none; transition:all .2s; box-shadow:0 2px 6px rgba(2,132,199,0.08);" onmouseover="this.style.background='#0284c7'; this.style.color='#ffffff'" onmouseout="this.style.background='#f0f9ff'; this.style.color='#0284c7'">
+                            <i class="fas fa-file-pdf" style="color:#ef4444; font-size:1.1rem;"></i>
+                            <span>{{ app()->getLocale() === 'ar' ? 'تحميل السيرة الذاتية (CV)' : 'Download CV' }}</span>
+                        </a>
+                    </div>
+                    @endif
                 </div>
             </aside>
 
@@ -335,8 +362,14 @@
             <main>
                 {{-- 1. Biography & Contact --}}
                 <section id="biography" class="profile-content-card">
-                    <div class="profile-card-head">
+                    <div class="profile-card-head" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
                         <h2><i class="fas fa-user-tie"></i> {{ app()->getLocale() === 'ar' ? 'السيرة الذاتية ومعلومات الاتصال' : 'Biography & Contact Info' }}</h2>
+                        @if($member->cv_path)
+                            <a href="{{ asset('storage/' . $member->cv_path) }}" target="_blank" download class="btn btn-sm" style="background:#f0f9ff; color:#0284c7; border:1.5px solid #bae6fd; font-weight:800; font-size:.84rem; padding:.45rem 1.15rem; border-radius:20px; text-decoration:none; display:inline-flex; align-items:center; gap:.5rem; transition:all .2s;" onmouseover="this.style.background='#0284c7'; this.style.color='#ffffff'" onmouseout="this.style.background='#f0f9ff'; this.style.color='#0284c7'">
+                                <i class="fas fa-download"></i>
+                                <span>{{ app()->getLocale() === 'ar' ? 'تحميل ملف الـ CV' : 'Download CV Document' }}</span>
+                            </a>
+                        @endif
                     </div>
                     <div class="profile-card-body">
                         @if($member->biography_ar || $member->biography_en)
@@ -355,21 +388,14 @@
                             </div>
                             @endif
 
-                            @if($member->office_location)
+                            @if($member->specialization_id || $member->sub_specialization_ar || $member->sub_specialization_en)
                             <div>
                                 <div style="font-size:.78rem; font-weight:800; color:var(--primary-blue-mid); text-transform:uppercase; margin-bottom:.3rem;">
-                                    <i class="fas fa-map-marker-alt"></i> {{ app()->getLocale() === 'ar' ? 'المكتب الجامعي' : 'Office Location' }}
+                                    <i class="fas fa-microscope"></i> {{ app()->getLocale() === 'ar' ? 'التخصص الدقيق المعتمد' : 'Specialization' }}
                                 </div>
-                                <span style="color:var(--text-dark); font-weight:700;">{{ $member->office_location }}</span>
-                            </div>
-                            @endif
-
-                            @if($member->sub_specialization_ar || $member->sub_specialization_en)
-                            <div>
-                                <div style="font-size:.78rem; font-weight:800; color:var(--primary-blue-mid); text-transform:uppercase; margin-bottom:.3rem;">
-                                    <i class="fas fa-microscope"></i> {{ app()->getLocale() === 'ar' ? 'التخصص الدقيق' : 'Sub-Specialization' }}
-                                </div>
-                                <span style="color:var(--text-dark); font-weight:700;">{{ app()->getLocale() === 'ar' ? $member->sub_specialization_ar : $member->sub_specialization_en }}</span>
+                                <span style="color:var(--text-dark); font-weight:800;">
+                                    {{ $member->specialization?->name ?? (app()->getLocale() === 'ar' ? $member->sub_specialization_ar : $member->sub_specialization_en) }}
+                                </span>
                             </div>
                             @endif
                         </div>
@@ -469,27 +495,52 @@
                     </div>
                     <div class="profile-card-body">
                         @foreach($publications as $pub)
-                        <div class="pub-item-card" style="margin-bottom:1.25rem;">
+                        <div class="pub-item-card" style="margin-bottom:1.25rem; padding:1.25rem; border-radius:14px; border:1px solid #e2e8f0; background:#ffffff; box-shadow:0 2px 10px rgba(0,0,0,0.02);">
                             <div style="display:flex; align-items:center; justify-content:space-between; gap:.75rem; flex-wrap:wrap;">
-                                <span class="tag tag-navy">{{ $pub->type_label }}</span>
-                                <span style="font-size:1.15rem; font-weight:900; color:var(--primary-navy);">{{ $pub->publication_year }}</span>
+                                <div style="display:flex; align-items:center; gap:.5rem;">
+                                    <span class="tag tag-navy" style="background:#0f2942; color:#ffffff; font-weight:800; font-size:.76rem; border-radius:6px; padding:.25rem .7rem;">
+                                        {{ $pub->type_label }}
+                                    </span>
+                                </div>
+                                <span style="font-size:1.15rem; font-weight:900; color:var(--primary-navy); background:#f0f5fa; padding:.15rem .7rem; border-radius:8px; border:1px solid #e2e8f0;">
+                                    {{ $pub->publication_year }}
+                                </span>
                             </div>
-                            <h3 style="font-size:1.1rem; font-weight:800; color:var(--primary-navy); line-height:1.4;">
-                                {{ app()->getLocale() === 'ar' && $pub->title_ar ? $pub->title_ar : $pub->title_en }}
+
+                            <h3 style="font-size:1.12rem; font-weight:900; color:var(--primary-navy); line-height:1.45; margin-top:.45rem; margin-bottom:.4rem;">
+                                {{ app()->getLocale() === 'ar' && $pub->title_ar ? $pub->title_ar : ($pub->title_en ?: $pub->title_ar) }}
                             </h3>
+
+                            {{-- Author Details (Name & Academic Rank) --}}
+                            <div style="font-size:.86rem; color:#0284c7; font-weight:800; display:flex; align-items:center; gap:.4rem; margin-bottom:.45rem; flex-wrap:wrap;">
+                                <i class="fas fa-user-graduate" style="color:#0284c7;"></i>
+                                <span>{{ $member->display_name }}</span>
+                                <span style="color:#94a3b8;">—</span>
+                                <span style="color:#475569; font-weight:700;">{{ $member->academicRank?->name_ar }}</span>
+                            </div>
+
                             @if($pub->journal_or_conference_name)
-                                <div style="font-size:.9rem; color:var(--text-muted); font-style:italic;">
-                                    {{ $pub->journal_or_conference_name }}
+                                <div style="font-size:.88rem; color:var(--text-muted); font-style:italic; margin-bottom:.45rem; display:flex; align-items:center; gap:.35rem;">
+                                    <i class="fas fa-newspaper" style="font-size:.75rem; color:#0284c7;"></i>
+                                    <span>{{ $pub->journal_or_conference_name }}</span>
                                 </div>
                             @endif
-                            @if($pub->doi)
-                                <div style="margin-top:.35rem;">
-                                    <a href="https://doi.org/{{ $pub->doi }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">
-                                        <i class="fas fa-external-link-alt"></i>
+
+                            <div style="display:flex; align-items:center; gap:.5rem; margin-top:.6rem; flex-wrap:wrap;">
+                                @if($pub->doi)
+                                    <a href="https://doi.org/{{ $pub->doi }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" style="font-size:.78rem; font-weight:800; border-radius:8px; padding:.3rem .75rem; display:inline-flex; align-items:center; gap:.35rem;">
+                                        <i class="fas fa-external-link-alt" style="font-size:.7rem;"></i>
                                         <span>DOI: {{ $pub->doi }}</span>
                                     </a>
-                                </div>
-                            @endif
+                                @endif
+
+                                @if($pub->publisher_url)
+                                    <a href="{{ $pub->publisher_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" style="font-size:.78rem; font-weight:800; border-radius:8px; padding:.3rem .75rem; display:inline-flex; align-items:center; gap:.35rem;">
+                                        <i class="fas fa-link" style="font-size:.7rem;"></i>
+                                        <span>{{ app()->getLocale() === 'ar' ? 'رابط البحث' : 'View Paper' }}</span>
+                                    </a>
+                                @endif
+                            </div>
                         </div>
                         @endforeach
                     </div>

@@ -33,4 +33,9 @@ class ApprovalComment extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    public function commenter(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
 }

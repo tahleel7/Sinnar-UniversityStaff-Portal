@@ -15,7 +15,7 @@ class ResearchAndPublicationSeeder extends Seeder
     {
         $tarig = FacultyMember::where('slug', 'tarig-omer')->first();
         $fatima = FacultyMember::where('slug', 'fatima-al-zahra')->first();
-        $researchAdmin = User::where('email', 'research@fajr.edu.sd')->first();
+        $adminUser = User::where('email', 'admin@fajr.edu.sd')->first();
 
         if (!$tarig) {
             return;
@@ -40,7 +40,7 @@ class ResearchAndPublicationSeeder extends Seeder
                 'repository_url' => 'https://repository.fajr.edu.sd/handle/123456789/101',
                 'language' => 'en',
                 'verification_status' => 'verified',
-                'verified_by_user_id' => $researchAdmin?->id,
+                'verified_by_user_id' => $adminUser?->id,
                 'verified_at' => now()->subMonths(6),
                 'created_by_user_id' => $tarig->user_id,
             ]
@@ -88,7 +88,7 @@ class ResearchAndPublicationSeeder extends Seeder
                 'repository_url' => 'https://repository.fajr.edu.sd/handle/123456789/102',
                 'language' => 'en',
                 'verification_status' => 'verified',
-                'verified_by_user_id' => $researchAdmin?->id,
+                'verified_by_user_id' => $adminUser?->id,
                 'verified_at' => now()->subMonths(2),
                 'created_by_user_id' => $tarig->user_id,
             ]
@@ -140,7 +140,7 @@ class ResearchAndPublicationSeeder extends Seeder
                     'repository_url' => 'https://repository.fajr.edu.sd/handle/123456789/201',
                     'language' => 'en',
                     'verification_status' => 'verified',
-                    'verified_by_user_id' => $researchAdmin?->id,
+                    'verified_by_user_id' => $adminUser?->id,
                     'verified_at' => now()->subMonths(4),
                     'created_by_user_id' => $fatima->user_id,
                 ]

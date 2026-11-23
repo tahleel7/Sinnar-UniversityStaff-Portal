@@ -88,21 +88,6 @@ class User extends Authenticatable
         return $this->hasRole('super_admin');
     }
 
-    public function isFacultyAffairs(): bool
-    {
-        return $this->hasRole(['super_admin', 'faculty_affairs']);
-    }
-
-    public function isDepartmentManager(): bool
-    {
-        return $this->hasRole(['super_admin', 'department_manager']);
-    }
-
-    public function isResearchAdmin(): bool
-    {
-        return $this->hasRole(['super_admin', 'research_admin']);
-    }
-
     public function isFacultyMember(): bool
     {
         return $this->hasRole('faculty_member');
@@ -110,7 +95,55 @@ class User extends Authenticatable
 
     public function canReviewProfiles(): bool
     {
-        return $this->hasRole(['super_admin', 'faculty_affairs', 'department_manager']);
+        return $this->isSuperAdmin();
+    }
+
+    public function isFacultyAffairs(): bool
+    {
+        return $this->isSuperAdmin();
+    }
+
+    public function isDepartmentManager(): bool
+    {
+        return $this->isSuperAdmin() 
+            || $this->hasRole('program_coordinator') 
+            || Department::where('manager_user_id', $this->id)->exists();
+    }
+
+    public function isProgramCoordinator(): bool
+    {
+        return $this->isSuperAdmin() 
+            || $this->hasRole('program_coordinator') 
+            || Department::where('manager_user_id', $this->id)->exists();
+    }
+
+    public function managedDepartments(): HasMany
+    {
+        return $this->hasMany(Department::class, 'manager_user_id');
+    }
+
+    public function managedDepartment(): ?Department
+    {
+        return $this->getManagedDepartmentsList()->first();
+    }
+
+    public function getManagedDepartmentsList()
+    {
+        $depts = $this->managedDepartments;
+        if ($depts->isEmpty() && $this->hasRole('program_coordinator') && $this->facultyMember?->department) {
+            return collect([$this->facultyMember->department]);
+        }
+        return $depts;
+    }
+
+    public function getManagedDepartmentIds(): array
+    {
+        return $this->getManagedDepartmentsList()->pluck('id')->all();
+    }
+
+    public function isResearchAdmin(): bool
+    {
+        return $this->isSuperAdmin();
     }
 
     public function getPrimaryRoleAttribute(): ?Role

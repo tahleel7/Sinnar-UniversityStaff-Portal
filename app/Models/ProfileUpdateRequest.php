@@ -19,6 +19,7 @@ class ProfileUpdateRequest extends Model
         'submission_notes',
         'submitted_at',
         'reviewed_at',
+        'read_at',
         'reviewed_by_user_id',
         'review_decision_notes',
     ];
@@ -28,6 +29,7 @@ class ProfileUpdateRequest extends Model
         return [
             'submitted_at' => 'datetime',
             'reviewed_at' => 'datetime',
+            'read_at' => 'datetime',
         ];
     }
 

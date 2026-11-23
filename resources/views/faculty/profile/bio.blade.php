@@ -1,16 +1,19 @@
 @extends('layouts.faculty')
-@section('title', app()->getLocale() === 'ar' ? 'السيرة الذاتية والتخصص — بوابة أعضاء هيئة التدريس' : 'Biography & Specialization — Faculty Portal')
+@section('title', app()->getLocale() === 'ar' ? 'السيرة الذاتية وملف الـ CV — بوابة أعضاء هيئة التدريس' : 'Biography & CV — Faculty Portal')
 
 @section('content')
-<div style="max-width:960px; margin: 0 auto;">
+<div style="max-width:960px; margin: 0 auto; padding-bottom: 3rem;">
     <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1.75rem; flex-wrap:wrap; gap:1rem;">
         <div>
             <h1 style="font-size:1.6rem; font-weight:900; color:var(--primary-navy); margin-bottom:.3rem; display:flex; align-items:center; gap:.6rem;">
-                <i class="fas fa-align-left" style="color:var(--primary-gold);"></i>
-                <span>{{ app()->getLocale() === 'ar' ? 'السيرة الذاتية والتخصص الدقيق' : 'Biography & Sub-Specialization' }}</span>
+                <i class="fas fa-file-lines" style="color:#0284c7;"></i>
+                <span>{{ app()->getLocale() === 'ar' ? 'السيرة الذاتية وملف الـ CV المرفق' : 'Biography & Curriculum Vitae (CV)' }}</span>
             </h1>
             <p style="color:var(--text-muted); font-size:.92rem; margin:0;">
-                {{ app()->getLocale() === 'ar' ? 'اكتب نبذة أكاديمية متكاملة تبرز مسيرتك العلمية والبحثية للزوار والباحثين.' : 'Describe your academic path, expertise, and scholarly achievements.' }}
+                {{ app()->getLocale() === 'ar' 
+                    ? 'اكتب نبذة أكاديمية متكاملة وارفع ملف سيرتك الذاتية (CV) ليتمكن الزوار والباحثون من تحميله مباشرة من صفحتك الشخصية.' 
+                    : 'Write your academic biography and upload your downloadable CV document for visitors and researchers.' 
+                }}
             </p>
         </div>
         <a href="{{ route('faculty.profile.show', ['locale' => app()->getLocale()]) }}" class="btn btn-outline">
@@ -19,69 +22,178 @@
         </a>
     </div>
 
-    <form action="{{ route('faculty.profile.bio.update', ['locale' => app()->getLocale()]) }}" method="POST">
+    <form action="{{ route('faculty.profile.bio.update', ['locale' => app()->getLocale()]) }}" method="POST" enctype="multipart/form-data">
         @csrf
         @method('PUT')
 
         {{-- 1. Arabic Biography Card --}}
-        <div class="fajr-card" style="margin-bottom:1.75rem;">
-            <div class="fajr-card-header">
-                <h2><i class="fas fa-paragraph"></i> {{ app()->getLocale() === 'ar' ? 'السيرة الذاتية (باللغة العربية)' : 'Biography (Arabic)' }}</h2>
+        <div class="fajr-card" style="margin-bottom:1.75rem; border-radius:20px;">
+            <div class="fajr-card-header" style="padding:1.15rem 1.5rem;">
+                <h2 style="font-size:1.05rem; font-weight:800; color:#071527; display:flex; align-items:center; gap:.5rem;">
+                    <i class="fas fa-paragraph" style="color:#0284c7;"></i>
+                    <span>{{ app()->getLocale() === 'ar' ? 'السيرة الذاتية (باللغة العربية)' : 'Biography (Arabic)' }}</span>
+                </h2>
             </div>
-            <div class="fajr-card-body">
+            <div class="fajr-card-body" style="padding:1.5rem;">
                 <div class="form-group" style="margin-bottom:0;">
-                    <label class="form-label">{{ app()->getLocale() === 'ar' ? 'النبذة الأكاديمية والمهنية' : 'Academic & Professional Biography' }}</label>
-                    <textarea name="biography_ar" rows="7" class="form-control" dir="rtl"
+                    <label class="form-label" style="font-weight:800; color:#1e293b; margin-bottom:.35rem;">
+                        {{ app()->getLocale() === 'ar' ? 'النبذة الأكاديمية والمهنية' : 'Academic & Professional Biography' }}
+                    </label>
+                    <textarea name="biography_ar" rows="6" class="form-control" dir="rtl" style="border-radius:12px; font-family:inherit; font-size:.92rem; line-height:1.7;"
                         placeholder="{{ app()->getLocale() === 'ar' ? 'اكتب هنا نبذة شاملة عن اهتماماتك الأكاديمية، خلفيتك التدريسية، وأبرز إنجازاتك العلمية...' : 'Write your academic biography in Arabic...' }}">{{ old('biography_ar', $faculty->biography_ar) }}</textarea>
-                    <div class="form-hint">{{ app()->getLocale() === 'ar' ? 'ستظهر هذه النبذة في صدارة ملفك الأكاديمي العام.' : 'This text will be prominently featured on your public page.' }}</div>
-                    @error('biography_ar')<div class="form-error">{{ $message }}</div>@enderror
+                    <div class="form-hint" style="color:#64748b; font-size:.8rem; margin-top:.4rem;">
+                        <i class="fas fa-circle-info" style="color:#0284c7;"></i>
+                        {{ app()->getLocale() === 'ar' ? 'ستظهر هذه النبذة في صدارة ملفك الأكاديمي العام أمام الزوار والطلاب.' : 'This text will be prominently featured on your public page.' }}
+                    </div>
+                    @error('biography_ar')<div class="form-error" style="color:#dc2626; font-size:.82rem; margin-top:.3rem;">{{ $message }}</div>@enderror
                 </div>
             </div>
         </div>
 
         {{-- 2. English Biography Card --}}
-        <div class="fajr-card" style="margin-bottom:1.75rem;">
-            <div class="fajr-card-header">
-                <h2><i class="fas fa-globe"></i> {{ app()->getLocale() === 'ar' ? 'السيرة الذاتية (باللغة الإنجليزية)' : 'Biography (English)' }}</h2>
+        <div class="fajr-card" style="margin-bottom:1.75rem; border-radius:20px;">
+            <div class="fajr-card-header" style="padding:1.15rem 1.5rem;">
+                <h2 style="font-size:1.05rem; font-weight:800; color:#071527; display:flex; align-items:center; gap:.5rem;">
+                    <i class="fas fa-globe" style="color:#0284c7;"></i>
+                    <span>{{ app()->getLocale() === 'ar' ? 'السيرة الذاتية (باللغة الإنجليزية)' : 'Biography (English)' }}</span>
+                </h2>
             </div>
-            <div class="fajr-card-body">
+            <div class="fajr-card-body" style="padding:1.5rem;">
                 <div class="form-group" style="margin-bottom:0;">
-                    <label class="form-label">Biography & Overview (English)</label>
-                    <textarea name="biography_en" rows="7" class="form-control" dir="ltr"
+                    <label class="form-label" style="font-weight:800; color:#1e293b; margin-bottom:.35rem;">
+                        Biography & Overview (English)
+                    </label>
+                    <textarea name="biography_en" rows="6" class="form-control" dir="ltr" style="border-radius:12px; font-family:inherit; font-size:.92rem; line-height:1.7;"
                         placeholder="Provide an overview of your academic background, teaching experience, and research contributions in English...">{{ old('biography_en', $faculty->biography_en) }}</textarea>
-                    <div class="form-hint">Displayed to international visitors when viewing your profile in English.</div>
-                    @error('biography_en')<div class="form-error">{{ $message }}</div>@enderror
+                    <div class="form-hint" style="color:#64748b; font-size:.8rem; margin-top:.4rem;">
+                        <i class="fas fa-circle-info" style="color:#0284c7;"></i>
+                        Displayed to international visitors and researchers when viewing your profile in English.
+                    </div>
+                    @error('biography_en')<div class="form-error" style="color:#dc2626; font-size:.82rem; margin-top:.3rem;">{{ $message }}</div>@enderror
                 </div>
             </div>
         </div>
 
-        {{-- 3. Sub-Specialization Card --}}
-        <div class="fajr-card" style="margin-bottom:2rem;">
-            <div class="fajr-card-header">
-                <h2><i class="fas fa-microscope"></i> {{ app()->getLocale() === 'ar' ? 'التخصص الدقيق والمجال العلمي' : 'Sub-Specialization & Scientific Field' }}</h2>
+        {{-- 3. CV Document Upload & Download Card --}}
+        <div class="fajr-card" style="margin-bottom:1.75rem; border-radius:20px; border:1.5px solid #bae6fd;">
+            <div class="fajr-card-header" style="padding:1.15rem 1.5rem; background:linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);">
+                <h2 style="font-size:1.05rem; font-weight:900; color:#071527; display:flex; align-items:center; gap:.55rem;">
+                    <i class="fas fa-file-pdf" style="color:#0284c7; font-size:1.15rem;"></i>
+                    <span>{{ app()->getLocale() === 'ar' ? 'ملف السيرة الذاتية المرفق (CV Document)' : 'Curriculum Vitae (CV) File' }}</span>
+                </h2>
+                <span class="badge" style="background:#0284c7; color:#ffffff; font-weight:800; padding:.3rem .75rem; border-radius:20px; font-size:.78rem;">
+                    {{ app()->getLocale() === 'ar' ? 'متاح للتحميل للزوار' : 'Downloadable for Public' }}
+                </span>
             </div>
-            <div class="fajr-card-body">
-                <div class="form-grid-2">
-                    <div class="form-group">
-                        <label class="form-label">{{ app()->getLocale() === 'ar' ? 'التخصص الدقيق (عربي)' : 'Sub-Specialization (Arabic)' }}</label>
-                        <input type="text" name="sub_specialization_ar" value="{{ old('sub_specialization_ar', $faculty->sub_specialization_ar) }}" class="form-control" dir="rtl" placeholder="{{ app()->getLocale() === 'ar' ? 'مثال: الذكاء الاصطناعي ومعالجة اللغات الطبيعية' : 'e.g. Artificial Intelligence & NLP' }}">
+            <div class="fajr-card-body" style="padding:1.5rem;">
+                
+                @if($faculty->cv_path)
+                {{-- Existing Uploaded CV Preview & Download --}}
+                <div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:14px; padding:1.15rem 1.35rem; margin-bottom:1.25rem; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem;">
+                    <div style="display:flex; align-items:center; gap:1rem;">
+                        <div style="width:48px; height:48px; border-radius:12px; background:#fee2e2; color:#dc2626; display:flex; align-items:center; justify-content:center; font-size:1.4rem; box-shadow:0 3px 8px rgba(220,38,38,0.15);">
+                            <i class="fas fa-file-pdf"></i>
+                        </div>
+                        <div>
+                            <div style="font-weight:900; color:#0f172a; font-size:.95rem;">
+                                {{ app()->getLocale() === 'ar' ? 'ملف السيرة الذاتية الحالي' : 'Active CV Document' }}
+                            </div>
+                            <div style="font-size:.8rem; color:#64748b; margin-top:.2rem;">
+                                {{ app()->getLocale() === 'ar' ? 'الملف متاح حالياً للزوار والباحثين للتنزيل مباشرة من صفحتك' : 'Currently downloadable by visitors on your public page' }}
+                            </div>
+                        </div>
                     </div>
-                    <div class="form-group">
-                        <label class="form-label">Sub-Specialization (English)</label>
-                        <input type="text" name="sub_specialization_en" value="{{ old('sub_specialization_en', $faculty->sub_specialization_en) }}" class="form-control" dir="ltr" placeholder="e.g. Artificial Intelligence & NLP">
+
+                    <div style="display:flex; align-items:center; gap:.75rem;">
+                        <a href="{{ asset('storage/' . $faculty->cv_path) }}" target="_blank" download class="btn btn-sm" style="background:#0284c7; color:#ffffff !important; padding:.55rem 1.15rem; border-radius:20px; font-weight:800; text-decoration:none; display:inline-flex; align-items:center; gap:.45rem; box-shadow:0 3px 10px rgba(2,132,199,0.3);">
+                            <i class="fas fa-download"></i>
+                            <span>{{ app()->getLocale() === 'ar' ? 'تحميل السيرة الذاتية' : 'Download CV' }}</span>
+                        </a>
+                        <label style="margin:0; font-size:.82rem; font-weight:700; color:#dc2626; cursor:pointer; display:inline-flex; align-items:center; gap:.35rem; background:#fff1f2; padding:.5rem .85rem; border-radius:20px; border:1px solid #fecdd3;">
+                            <input type="checkbox" name="remove_cv" value="1">
+                            <span>{{ app()->getLocale() === 'ar' ? 'حذف الملف' : 'Delete CV' }}</span>
+                        </label>
                     </div>
+                </div>
+                @endif
+
+                {{-- Upload Input --}}
+                <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label" style="font-weight:800; color:#1e293b; margin-bottom:.35rem;">
+                        {{ $faculty->cv_path 
+                            ? (app()->getLocale() === 'ar' ? 'رفع ملف سيرة ذاتية جديد للاستبدال:' : 'Upload New CV Document (Replace):') 
+                            : (app()->getLocale() === 'ar' ? 'اختر ملف السيرة الذاتية (CV):' : 'Select CV Document:') 
+                        }}
+                    </label>
+                    <input type="file" name="cv_file" accept=".pdf,.doc,.docx" class="form-control" style="border-radius:12px; padding:.55rem 1rem;">
+                    <div class="form-hint" style="color:#64748b; font-size:.8rem; margin-top:.4rem;">
+                        <i class="fas fa-circle-info" style="color:#0284c7;"></i>
+                        {{ app()->getLocale() === 'ar' 
+                            ? 'الصيغ المدعومة: PDF, DOC, DOCX (الحد الأقصى: 10 ميجابايت). يظهر زر التحميل في صفحة ملفك للزوار والباحثين.' 
+                            : 'Supported formats: PDF, DOC, DOCX (Max: 10MB). Download button will be displayed on your public page.' 
+                        }}
+                    </div>
+                    @error('cv_file')<div class="form-error" style="color:#dc2626; font-size:.82rem; margin-top:.3rem;">{{ $message }}</div>@enderror
+                </div>
+            </div>
+        </div>
+
+        {{-- 4. Verified Academic Specialization (Entered by Admin from Database) --}}
+        <div class="fajr-card" style="margin-bottom:2rem; border-radius:20px; border:1.5px solid #e2e8f0; background:#f8fafc;">
+            <div class="fajr-card-header" style="padding:1.15rem 1.5rem; background:#ffffff; border-bottom:1.5px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+                <h2 style="font-size:1.05rem; font-weight:800; color:#071527; display:flex; align-items:center; gap:.5rem;">
+                    <i class="fas fa-microscope" style="color:#0284c7;"></i>
+                    <span>{{ app()->getLocale() === 'ar' ? 'التخصص الأكاديمي المعتمد' : 'Verified Academic Specialization' }}</span>
+                </h2>
+                <span class="badge" style="background:#ecfdf5; color:#047857; border:1.5px solid #a7f3d0; font-weight:800; padding:.35rem .85rem; border-radius:20px; font-size:.8rem; display:inline-flex; align-items:center; gap:.35rem;">
+                    <i class="fas fa-check-circle"></i>
+                    <span>{{ app()->getLocale() === 'ar' ? 'معتمد من إدارة الكلية' : 'Admin Assigned' }}</span>
+                </span>
+            </div>
+            <div class="fajr-card-body" style="padding:1.5rem;">
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:1.25rem;">
+                    <div style="background:#ffffff; border:1.5px solid #e2e8f0; border-radius:14px; padding:1.1rem 1.25rem;">
+                        <div style="font-size:.78rem; font-weight:800; color:#0284c7; margin-bottom:.35rem; display:flex; align-items:center; gap:.4rem;">
+                            <i class="fas fa-award"></i>
+                            <span>{{ app()->getLocale() === 'ar' ? 'التخصص الدقيق المسجل' : 'Registered Specialization' }}</span>
+                        </div>
+                        <div style="font-size:1.1rem; font-weight:900; color:#071527;">
+                            {{ $faculty->specialization?->name ?? ($faculty->sub_specialization ?: (app()->getLocale() === 'ar' ? 'غير مسجل حالياً' : 'Not assigned')) }}
+                        </div>
+                    </div>
+
+                    <div style="background:#ffffff; border:1.5px solid #e2e8f0; border-radius:14px; padding:1.1rem 1.25rem;">
+                        <div style="font-size:.78rem; font-weight:800; color:#0284c7; margin-bottom:.35rem; display:flex; align-items:center; gap:.4rem;">
+                            <i class="fas fa-graduation-cap"></i>
+                            <span>{{ app()->getLocale() === 'ar' ? 'البرنامج الأكاديمي التابع له' : 'Academic Program' }}</span>
+                        </div>
+                        <div style="font-size:1.02rem; font-weight:800; color:#071527;">
+                            {{ $faculty->department?->name ?? (app()->getLocale() === 'ar' ? 'غير محدد' : 'Unassigned') }}
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top:1.25rem; padding:.9rem 1.2rem; background:#eff6ff; border:1px solid #bfdbfe; border-radius:12px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.75rem;">
+                    <div style="font-size:.83rem; color:#1e40af; font-weight:700; display:flex; align-items:center; gap:.5rem;">
+                        <i class="fas fa-info-circle" style="color:#0284c7;"></i>
+                        <span>{{ app()->getLocale() === 'ar' ? 'يتم تعيين التخصص الأكاديمي حصراً بواسطة إدارة الكلية' : 'Specialization is officially configured by the administration from registered database options.' }}</span>
+                    </div>
+                    <a href="{{ route('faculty.requests.index', ['locale' => app()->getLocale()]) }}" style="color:#0284c7; font-weight:800; font-size:.82rem; text-decoration:none; display:inline-flex; align-items:center; gap:.35rem;">
+                        <span>{{ app()->getLocale() === 'ar' ? 'طلب تغيير التخصص' : 'Request Change' }}</span>
+                        <i class="fas fa-chevron-left" style="font-size:.7rem;"></i>
+                    </a>
                 </div>
             </div>
         </div>
 
         {{-- Action Buttons --}}
         <div style="display:flex; align-items:center; gap:1rem; justify-content:flex-end;">
-            <a href="{{ route('faculty.dashboard', ['locale' => app()->getLocale()]) }}" class="btn btn-outline">
+            <a href="{{ route('faculty.dashboard', ['locale' => app()->getLocale()]) }}" class="btn btn-outline" style="border-radius:12px; padding:.75rem 1.6rem; font-weight:700;">
                 {{ app()->getLocale() === 'ar' ? 'إلغاء' : 'Cancel' }}
             </a>
-            <button type="submit" class="btn btn-navy" style="padding:.75rem 2rem; font-weight:800;">
+            <button type="submit" class="btn" style="background:linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color:#ffffff; padding:.75rem 2.2rem; font-weight:800; border-radius:12px; box-shadow:0 6px 18px rgba(2,132,199,0.35); border:none; display:inline-flex; align-items:center; gap:.6rem;">
                 <i class="fas fa-save"></i>
-                <span>{{ app()->getLocale() === 'ar' ? 'حفظ السيرة الذاتية' : 'Save Biography' }}</span>
+                <span>{{ app()->getLocale() === 'ar' ? 'حفظ وتحديث السيرة الذاتية' : 'Save Biography & CV' }}</span>
             </button>
         </div>
     </form>

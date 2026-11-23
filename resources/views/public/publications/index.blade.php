@@ -1,17 +1,21 @@
-﻿@extends('layouts.app')
+@extends('layouts.app')
 @section('title', app()->getLocale() === 'ar' ? 'الأبحاث والمنشورات العلمية — كلية الفجر للعلوم والتكنولوجيا' : 'Research & Publications — Al Fajr College')
 @section('meta_description', app()->getLocale() === 'ar' ? 'الأبحاث والمنشورات العلمية المحكمة لأعضاء هيئة التدريس في كلية الفجر للعلوم والتكنولوجيا' : 'Peer-reviewed publications and research by Al Fajr College faculty members')
 
 @section('content')
 <div class="page-hero-banner">
-    <div class="container">
+    <div class="container" style="max-width: 1560px; padding: 0 2.5rem; position: relative; z-index: 3;">
         <div class="breadcrumbs">
             <a href="{{ route('public.home', ['locale' => app()->getLocale()]) }}"><i class="fas fa-home"></i> {{ app()->getLocale() === 'ar' ? 'الرئيسية' : 'Home' }}</a>
             <i class="fas fa-chevron-{{ app()->getLocale() === 'ar' ? 'left' : 'right' }}" style="font-size:.65rem; opacity:.7;"></i>
             <span>{{ app()->getLocale() === 'ar' ? 'الأبحاث والمنشورات العلمية' : 'Research & Publications' }}</span>
         </div>
         <h1>{{ app()->getLocale() === 'ar' ? 'الأبحاث والمنشورات العلمية' : 'Scholarly Research & Publications' }}</h1>
-        <p>{{ app()->getLocale() === 'ar' ? 'استعرض الإنتاج العلمي والبحوث المحكمة المنشورة في المجلات والمؤتمرات الدولية بواسطة أعضاء هيئة التدريس.' : 'Explore peer-reviewed publications, articles, and conference proceedings by our faculty members.' }}</p>
+    </div>
+    <div class="page-hero-curve">
+        <svg viewBox="0 0 1440 60" preserveAspectRatio="none">
+            <path fill="var(--bg-light)" d="M0,32 C320,60 720,0 1440,36 L1440,60 L0,60 Z"></path>
+        </svg>
     </div>
 </div>
 
@@ -72,51 +76,83 @@
         @else
         <div style="display:flex; flex-direction:column; gap:1.25rem;">
             @foreach($publications as $pub)
-            <div class="pub-item-card">
+            <div class="pub-item-card" style="padding:1.4rem; border-radius:16px; border:1px solid #e2e8f0; background:#ffffff; box-shadow:0 3px 12px rgba(0,0,0,0.03); margin-bottom:1.25rem;">
                 <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:1rem; flex-wrap:wrap;">
                     <div style="display:flex; align-items:center; gap:.6rem; flex-wrap:wrap;">
-                        <span class="tag tag-navy">{{ $pub->type_label }}</span>
-                        @if($pub->is_peer_reviewed)
-                            <span class="badge badge-verified"><i class="fas fa-check-circle"></i> {{ app()->getLocale() === 'ar' ? 'محكّم' : 'Peer-reviewed' }}</span>
+                        <span class="tag tag-navy" style="background:#0f2942; color:#ffffff; font-weight:800; font-size:.76rem; border-radius:6px; padding:.25rem .7rem;">
+                            {{ $pub->type_label }}
+                        </span>
+                        @if($pub->verification_status === 'verified')
+                            <span class="badge badge-verified" style="background:#ecfdf5; color:#047857; border:1px solid #a7f3d0; font-weight:800; font-size:.74rem; border-radius:6px; padding:.2rem .6rem;">
+                                <i class="fas fa-check-circle"></i> {{ app()->getLocale() === 'ar' ? 'بحث معتمد ومحكّم' : 'Peer-reviewed & Verified' }}
+                            </span>
                         @endif
                     </div>
-                    <div style="font-size:1.35rem; font-weight:900; color:var(--primary-navy); background:#f0f5fa; padding:.2rem .8rem; border-radius:10px;">
+                    <div style="font-size:1.15rem; font-weight:900; color:var(--primary-navy); background:#f0f5fa; padding:.2rem .8rem; border-radius:8px; border:1px solid #e2e8f0;">
                         {{ $pub->publication_year }}
                     </div>
                 </div>
 
-                <h2 style="font-size:1.2rem; font-weight:800; color:var(--primary-navy); line-height:1.4; margin-top:.2rem;">
-                    {{ app()->getLocale() === 'ar' && $pub->title_ar ? $pub->title_ar : $pub->title_en }}
+                {{-- Paper Title --}}
+                <h2 style="font-size:1.2rem; font-weight:900; color:var(--primary-navy); line-height:1.45; margin-top:.45rem; margin-bottom:.55rem;">
+                    {{ app()->getLocale() === 'ar' && $pub->title_ar ? $pub->title_ar : ($pub->title_en ?: $pub->title_ar) }}
                 </h2>
 
-                <div style="font-size:.92rem; color:var(--primary-blue-mid); font-weight:700; display:flex; align-items:center; gap:.4rem;">
-                    <i class="fas fa-user-edit" style="font-size:.8rem;"></i>
-                    <span>{{ $pub->authors_text }}</span>
+                {{-- Author Info (Faculty Member + Academic Rank + Department) --}}
+                @php
+                    $fm = $pub->facultyMember;
+                @endphp
+                <div style="font-size:.9rem; color:#0284c7; font-weight:800; display:flex; align-items:center; gap:.5rem; margin-bottom:.5rem; flex-wrap:wrap;">
+                    <i class="fas fa-user-graduate" style="color:#0284c7;"></i>
+                    @if($fm)
+                        <a href="{{ route('public.faculty.show', ['locale' => app()->getLocale(), 'slug' => $fm->slug]) }}" style="color:#0284c7; text-decoration:none; font-weight:900;">
+                            {{ $fm->display_name }}
+                        </a>
+                        <span style="color:#94a3b8;">—</span>
+                        <span style="color:#475569; font-weight:700;">{{ $fm->academicRank?->name_ar }}</span>
+                        @if($fm->department)
+                            <span style="color:#94a3b8;">·</span>
+                            <span style="color:#64748b; font-weight:600;">{{ $fm->department->name_ar }}</span>
+                        @endif
+                    @elseif($pub->authors_text)
+                        <span>{{ $pub->authors_text }}</span>
+                    @endif
                 </div>
 
+                {{-- Journal or Conference Name --}}
                 @if($pub->journal_or_conference_name)
-                    <div style="font-size:.88rem; color:var(--text-muted); font-style:italic;">
-                        <i class="fas fa-book-reader" style="font-size:.75rem;"></i>
-                        {{ $pub->journal_or_conference_name }}
+                    <div style="font-size:.88rem; color:var(--text-muted); font-style:italic; margin-bottom:.5rem; display:flex; align-items:center; gap:.4rem;">
+                        <i class="fas fa-newspaper" style="font-size:.8rem; color:#0284c7;"></i>
+                        <span>{{ $pub->journal_or_conference_name }}</span>
                     </div>
                 @endif
 
-                <div style="display:flex; align-items:center; justify-content:space-between; margin-top:.5rem; padding-top:1rem; border-top:1px solid #edf2f7; flex-wrap:wrap; gap:.75rem;">
-                    @if($pub->facultyMember)
-                        <a href="{{ route('public.faculty.show', ['locale' => app()->getLocale(), 'slug' => $pub->facultyMember->slug]) }}" style="font-size:.88rem; font-weight:700; color:var(--primary-navy); text-decoration:none; display:inline-flex; align-items:center; gap:.4rem;">
-                            <i class="fas fa-user-circle" style="color:var(--primary-gold);"></i>
-                            <span>{{ app()->getLocale() === 'ar' ? $pub->facultyMember->full_name_ar : $pub->facultyMember->full_name_en }}</span>
+                {{-- Bottom Action Rail --}}
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-top:.6rem; padding-top:.9rem; border-top:1px solid #edf2f7; flex-wrap:wrap; gap:.75rem;">
+                    @if($fm)
+                        <a href="{{ route('public.faculty.show', ['locale' => app()->getLocale(), 'slug' => $fm->slug]) }}" style="font-size:.85rem; font-weight:800; color:var(--primary-navy); text-decoration:none; display:inline-flex; align-items:center; gap:.4rem;">
+                            <i class="fas fa-id-badge" style="color:var(--primary-gold);"></i>
+                            <span>{{ app()->getLocale() === 'ar' ? 'عرض السيرة الذاتية وملف الباحث' : 'View Faculty Profile' }}</span>
                         </a>
                     @else
                         <span></span>
                     @endif
 
-                    @if($pub->doi)
-                        <a href="https://doi.org/{{ $pub->doi }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">
-                            <i class="fas fa-external-link-alt"></i>
-                            <span>DOI: {{ $pub->doi }}</span>
-                        </a>
-                    @endif
+                    <div style="display:flex; align-items:center; gap:.5rem; flex-wrap:wrap;">
+                        @if($pub->doi)
+                            <a href="https://doi.org/{{ $pub->doi }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" style="font-size:.78rem; font-weight:800; border-radius:8px; padding:.3rem .75rem; display:inline-flex; align-items:center; gap:.35rem;">
+                                <i class="fas fa-external-link-alt" style="font-size:.7rem;"></i>
+                                <span>DOI: {{ $pub->doi }}</span>
+                            </a>
+                        @endif
+
+                        @if($pub->publisher_url)
+                            <a href="{{ $pub->publisher_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" style="font-size:.78rem; font-weight:800; border-radius:8px; padding:.3rem .75rem; display:inline-flex; align-items:center; gap:.35rem;">
+                                <i class="fas fa-link" style="font-size:.7rem;"></i>
+                                <span>{{ app()->getLocale() === 'ar' ? 'رابط البحث' : 'View Paper' }}</span>
+                            </a>
+                        @endif
+                    </div>
                 </div>
             </div>
             @endforeach

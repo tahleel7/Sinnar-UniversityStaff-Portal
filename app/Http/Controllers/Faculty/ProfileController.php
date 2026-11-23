@@ -28,6 +28,11 @@ class ProfileController extends Controller
         return view('faculty.profile.show', compact('faculty'));
     }
 
+    public function editAcademic()
+    {
+        return redirect()->route('faculty.profile.personal', ['locale' => app()->getLocale()]);
+    }
+
     // ── Personal Info ────────────────────────────────────────────────────────
 
     public function editPersonal()
@@ -41,42 +46,79 @@ class ProfileController extends Controller
         $faculty = $this->getFaculty();
 
         $validated = $request->validate([
-            'first_name_ar'      => ['required', 'string', 'max:60'],
-            'last_name_ar'       => ['required', 'string', 'max:60'],
-            'first_name_en'      => ['required', 'string', 'max:60'],
-            'last_name_en'       => ['required', 'string', 'max:60'],
             'middle_name_ar'     => ['nullable', 'string', 'max:60'],
             'middle_name_en'     => ['nullable', 'string', 'max:60'],
-            'title_ar'           => ['nullable', 'string', 'max:30'],
-            'title_en'           => ['nullable', 'string', 'max:30'],
-            'institutional_email'=> ['nullable', 'email', 'max:120'],
             'phone_office'       => ['nullable', 'string', 'max:30'],
             'office_location'    => ['nullable', 'string', 'max:120'],
-            'gender'             => ['nullable', 'in:male,female'],
             'photo'              => ['nullable', 'image', 'max:2048', 'mimes:jpeg,png,webp'],
+            'first_name_ar'      => ['sometimes', 'nullable', 'string', 'max:60'],
+            'last_name_ar'       => ['sometimes', 'nullable', 'string', 'max:60'],
+            'first_name_en'      => ['sometimes', 'nullable', 'string', 'max:60'],
+            'last_name_en'       => ['sometimes', 'nullable', 'string', 'max:60'],
+            'title_ar'           => ['sometimes', 'nullable', 'string', 'max:30'],
+            'title_en'           => ['sometimes', 'nullable', 'string', 'max:30'],
+            'gender'             => ['sometimes', 'nullable', 'in:male,female'],
         ]);
+
+        $updateData = [];
+
+        if ($request->has('middle_name_ar')) {
+            $updateData['middle_name_ar'] = $request->input('middle_name_ar');
+        }
+        if ($request->has('middle_name_en')) {
+            $updateData['middle_name_en'] = $request->input('middle_name_en');
+        }
+        if ($request->has('phone_office')) {
+            $updateData['phone_office'] = $request->input('phone_office');
+        }
+        if ($request->has('office_location')) {
+            $updateData['office_location'] = $request->input('office_location');
+        }
+
+        // Only update official names if explicitly provided
+        if ($request->filled('first_name_ar')) {
+            $updateData['first_name_ar'] = $request->input('first_name_ar');
+        }
+        if ($request->filled('last_name_ar')) {
+            $updateData['last_name_ar'] = $request->input('last_name_ar');
+        }
+        if ($request->filled('first_name_en')) {
+            $updateData['first_name_en'] = $request->input('first_name_en');
+        }
+        if ($request->filled('last_name_en')) {
+            $updateData['last_name_en'] = $request->input('last_name_en');
+        }
+        if ($request->filled('title_ar')) {
+            $updateData['title_ar'] = $request->input('title_ar');
+        }
+        if ($request->filled('title_en')) {
+            $updateData['title_en'] = $request->input('title_en');
+        }
+        if ($request->filled('gender')) {
+            $updateData['gender'] = $request->input('gender');
+        }
 
         // Handle photo upload
         if ($request->hasFile('photo')) {
             if ($faculty->photo_path) {
                 Storage::disk('public')->delete($faculty->photo_path);
             }
-            $validated['photo_path'] = $request->file('photo')->store('faculty/photos', 'public');
-        }
-        unset($validated['photo']);
-
-        // Regenerate slug if name changed
-        if ($validated['first_name_en'] !== $faculty->first_name_en || $validated['last_name_en'] !== $faculty->last_name_en) {
-            $baseSlug = Str::slug($validated['first_name_en'].' '.$validated['last_name_en']);
-            $validated['slug'] = $baseSlug;
+            $updateData['photo_path'] = $request->file('photo')->store('faculty/photos', 'public');
         }
 
-        $faculty->update($validated);
+        // Regenerate slug if English name changed
+        if (isset($updateData['first_name_en']) || isset($updateData['last_name_en'])) {
+            $first = $updateData['first_name_en'] ?? $faculty->first_name_en;
+            $last  = $updateData['last_name_en'] ?? $faculty->last_name_en;
+            $updateData['slug'] = Str::slug($first . ' ' . $last);
+        }
+
+        $faculty->update($updateData);
         $faculty->update(['completion_percentage' => $faculty->calculateCompletionPercentage()]);
 
         return redirect()
             ->route('faculty.profile.personal', ['locale' => app()->getLocale()])
-            ->with('success', app()->getLocale() === 'ar' ? 'تم حفظ البيانات الشخصية بنجاح.' : 'Personal information saved successfully.');
+            ->with('success', app()->getLocale() === 'ar' ? 'تم حفظ وتحديث البيانات بنجاح.' : 'Profile information updated successfully.');
     }
 
     // ── Biography ────────────────────────────────────────────────────────────
@@ -92,18 +134,36 @@ class ProfileController extends Controller
         $faculty = $this->getFaculty();
 
         $validated = $request->validate([
-            'biography_ar'          => ['nullable', 'string', 'max:5000'],
-            'biography_en'          => ['nullable', 'string', 'max:5000'],
-            'sub_specialization_ar' => ['nullable', 'string', 'max:200'],
-            'sub_specialization_en' => ['nullable', 'string', 'max:200'],
+            'biography_ar' => ['nullable', 'string', 'max:5000'],
+            'biography_en' => ['nullable', 'string', 'max:5000'],
+            'cv_file'      => ['nullable', 'file', 'mimes:pdf,doc,docx', 'max:10240'],
+            'remove_cv'    => ['nullable', 'boolean'],
         ]);
 
-        $faculty->update($validated);
+        $updateData = [
+            'biography_ar' => $validated['biography_ar'] ?? null,
+            'biography_en' => $validated['biography_en'] ?? null,
+        ];
+
+        // Handle CV file upload
+        if ($request->hasFile('cv_file')) {
+            if ($faculty->cv_path && Storage::disk('public')->exists($faculty->cv_path)) {
+                Storage::disk('public')->delete($faculty->cv_path);
+            }
+            $updateData['cv_path'] = $request->file('cv_file')->store('faculty/cvs', 'public');
+        } elseif ($request->boolean('remove_cv')) {
+            if ($faculty->cv_path && Storage::disk('public')->exists($faculty->cv_path)) {
+                Storage::disk('public')->delete($faculty->cv_path);
+            }
+            $updateData['cv_path'] = null;
+        }
+
+        $faculty->update($updateData);
         $faculty->update(['completion_percentage' => $faculty->calculateCompletionPercentage()]);
 
         return redirect()
             ->route('faculty.profile.bio', ['locale' => app()->getLocale()])
-            ->with('success', app()->getLocale() === 'ar' ? 'تم حفظ السيرة الذاتية بنجاح.' : 'Biography saved successfully.');
+            ->with('success', app()->getLocale() === 'ar' ? 'تم حفظ وتحديث السيرة الذاتية بنجاح.' : 'Biography & CV saved successfully.');
     }
 
     // ── Research Interests ───────────────────────────────────────────────────
@@ -123,23 +183,47 @@ class ProfileController extends Controller
             'interests' => ['nullable', 'string', 'max:2000'],
         ]);
 
-        // Parse comma-separated interests and sync
-        $faculty->researchInterests()->delete();
-
+        $interestIds = [];
         if (! empty($validated['interests'])) {
-            foreach (array_filter(array_map('trim', explode(',', $validated['interests']))) as $name) {
-                $faculty->researchInterests()->create([
-                    'name_ar' => $name,
-                    'name_en' => $name,
-                ]);
+            $rawNames = array_filter(array_map('trim', preg_split('/[,،]/u', $validated['interests'])));
+            foreach ($rawNames as $name) {
+                if (empty($name)) {
+                    continue;
+                }
+                $slug = Str::slug($name);
+                if (empty($slug)) {
+                    $slug = 'interest-' . substr(md5($name), 0, 8);
+                }
+                $interest = ResearchInterest::firstOrCreate(
+                    ['slug' => $slug],
+                    ['name_ar' => $name, 'name_en' => $name]
+                );
+                $interestIds[] = $interest->id;
             }
         }
 
+        // Preserve verified status of existing interests, and mark newly added ones as pending (is_verified = false)
+        $existingVerified = DB::table('faculty_research_interests')
+            ->where('faculty_member_id', $faculty->id)
+            ->where('is_verified', true)
+            ->pluck('research_interest_id')
+            ->toArray();
+
+        $syncData = [];
+        foreach ($interestIds as $id) {
+            $isAlreadyVerified = in_array($id, $existingVerified);
+            $syncData[$id] = [
+                'is_verified' => $isAlreadyVerified,
+                'verified_at' => $isAlreadyVerified ? now() : null,
+            ];
+        }
+
+        $faculty->researchInterests()->sync($syncData);
         $faculty->update(['completion_percentage' => $faculty->calculateCompletionPercentage()]);
 
         return redirect()
             ->route('faculty.interests', ['locale' => app()->getLocale()])
-            ->with('success', app()->getLocale() === 'ar' ? 'تم حفظ الاهتمامات البحثية.' : 'Research interests saved.');
+            ->with('success', app()->getLocale() === 'ar' ? 'تم حفظ الاهتمامات البحثية بنجاح.' : 'Research interests saved.');
     }
 
     // ── Academic Identifiers ─────────────────────────────────────────────────
@@ -172,7 +256,10 @@ class ProfileController extends Controller
 
     public function destroyIdentifier(string $locale, AcademicIdentifier $identifier)
     {
-        $this->authorize('delete', $identifier);
+        $faculty = $this->getFaculty();
+        if ($identifier->faculty_member_id !== $faculty->id && !auth()->user()->isSuperAdmin()) {
+            abort(403);
+        }
         $identifier->delete();
 
         return redirect()
@@ -182,8 +269,14 @@ class ProfileController extends Controller
 
     public function preview()
     {
-        $faculty = $this->getFaculty();
-        // Reuse the public profile show view
-        return view('public.faculty.show', compact('faculty'));
+        $member = $this->getFaculty();
+        $member->load(['academicRank', 'department.college', 'specialization', 'researchInterests']);
+        $qualifications = $member->qualifications()->orderByDesc('graduation_year')->get();
+        $employment     = $member->employmentHistories()->orderByDesc('start_date')->get();
+        $publications   = $member->publications()->with('authors')->orderByDesc('publication_year')->get();
+        $projects       = $member->projects()->orderByDesc('start_date')->get();
+        $identifiers    = $member->academicIdentifiers;
+
+        return view('public.faculty.show', compact('member', 'qualifications', 'employment', 'publications', 'projects', 'identifiers'));
     }
 }

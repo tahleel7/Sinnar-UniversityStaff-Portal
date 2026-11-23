@@ -13,31 +13,17 @@ class RoleAndPermissionSeeder extends Seeder
         $roles = [
             [
                 'name' => 'super_admin',
-                'label_ar' => 'المدير العام للنظام',
-                'label_en' => 'Super Administrator',
-                'description_ar' => 'صلاحيات كاملة تشمل إدارة النظام والمستخدمين والبيانات والسجلات.',
-                'description_en' => 'Full system access including configuration, users, and audit logs.',
+                'label_ar' => 'مدير النظام',
+                'label_en' => 'System Administrator',
+                'description_ar' => 'صلاحيات كاملة تشمل إدارة النظام والمستخدمين والبرامج الأكاديمية ومراجعة واعتماد الملفات.',
+                'description_en' => 'Full system access including configuration, users, programs, and profile approvals.',
             ],
             [
-                'name' => 'faculty_affairs',
-                'label_ar' => 'مسؤول شؤون الأساتذة',
-                'label_en' => 'Faculty Affairs Administrator',
-                'description_ar' => 'إنشاء حسابات الأساتذة، مراجعة وتحديث الملفات، وإدارة التعيينات.',
-                'description_en' => 'Manage faculty accounts, review profile changes, and handle employment status.',
-            ],
-            [
-                'name' => 'department_manager',
-                'label_ar' => 'رئيس القسم الأكاديمي',
-                'label_en' => 'Department Manager',
-                'description_ar' => 'متابعة أعضاء هيئة التدريس بالقسم ومراجعة التعديلات وإبداء الملاحظات.',
-                'description_en' => 'Oversee department faculty, review submitted profile changes, and add comments.',
-            ],
-            [
-                'name' => 'research_admin',
-                'label_ar' => 'مسؤول البحث العلمي',
-                'label_en' => 'Research Administrator',
-                'description_ar' => 'مراجعة وتوثيق الأبحاث والمشاريع البحثية والتحقق من المعرفات الرقمية.',
-                'description_en' => 'Review publications, verify DOIs, manage research projects and identifiers.',
+                'name' => 'program_coordinator',
+                'label_ar' => 'منسق البرنامج الأكاديمي',
+                'label_en' => 'Program Coordinator',
+                'description_ar' => 'إدارة أعضاء هيئة التدريس في البرنامج وإضافة حسابات الأساتذة ومتابعة ملفاتهم.',
+                'description_en' => 'Manage academic program faculty members, create accounts, and follow up.',
             ],
             [
                 'name' => 'faculty_member',
@@ -49,7 +35,7 @@ class RoleAndPermissionSeeder extends Seeder
         ];
 
         foreach ($roles as $roleData) {
-            Role::firstOrCreate(['name' => $roleData['name']], $roleData);
+            Role::updateOrCreate(['name' => $roleData['name']], $roleData);
         }
 
         $permissions = [
@@ -70,26 +56,22 @@ class RoleAndPermissionSeeder extends Seeder
 
         // Assign permissions to roles
         $superAdmin = Role::where('name', 'super_admin')->first();
-        $superAdmin->permissions()->sync(Permission::all());
+        if ($superAdmin) {
+            $superAdmin->permissions()->sync(Permission::all());
+        }
 
-        $affairsRole = Role::where('name', 'faculty_affairs')->first();
-        $affairsRole->permissions()->sync(
-            Permission::whereIn('name', ['create_faculty', 'review_profiles', 'approve_profiles', 'manage_structure'])->pluck('id')
-        );
-
-        $deptRole = Role::where('name', 'department_manager')->first();
-        $deptRole->permissions()->sync(
-            Permission::whereIn('name', ['review_profiles'])->pluck('id')
-        );
-
-        $researchRole = Role::where('name', 'research_admin')->first();
-        $researchRole->permissions()->sync(
-            Permission::whereIn('name', ['verify_publications', 'manage_research'])->pluck('id')
-        );
+        $coordinatorRole = Role::where('name', 'program_coordinator')->first();
+        if ($coordinatorRole) {
+            $coordinatorRole->permissions()->sync(
+                Permission::whereIn('name', ['create_faculty', 'edit_own_profile'])->pluck('id')
+            );
+        }
 
         $facultyRole = Role::where('name', 'faculty_member')->first();
-        $facultyRole->permissions()->sync(
-            Permission::whereIn('name', ['edit_own_profile'])->pluck('id')
-        );
+        if ($facultyRole) {
+            $facultyRole->permissions()->sync(
+                Permission::whereIn('name', ['edit_own_profile'])->pluck('id')
+            );
+        }
     }
 }

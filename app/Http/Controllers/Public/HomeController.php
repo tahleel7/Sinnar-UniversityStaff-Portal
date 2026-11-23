@@ -27,7 +27,10 @@ class HomeController extends Controller
 
         $departments = Department::where('is_active', true)
             ->with('college')
-            ->withCount(['facultyMembers' => fn($q) => $q->where('profile_status', 'published')])
+            ->withCount([
+                'facultyMembers' => fn($q) => $q->where('profile_status', 'published'),
+                'specializations'
+            ])
             ->orderBy('name_ar')
             ->get();
 
@@ -35,7 +38,7 @@ class HomeController extends Controller
             ->with('authors')
             ->orderByDesc('publication_year')
             ->orderByDesc('created_at')
-            ->take(5)
+            ->take(6)
             ->get();
 
         return view('public.home', compact('stats', 'featuredFaculty', 'departments', 'recentPublications'));

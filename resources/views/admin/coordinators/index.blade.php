@@ -1,0 +1,966 @@
+@extends('layouts.admin')
+@section('title', app()->getLocale() === 'ar' ? 'إدارة منسقي البرامج الأكاديمية' : 'Program Coordinators')
+@section('page-title', app()->getLocale() === 'ar' ? 'منسقو البرامج الأكاديمية' : 'Program Coordinators')
+
+@push('styles')
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+    tailwind.config = {
+        corePlugins: {
+            preflight: false,
+        }
+    }
+</script>
+<style>
+    .modal-backdrop {
+        position: fixed;
+        inset: 0;   
+        background: rgba(15, 23, 42, 0.75);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        z-index: 99999;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+    }
+    .modal-card {
+        background: #ffffff !important;
+        border-radius: 20px;
+        box-shadow: 0 25px 70px -15px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.1);
+        border: 1.5px solid #e2e8f0;
+        overflow: hidden;
+        animation: modalScaleUp 0.22s ease-out forwards;
+    }
+    @keyframes modalScaleUp {
+        from { opacity: 0; transform: scale(0.94) translateY(12px); }
+        to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .expert-input {
+        width: 100%;
+        height: 38px;
+        padding: 0.4rem 0.85rem;
+        font-size: 0.87rem;
+        color: #0f172a;
+        background: #ffffff !important;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 10px;
+        outline: none;
+        transition: all 0.18s ease;
+        box-sizing: border-box;
+    }
+    .expert-input:focus {
+        border-color: #0284c7 !important;
+        box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15) !important;
+    }
+    .expert-label {
+        display: block;
+        font-weight: 800;
+        font-size: 0.81rem;
+        color: #1e293b;
+        margin-bottom: 0.25rem;
+    }
+</style>
+@endpush
+
+@section('content')
+<div style="width:100%; max-width:1600px; margin:0 auto; padding:0.25rem 0.25rem;">
+
+    {{-- Flash Credentials Alert --}}
+    @if(session('new_coordinator_credentials'))
+    @php $cred = session('new_coordinator_credentials'); @endphp
+    <div style="background:linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%); border:2px solid #10b981; border-radius:18px; padding:1.5rem 1.75rem; margin-bottom:2rem; box-shadow:0 10px 30px rgba(16,185,129,0.15); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1.25rem;">
+        <div style="display:flex; align-items:center; gap:1rem;">
+            <div style="width:52px; height:52px; border-radius:14px; background:#10b981; color:#fff; display:flex; align-items:center; justify-content:center; font-size:1.5rem; flex-shrink:0;">
+                <i class="fas fa-key"></i>
+            </div>
+            <div>
+                <h3 style="margin:0 0 .3rem 0; font-size:1.15rem; font-weight:900; color:#065f46;">
+                    {{ app()->getLocale() === 'ar' ? 'تم إنشاء وتعيين منسق البرنامج بنجاح!' : 'Coordinator Account Created Successfully!' }}
+                </h3>
+                <p style="margin:0; font-size:.9rem; color:#047857; font-weight:700;">
+                    {{ app()->getLocale() === 'ar' ? 'يمكن للمنسق الدخول مباشرة إلى بوابته وإضافة أعضاء هيئة التدريس لبرنامجه عبر البيانات التالية:' : 'The coordinator can now log in and manage program faculty using these credentials:' }}
+                </p>
+                <div style="display:flex; align-items:center; gap:1.5rem; margin-top:.75rem; flex-wrap:wrap; font-size:.92rem;">
+                    <div style="background:#fff; padding:.35rem .85rem; border-radius:8px; border:1px solid #a7f3d0; color:#065f46;">
+                        <strong>{{ app()->getLocale() === 'ar' ? 'الاسم:' : 'Name:' }}</strong> {{ $cred['name'] }} ({{ $cred['program'] }})
+                    </div>
+                    <div style="background:#fff; padding:.35rem .85rem; border-radius:8px; border:1px solid #a7f3d0; color:#065f46;">
+                        <strong>{{ app()->getLocale() === 'ar' ? 'البريد:' : 'Email:' }}</strong> <span dir="ltr">{{ $cred['email'] }}</span>
+                    </div>
+                    <div style="background:#fff; padding:.35rem .85rem; border-radius:8px; border:1px solid #a7f3d0; color:#065f46;">
+                        <strong>{{ app()->getLocale() === 'ar' ? 'كلمة المرور:' : 'Password:' }}</strong> <code style="font-weight:900; color:#b91c1c; font-size:1rem;">{{ $cred['password'] }}</code>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button type="button" onclick="navigator.clipboard.writeText('البريد: {{ $cred['email'] }}\nكلمة المرور: {{ $cred['password'] }}'); alert('{{ app()->getLocale() === 'ar' ? 'تم نسخ بيانات الدخول!' : 'Credentials copied!' }}');" class="btn" style="background:#059669; color:#fff; font-weight:800; padding:.65rem 1.25rem; border-radius:10px; border:none; cursor:pointer;">
+            <i class="fas fa-copy"></i>
+            <span>{{ app()->getLocale() === 'ar' ? 'نسخ بيانات الدخول' : 'Copy Credentials' }}</span>
+        </button>
+    </div>
+    @endif
+
+    {{-- Page Header --}}
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:2rem; flex-wrap:wrap; gap:1rem;">
+        <div>
+            <h1 style="font-size:1.75rem; font-weight:900; color:#0f172a; margin:0 0 .35rem 0; display:flex; align-items:center; gap:.65rem;">
+                <i class="fas fa-user-tie" style="color:#0284c7;"></i>
+                <span>{{ app()->getLocale() === 'ar' ? 'منسقو البرامج الأكاديمية' : 'Academic Program Coordinators' }}</span>
+            </h1>
+            <p style="color:#64748b; font-size:.95rem; margin:0;">
+                {{ app()->getLocale() === 'ar' ? 'تعيين منسقي البرامج الأكاديمية ومنحهم صلاحية إدارة وإضافة أساتذة البرنامج ليدخلوا إلى بروفايلاتهم.' : 'Assign program coordinators with permissions to add faculty members and manage their programs.' }}
+            </p>
+        </div>
+
+        <button type="button" onclick="openCoordinatorModal()" class="btn" style="background:linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color:#ffffff; font-weight:800; font-size:.95rem; padding:.8rem 1.8rem; border-radius:14px; border:none; box-shadow:0 6px 20px rgba(2,132,199,0.35); cursor:pointer; display:inline-flex; align-items:center; gap:.6rem; transition:all .2s;">
+            <i class="fas fa-plus-circle"></i>
+            <span>{{ app()->getLocale() === 'ar' ? 'إضافة / تعيين منسق برنامج' : 'Assign Program Coordinator' }}</span>
+        </button>
+    </div>
+
+    {{-- Stats Row --}}
+    @php
+        $totalPrograms = $departments->count();
+        $assignedCount = $departments->whereNotNull('manager_user_id')->count();
+        $unassignedCount = $totalPrograms - $assignedCount;
+    @endphp
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:1.25rem; margin-bottom:2rem;">
+        <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:18px; padding:1.35rem 1.5rem; display:flex; align-items:center; gap:1.25rem; box-shadow:0 4px 12px rgba(0,0,0,0.03);">
+            <div style="width:52px; height:52px; border-radius:14px; background:#f0f9ff; color:#0284c7; display:flex; align-items:center; justify-content:center; font-size:1.5rem;">
+                <i class="fas fa-graduation-cap"></i>
+            </div>
+            <div>
+                <div style="font-size:1.85rem; font-weight:900; color:#0f172a; line-height:1;">{{ $totalPrograms }}</div>
+                <div style="color:#64748b; font-size:.85rem; font-weight:700; margin-top:.3rem;">{{ app()->getLocale() === 'ar' ? 'إجمالي البرامج الأكاديمية' : 'Total Programs' }}</div>
+            </div>
+        </div>
+
+        <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:18px; padding:1.35rem 1.5rem; display:flex; align-items:center; gap:1.25rem; box-shadow:0 4px 12px rgba(0,0,0,0.03);">
+            <div style="width:52px; height:52px; border-radius:14px; background:#ecfdf5; color:#059669; display:flex; align-items:center; justify-content:center; font-size:1.5rem;">
+                <i class="fas fa-user-check"></i>
+            </div>
+            <div>
+                <div style="font-size:1.85rem; font-weight:900; color:#059669; line-height:1;">{{ $assignedCount }}</div>
+                <div style="color:#64748b; font-size:.85rem; font-weight:700; margin-top:.3rem;">{{ app()->getLocale() === 'ar' ? 'برامج بمنسقين معتمدين' : 'Assigned Coordinators' }}</div>
+            </div>
+        </div>
+
+        <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:18px; padding:1.35rem 1.5rem; display:flex; align-items:center; gap:1.25rem; box-shadow:0 4px 12px rgba(0,0,0,0.03);">
+            <div style="width:52px; height:52px; border-radius:14px; background:{{ $unassignedCount > 0 ? '#fff1f2' : '#f8fafc' }}; color:{{ $unassignedCount > 0 ? '#e11d48' : '#94a3b8' }}; display:flex; align-items:center; justify-content:center; font-size:1.5rem;">
+                <i class="fas fa-triangle-exclamation"></i>
+            </div>
+            <div>
+                <div style="font-size:1.85rem; font-weight:900; color:{{ $unassignedCount > 0 ? '#e11d48' : '#0f172a' }}; line-height:1;">{{ $unassignedCount }}</div>
+                <div style="color:#64748b; font-size:.85rem; font-weight:700; margin-top:.3rem;">{{ app()->getLocale() === 'ar' ? 'برامج بحاجة لتعيين منسق' : 'Unassigned Programs' }}</div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Programs & Coordinators Table --}}
+    <div style="background:#ffffff; border-radius:20px; border:1px solid #e2e8f0; box-shadow:0 6px 24px rgba(0,0,0,0.04); overflow:hidden;">
+        <div style="padding:1.25rem 1.75rem; border-bottom:1px solid #f1f5f9; background:#fafbfc; display:flex; align-items:center; justify-content:space-between;">
+            <h2 style="margin:0; font-size:1.1rem; font-weight:900; color:#0f172a; display:flex; align-items:center; gap:.5rem;">
+                <i class="fas fa-list-check" style="color:#0284c7;"></i>
+                <span>{{ app()->getLocale() === 'ar' ? 'قائمة البرامج الأكاديمية والمنسقين المسؤولين' : 'Programs & Assigned Coordinators' }}</span>
+            </h2>
+        </div>
+
+        <div style="overflow-x:auto;">
+            <table style="width:100%; border-collapse:collapse; text-align:{{ app()->getLocale() === 'ar' ? 'right' : 'left' }};">
+                <thead>
+                    <tr style="background:#f8fafc; border-bottom:1.5px solid #e2e8f0; color:#475569; font-size:.84rem; font-weight:800; text-transform:uppercase;">
+                        <th style="padding:1rem 1.5rem;">{{ app()->getLocale() === 'ar' ? 'البرنامج الأكاديمي' : 'Academic Program' }}</th>
+                        <th style="padding:1rem 1.5rem;">{{ app()->getLocale() === 'ar' ? 'الكلية' : 'College' }}</th>
+                        <th style="padding:1rem 1.5rem;">{{ app()->getLocale() === 'ar' ? 'المنسق المسؤول' : 'Coordinator' }}</th>
+                        <th style="padding:1rem 1.5rem;">{{ app()->getLocale() === 'ar' ? 'بيانات التواصل' : 'Contact' }}</th>
+                        <th style="padding:1rem 1.5rem; text-align:center;">{{ app()->getLocale() === 'ar' ? 'أساتذة البرنامج' : 'Faculty Count' }}</th>
+                        <th style="padding:1rem 1.5rem; text-align:center;">{{ app()->getLocale() === 'ar' ? 'الإجراءات' : 'Actions' }}</th>
+                    </tr>
+                </thead>
+                <tbody style="divide-y:1px solid #f1f5f9; font-size:.92rem;">
+                    @forelse($departments as $dept)
+                    @php $mgr = $dept->manager; @endphp
+                    <tr style="border-bottom:1px solid #f1f5f9; transition:background .15s;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='#ffffff'">
+                        <td style="padding:1.25rem 1.5rem;">
+                            <div style="font-weight:900; color:#0f172a; font-size:.98rem;">{{ $dept->name_ar }}</div>
+                            <div style="color:#64748b; font-size:.82rem;" dir="ltr">{{ $dept->name_en }}</div>
+                        </td>
+
+                        <td style="padding:1.25rem 1.5rem;">
+                            <span style="font-weight:700; color:#334155;">{{ $dept->college?->name_ar }}</span>
+                        </td>
+
+                        <td style="padding:1.25rem 1.5rem;">
+                            @if($mgr)
+                            @php
+                                $mgrFac = $mgr->facultyMember;
+                                $parts = preg_split('/\s+/', trim($mgr->name));
+                                $fnameAr = $mgrFac?->first_name_ar ?? ($parts[0] ?? '');
+                                $lnameAr = $mgrFac?->last_name_ar ?? (isset($parts[1]) ? implode(' ', array_slice($parts, 1)) : '');
+                                $fnameEn = $mgrFac?->first_name_en ?? '';
+                                $lnameEn = $mgrFac?->last_name_en ?? '';
+                                $rankId = $mgrFac?->academic_rank_id ?? '';
+                                $gender = $mgrFac?->gender ?? 'male';
+                                $titleAr = $mgrFac?->title_ar ?? 'د.';
+                                $phone = $mgr->phone ?? ($mgrFac?->phone ?? '');
+                            @endphp
+                            <div style="display:flex; align-items:center; gap:.75rem;">
+                                <div style="width:40px; height:40px; border-radius:50%; background:#0284c7; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:.95rem;">
+                                    {{ Str::upper(Str::substr($mgr->name, 0, 1)) }}
+                                </div>
+                                <div>
+                                    <div style="font-weight:800; color:#0f172a;">{{ $mgr->name }}</div>
+                                    <span style="display:inline-block; font-size:.72rem; font-weight:800; background:#e0f2fe; color:#0369a1; padding:.15rem .5rem; border-radius:6px;">
+                                        {{ app()->getLocale() === 'ar' ? 'منسق معتمد' : 'Active Coordinator' }}
+                                    </span>
+                                </div>
+                            </div>
+                            @else
+                            <span style="display:inline-flex; align-items:center; gap:.4rem; color:#dc2626; font-size:.82rem; font-weight:700; background:#fee2e2; padding:.3rem .75rem; border-radius:8px;">
+                                <i class="fas fa-circle-exclamation"></i>
+                                <span>{{ app()->getLocale() === 'ar' ? 'غير معين' : 'Unassigned' }}</span>
+                            </span>
+                            @endif
+                        </td>
+
+                        <td style="padding:1.25rem 1.5rem;">
+                            @if($mgr)
+                            <div style="font-size:.85rem; color:#475569;" dir="ltr"><i class="fas fa-envelope" style="color:#0284c7; margin-right:4px;"></i> {{ $mgr->email }}</div>
+                            @if($mgr->phone)
+                            <div style="font-size:.82rem; color:#64748b; margin-top:2px;" dir="ltr"><i class="fas fa-phone" style="color:#059669; margin-right:4px;"></i> {{ $mgr->phone }}</div>
+                            @endif
+                            @else
+                            <span style="color:#94a3b8;">—</span>
+                            @endif
+                        </td>
+
+                        <td style="padding:1.25rem 1.5rem; text-align:center;">
+                            <span style="background:#f1f5f9; color:#0f172a; font-weight:800; font-size:.88rem; padding:.35rem .85rem; border-radius:12px; border:1px solid #e2e8f0;">
+                                {{ $dept->facultyMembers->count() }} {{ app()->getLocale() === 'ar' ? 'أعضاء' : 'Members' }}
+                            </span>
+                        </td>
+
+                        <td style="padding:1.25rem 1.5rem; text-align:center;">
+                            <div style="display:inline-flex; align-items:center; gap:.5rem;">
+                                @if($mgr)
+                                <button type="button" onclick='openEditCoordinatorModal({
+                                    deptId: {{ $dept->id }},
+                                    deptName: @json($dept->name_ar),
+                                    mgrName: @json($mgr->name),
+                                    email: @json($mgr->email),
+                                    phone: @json($phone),
+                                    fnameAr: @json($fnameAr),
+                                    lnameAr: @json($lnameAr),
+                                    fnameEn: @json($fnameEn),
+                                    lnameEn: @json($lnameEn),
+                                    rankId: @json($rankId),
+                                    gender: @json($gender),
+                                    titleAr: @json($titleAr)
+                                })' class="btn btn-sm" style="background:#0284c7; color:#fff; border-radius:10px; padding:.45rem .95rem; font-size:.84rem; font-weight:800; border:none; cursor:pointer; display:inline-flex; align-items:center; gap:.4rem; box-shadow:0 2px 8px rgba(2,132,199,0.25);" title="{{ app()->getLocale() === 'ar' ? 'تعديل / تغيير المنسق' : 'Edit Coordinator' }}">
+                                    <i class="fas fa-user-pen"></i>
+                                    <span>{{ app()->getLocale() === 'ar' ? 'تعديل المنسق' : 'Edit' }}</span>
+                                </button>
+
+                                <button type="button" onclick="openDeleteCoordinatorModal('{{ $dept->id }}', '{{ addslashes($dept->name_ar) }}', '{{ addslashes($mgr->name) }}', '{{ addslashes($mgr->email) }}')" class="btn btn-sm" style="background:#fee2e2; color:#dc2626; border-radius:10px; padding:.45rem .75rem; font-size:.88rem; border:none; cursor:pointer; transition:all .2s;" onmouseover="this.style.background='#fecaca'" onmouseout="this.style.background='#fee2e2'" title="{{ app()->getLocale() === 'ar' ? 'إلغاء التعيين / حذف' : 'Unassign' }}">
+                                    <i class="fas fa-trash-can"></i>
+                                </button>
+                                @else
+                                <button type="button" onclick="openAssignModalFor('{{ $dept->id }}', '{{ addslashes($dept->name_ar) }}')" class="btn btn-sm" style="background:#059669; color:#fff; border-radius:10px; padding:.45rem 1rem; font-size:.84rem; font-weight:800; border:none; cursor:pointer; display:inline-flex; align-items:center; gap:.4rem; box-shadow:0 2px 8px rgba(5,150,105,0.25);" title="{{ app()->getLocale() === 'ar' ? 'تعيين منسق للبرنامج' : 'Assign Coordinator' }}">
+                                    <i class="fas fa-user-plus"></i>
+                                    <span>{{ app()->getLocale() === 'ar' ? 'تعيين منسق' : 'Assign' }}</span>
+                                </button>
+                                @endif
+                            </div>
+                        </td>
+                    </tr>
+                    @empty
+                    <tr>
+                        <td colspan="6" style="padding:3rem; text-align:center; color:#64748b;">
+                            {{ app()->getLocale() === 'ar' ? 'لا توجد برامج أكاديمية مضافة حالياً.' : 'No academic programs available.' }}
+                        </td>
+                    </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{{-- ══════════════════════════════════════════════════════════════════════
+     MODAL 1: Add / Assign Program Coordinator (مودل تعيين / إضافة منسق برنامج)
+     ══════════════════════════════════════════════════════════════════════ --}}
+<div id="coordinatorModal" class="modal-backdrop" onclick="if(event.target === this) closeCoordinatorModal()">
+    <div class="modal-card" style="max-width:1140px; width:96%; max-height:96vh; display:flex; flex-direction:column; border-radius:20px; position:relative; overflow:hidden;">
+        
+        {{-- Modal Header --}}
+        <div style="background:linear-gradient(135deg, #f8fafc 0%, #f0f7ff 100%); padding:.85rem 1.6rem; border-bottom:1.5px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center; flex-shrink:0;">
+            <div style="display:flex; align-items:center; gap:.85rem;">
+                <div style="width:40px; height:40px; border-radius:12px; background:linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color:#ffffff; display:flex; align-items:center; justify-content:center; font-size:1.15rem; box-shadow:0 4px 14px rgba(2,132,199,0.3); flex-shrink:0;">
+                    <i class="fas fa-user-plus"></i>
+                </div>
+                <div>
+                    <h3 style="font-size:1.15rem; font-weight:900; color:#0f172a; margin:0 0 .15rem; font-family:'Cairo', sans-serif;">
+                        {{ app()->getLocale() === 'ar' ? 'تعيين منسق برنامج أكاديمي' : 'Assign Academic Program Coordinator' }}
+                    </h3>
+                    <p style="font-size:.78rem; color:#64748b; margin:0;">
+                        {{ app()->getLocale() === 'ar' ? 'تحديد البرنامج الشاغر وبيانات المنسق لمنحه صلاحية إدارة أساتذة البرنامج' : 'Select vacant academic program and set coordinator details' }}
+                    </p>
+                </div>
+            </div>
+            <button type="button" onclick="closeCoordinatorModal()" style="width:34px; height:34px; border-radius:50%; background:#e2e8f0; border:none; font-size:1.25rem; cursor:pointer; color:#475569; display:flex; align-items:center; justify-content:center; transition:all .2s ease;" onmouseover="this.style.background='#cbd5e1'; this.style.color='#0f172a'" onmouseout="this.style.background='#e2e8f0'; this.style.color='#475569'">&times;</button>
+        </div>
+
+        <form method="POST" action="{{ route('admin.coordinators.store', ['locale' => app()->getLocale()]) }}" style="padding:.9rem 1.6rem; background:#ffffff; display:flex; flex-direction:column; gap:.75rem; overflow-y:auto;">
+            @csrf
+
+            {{-- 1. Compact Top Bar: Program Selection & Assignment Mode in a Single Horizontal Row --}}
+            @php $unassignedDepts = $departments->whereNull('manager_user_id'); @endphp
+            <div style="background:#f8fafc; border:1.5px solid #e2e8f0; border-radius:14px; padding:.65rem 1.1rem; display:grid; grid-template-columns:1.2fr 1fr; gap:1.25rem; align-items:center;">
+                {{-- Target Vacant Program --}}
+                <div>
+                    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:.25rem;">
+                        <label class="expert-label" style="margin:0; font-size:.8rem; display:flex; align-items:center; gap:.4rem;">
+                            <i class="fas fa-graduation-cap" style="color:#0284c7;"></i>
+                            <span>{{ app()->getLocale() === 'ar' ? 'البرنامج الأكاديمي الشاغر *' : 'Target Academic Program *' }}</span>
+                        </label>
+                        <span style="font-size:.7rem; font-weight:800; background:#f0fdf4; color:#16a34a; padding:.15rem .5rem; border-radius:999px; border:1px solid #bbf7d0;">
+                            {{ $unassignedDepts->count() }} {{ app()->getLocale() === 'ar' ? 'شاغر' : 'vacant' }}
+                        </span>
+                    </div>
+                    <select id="modalDepartmentSelect" name="department_id" required class="expert-input" style="font-weight:800; font-size:.88rem; border-color:#0284c7; background:#ffffff !important;">
+                        <option value="">{{ app()->getLocale() === 'ar' ? '— اختر البرنامج الأكاديمي —' : '— Select Academic Program —' }}</option>
+                        @forelse($unassignedDepts as $d)
+                            <option value="{{ $d->id }}">{{ app()->getLocale() === 'ar' ? $d->name_ar : $d->name_en }}</option>
+                        @empty
+                            <option value="" disabled>{{ app()->getLocale() === 'ar' ? 'جميع البرامج الأكاديمية تم تعيين منسقين لها بالفعل' : 'All academic programs already have assigned coordinators' }}</option>
+                        @endforelse
+                    </select>
+                </div>
+
+                {{-- Assignment Method Selector --}}
+                <div>
+                    <div class="expert-label" style="margin-bottom:.25rem; font-size:.8rem; display:flex; align-items:center; gap:.4rem;">
+                        <i class="fas fa-sliders" style="color:#0284c7;"></i>
+                        <span>{{ app()->getLocale() === 'ar' ? 'طريقة تعيين المنسق:' : 'Assignment Mode:' }}</span>
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:.5rem;">
+                        <label style="display:flex; align-items:center; justify-content:center; gap:.4rem; font-size:.82rem; font-weight:800; color:#0f172a; cursor:pointer; background:#ffffff; padding:.45rem .6rem; border-radius:8px; border:1.5px solid #bae6fd; box-shadow:0 1px 3px rgba(2,132,199,0.06); text-align:center;">
+                            <input type="radio" name="assign_type" value="new" checked onchange="toggleAssignType('new')" style="accent-color:#0284c7; width:15px; height:15px;">
+                            <span>{{ app()->getLocale() === 'ar' ? 'إنشاء حساب جديد' : 'New Account' }}</span>
+                        </label>
+                        <label style="display:flex; align-items:center; justify-content:center; gap:.4rem; font-size:.82rem; font-weight:800; color:#0f172a; cursor:pointer; background:#ffffff; padding:.45rem .6rem; border-radius:8px; border:1.5px solid #e2e8f0; text-align:center;">
+                            <input type="radio" name="assign_type" value="existing" onchange="toggleAssignType('existing')" style="accent-color:#0284c7; width:15px; height:15px;">
+                            <span>{{ app()->getLocale() === 'ar' ? 'اختيار أستاذ حالي' : 'Existing Faculty' }}</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            {{-- ══ OPTION A: Existing Faculty Member Selector ══ --}}
+            <div id="sectionExisting" style="display:none; background:#f0fdf4; border:1.5px solid #bbf7d0; border-radius:14px; padding:.9rem 1.1rem;">
+                <label class="expert-label" style="font-weight:900; color:#166534; font-size:.84rem; margin-bottom:.35rem;">
+                    <i class="fas fa-user-check" style="color:#16a34a; margin-inline-end:4px;"></i>
+                    {{ app()->getLocale() === 'ar' ? 'اختر الأستاذ الحالي لتعيينه منسقاً لهذا البرنامج *' : 'Select Faculty Member to Assign *' }}
+                </label>
+                <select name="user_id" class="expert-input" style="font-weight:800; font-size:.88rem; background:#ffffff !important;">
+                    <option value="">{{ app()->getLocale() === 'ar' ? '— اختر الأستاذ من أعضاء هيئة التدريس المسجلين —' : '— Select Faculty Member —' }}</option>
+                    @foreach($potentialFaculty as $f)
+                        @if($f->user)
+                        <option value="{{ $f->user->id }}">{{ $f->full_name_ar }} — {{ $f->academicRank?->name_ar }} ({{ $f->department?->name_ar }})</option>
+                        @endif
+                    @endforeach
+                </select>
+                <div style="font-size:.75rem; color:#15803d; margin-top:.35rem;">
+                    <i class="fas fa-shield-alt"></i>
+                    {{ app()->getLocale() === 'ar' ? 'سيتم منح الأستاذ المختار صلاحية منسق للبرنامج، وسيبقى حسابه وملفه الأكاديمي متاحاً بالكامل.' : 'The selected faculty member will be granted program coordinator rights.' }}
+                </div>
+            </div>
+
+            {{-- ══ OPTION B: New Coordinator Account Fields (2 Columns) ══ --}}
+            <div id="sectionNew" style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; align-items:start;">
+                
+                {{-- COLUMN 1: Personal & Academic Identity --}}
+                <div style="background:#f8fafc; border:1.5px solid #e2e8f0; border-radius:14px; padding:.75rem 1.1rem; display:flex; flex-direction:column; gap:.55rem;">
+                    <div style="display:flex; align-items:center; justify-content:space-between; padding-bottom:.4rem; border-bottom:1.5px solid #e2e8f0;">
+                        <span style="font-weight:900; color:#0f172a; font-size:.85rem; display:flex; align-items:center; gap:.4rem;">
+                            <span style="width:22px; height:22px; border-radius:6px; background:#eff6ff; color:#0284c7; display:inline-flex; align-items:center; justify-content:center; font-size:.75rem;"><i class="fas fa-id-card"></i></span>
+                            <span>{{ app()->getLocale() === 'ar' ? '1. البيانات الشخصية والهوية' : '1. Personal & Identity' }}</span>
+                        </span>
+                        <span style="font-size:.68rem; background:#e0f2fe; color:#0369a1; padding:.15rem .45rem; border-radius:5px; font-weight:800;">{{ app()->getLocale() === 'ar' ? 'ملف الأستاذ' : 'Profile' }}</span>
+                    </div>
+
+                    {{-- Arabic Names --}}
+                    <div>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:.65rem;">
+                            <div>
+                                <label class="expert-label">{{ app()->getLocale() === 'ar' ? 'الاسم الأول (بالعربية) *' : 'First Name (Arabic) *' }}</label>
+                                <input type="text" name="first_name_ar" placeholder="مثال: رنا" class="expert-input">
+                            </div>
+                            <div>
+                                <label class="expert-label">{{ app()->getLocale() === 'ar' ? 'اسم العائلة (بالعربية) *' : 'Last Name (Arabic) *' }}</label>
+                                <input type="text" name="last_name_ar" placeholder="مثال: علي" class="expert-input">
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- English Names --}}
+                    <div>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:.65rem;">
+                            <div>
+                                <label class="expert-label">{{ app()->getLocale() === 'ar' ? 'First Name (English) *' : 'First Name (English) *' }}</label>
+                                <input type="text" name="first_name_en" placeholder="e.g. Rana" dir="ltr" class="expert-input">
+                            </div>
+                            <div>
+                                <label class="expert-label">{{ app()->getLocale() === 'ar' ? 'Last Name (English) *' : 'Last Name (English) *' }}</label>
+                                <input type="text" name="last_name_en" placeholder="e.g. Ali" dir="ltr" class="expert-input">
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- Academic Rank --}}
+                    <div>
+                        <label class="expert-label">{{ app()->getLocale() === 'ar' ? 'الرتبة الأكاديمية للمنسق *' : 'Academic Rank *' }}</label>
+                        <select name="academic_rank_id" class="expert-input" style="cursor:pointer;">
+                            @foreach($academicRanks as $rank)
+                                <option value="{{ $rank->id }}">{{ $rank->name_ar }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    {{-- Title & Gender --}}
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:.65rem; padding-top:.25rem; border-top:1px dashed #e2e8f0;">
+                        <div>
+                            <label class="expert-label">{{ app()->getLocale() === 'ar' ? 'اللقب الأكاديمي' : 'Title' }}</label>
+                            <select name="title_ar" class="expert-input" style="cursor:pointer;">
+                                <option value="د.">{{ app()->getLocale() === 'ar' ? 'د. (دكتور)' : 'Dr.' }}</option>
+                                <option value="أ.د.">{{ app()->getLocale() === 'ar' ? 'أ.د. (بروفيسور)' : 'Prof.' }}</option>
+                                <option value="م.">{{ app()->getLocale() === 'ar' ? 'م. (مهندس)' : 'Eng.' }}</option>
+                                <option value="أ.">{{ app()->getLocale() === 'ar' ? 'أ. (أستاذ)' : 'Mr.' }}</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="expert-label">{{ app()->getLocale() === 'ar' ? 'النوع / الجنس' : 'Gender' }}</label>
+                            <select name="gender" class="expert-input" style="cursor:pointer;">
+                                <option value="male">{{ app()->getLocale() === 'ar' ? 'ذكر' : 'Male' }}</option>
+                                <option value="female">{{ app()->getLocale() === 'ar' ? 'أنثى' : 'Female' }}</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- COLUMN 2: Account Credentials & Access Rights --}}
+                <div style="background:#f0f7ff; border:1.5px solid #bfdbfe; border-radius:14px; padding:.75rem 1.1rem; display:flex; flex-direction:column; gap:.55rem;">
+                    <div style="display:flex; align-items:center; justify-content:space-between; padding-bottom:.4rem; border-bottom:1.5px solid #bfdbfe;">
+                        <span style="font-weight:900; color:#0369a1; font-size:.85rem; display:flex; align-items:center; gap:.4rem;">
+                            <span style="width:22px; height:22px; border-radius:6px; background:#dbeafe; color:#0284c7; display:inline-flex; align-items:center; justify-content:center; font-size:.75rem;"><i class="fas fa-key"></i></span>
+                            <span>{{ app()->getLocale() === 'ar' ? '2. بيانات الحساب وكلمة المرور' : '2. Account & Credentials' }}</span>
+                        </span>
+                        <span style="font-size:.68rem; background:#0284c7; color:#ffffff; padding:.15rem .45rem; border-radius:5px; font-weight:800;">{{ app()->getLocale() === 'ar' ? 'تسجيل الدخول' : 'Access' }}</span>
+                    </div>
+
+                    {{-- Institutional Login Email --}}
+                    <div>
+                        <label class="expert-label">{{ app()->getLocale() === 'ar' ? 'البريد الإلكتروني المؤسسي للدخول *' : 'Institutional Email *' }}</label>
+                        <div style="position:relative;">
+                            <input type="email" name="email" placeholder="coordinator@fajr.edu.sd" dir="ltr" class="expert-input" style="padding-{{ app()->getLocale() === 'ar' ? 'right' : 'left' }}:2.25rem;">
+                            <span style="position:absolute; top:50%; transform:translateY(-50%); {{ app()->getLocale() === 'ar' ? 'right:10px' : 'left:10px' }}; color:#0284c7; font-size:.9rem;"><i class="fas fa-envelope"></i></span>
+                        </div>
+                    </div>
+
+                    {{-- Password --}}
+                    <div>
+                        <label class="expert-label">{{ app()->getLocale() === 'ar' ? 'كلمة المرور الأولية للدخول *' : 'Initial Password *' }}</label>
+                        <div style="position:relative;">
+                            <input type="text" id="coordPassword" name="password" value="{{ 'FajrCoord@' . date('Y') }}" dir="ltr" class="expert-input" style="padding-{{ app()->getLocale() === 'ar' ? 'left' : 'right' }}:2.25rem; font-weight:800; color:#0369a1; background:#ffffff !important;">
+                            <button type="button" onclick="generateRandomPass()" style="position:absolute; top:50%; transform:translateY(-50%); {{ app()->getLocale() === 'ar' ? 'left:8px' : 'right:8px' }}; background:#e0f2fe; border:none; color:#0284c7; cursor:pointer; width:26px; height:26px; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:.8rem;" title="{{ app()->getLocale() === 'ar' ? 'توليد كلمة مرور عشوائية' : 'Generate random' }}">
+                                <i class="fas fa-arrows-rotate"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    {{-- Phone Number --}}
+                    <div>
+                        <label class="expert-label">{{ app()->getLocale() === 'ar' ? 'رقم الهاتف / الجوال' : 'Phone Number' }}</label>
+                        <div style="position:relative;">
+                            <input type="text" name="phone" placeholder="+249..." dir="ltr" class="expert-input" style="padding-{{ app()->getLocale() === 'ar' ? 'right' : 'left' }}:2.25rem;">
+                            <span style="position:absolute; top:50%; transform:translateY(-50%); {{ app()->getLocale() === 'ar' ? 'right:10px' : 'left:10px' }}; color:#64748b; font-size:.9rem;"><i class="fas fa-phone"></i></span>
+                        </div>
+                    </div>
+
+                    {{-- System Roles Info Badge --}}
+                    <div style="background:#ffffff; border:1px solid #bfdbfe; border-radius:10px; padding:.5rem .75rem; font-size:.76rem; color:#0369a1; display:flex; align-items:center; gap:.5rem;">
+                        <i class="fas fa-shield-halved" style="font-size:.95rem; color:#0284c7; flex-shrink:0;"></i>
+                        <span>{{ app()->getLocale() === 'ar' ? 'سيتم منح المنسق صلاحية إدارة أساتذة البرنامج ومراجعة طلباتهم.' : 'Grants program coordinator privileges and creates a faculty profile.' }}</span>
+                    </div>
+                </div>
+
+            </div>
+
+            {{-- Footer Action Bar --}}
+            <div style="display:flex; justify-content:flex-end; gap:.75rem; padding-top:.65rem; border-top:1.5px solid #f1f5f9; flex-shrink:0;">
+                <button type="button" onclick="closeCoordinatorModal()" class="btn btn-outline" style="border-radius:10px; padding:.55rem 1.4rem; font-weight:800; font-size:.88rem; border:1.5px solid #cbd5e1; background:#ffffff; color:#475569;">
+                    {{ app()->getLocale() === 'ar' ? 'إلغاء' : 'Cancel' }}
+                </button>
+                <button type="submit" class="btn" style="background:linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color:#ffffff; font-weight:900; font-size:.88rem; padding:.55rem 1.8rem; border-radius:10px; border:none; box-shadow:0 4px 14px rgba(2,132,199,0.3); cursor:pointer; display:inline-flex; align-items:center; gap:.45rem; transition:all .2s;">
+                    <i class="fas fa-check-circle"></i>
+                    <span>{{ app()->getLocale() === 'ar' ? 'حفظ وتأكيد التعيين' : 'Save & Assign Coordinator' }}</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{{-- ══════════════════════════════════════════════════════════════════════
+     MODAL 2: Edit / Modify Program Coordinator (مودل تعديل منسق البرنامج)
+     ══════════════════════════════════════════════════════════════════════ --}}
+<div id="editCoordinatorModal" class="modal-backdrop" onclick="if(event.target === this) closeEditCoordinatorModal()">
+    <div class="modal-card" style="max-width:1140px; width:96%; max-height:96vh; display:flex; flex-direction:column; border-radius:20px; position:relative; overflow:hidden;">
+        
+        {{-- Modal Header --}}
+        <div style="background:linear-gradient(135deg, #f8fafc 0%, #f0f7ff 100%); padding:.85rem 1.6rem; border-bottom:1.5px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center; flex-shrink:0;">
+            <div style="display:flex; align-items:center; gap:.85rem;">
+                <div style="width:40px; height:40px; border-radius:12px; background:linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color:#ffffff; display:flex; align-items:center; justify-content:center; font-size:1.15rem; box-shadow:0 4px 14px rgba(2,132,199,0.3); flex-shrink:0;">
+                    <i class="fas fa-user-pen"></i>
+                </div>
+                <div>
+                    <div style="display:inline-flex; align-items:center; gap:.35rem; background:#e0f2fe; color:#0369a1; padding:.15rem .6rem; border-radius:20px; font-size:.74rem; font-weight:800; margin-bottom:.15rem; border:1px solid #bae6fd;">
+                        <i class="fas fa-graduation-cap"></i>
+                        <span id="editDeptBadgeText">البرنامج الأكاديمي</span>
+                    </div>
+                    <h3 style="font-size:1.15rem; font-weight:900; color:#0f172a; margin:0; font-family:'Cairo', sans-serif;">
+                        {{ app()->getLocale() === 'ar' ? 'تعديل وتحديث منسق البرنامج' : 'Modify Program Coordinator' }}
+                    </h3>
+                </div>
+            </div>
+            <button type="button" onclick="closeEditCoordinatorModal()" style="width:34px; height:34px; border-radius:50%; background:#e2e8f0; border:none; font-size:1.25rem; cursor:pointer; color:#475569; display:flex; align-items:center; justify-content:center; transition:all .2s ease;" onmouseover="this.style.background='#cbd5e1'; this.style.color='#0f172a'" onmouseout="this.style.background='#e2e8f0'; this.style.color='#475569'">&times;</button>
+        </div>
+
+        <form id="editCoordinatorForm" method="POST" action="" style="padding:.9rem 1.6rem; background:#ffffff; display:flex; flex-direction:column; gap:.75rem; overflow-y:auto;">
+            @csrf
+            @method('PUT')
+
+            {{-- Compact Top Bar: Current Coordinator Summary & Mode Switcher in Single Row --}}
+            <div style="background:#f8fafc; border:1.5px solid #e2e8f0; border-radius:14px; padding:.65rem 1.1rem; display:grid; grid-template-columns:1.2fr 1fr; gap:1.25rem; align-items:center;">
+                
+                {{-- Current Summary Info --}}
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:.75rem;">
+                    <div style="display:flex; align-items:center; gap:.7rem;">
+                        <div style="width:36px; height:36px; border-radius:10px; background:linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:1rem; flex-shrink:0;">
+                            <i class="fas fa-user-tie"></i>
+                        </div>
+                        <div>
+                            <div style="font-size:.72rem; font-weight:800; color:#64748b;">{{ app()->getLocale() === 'ar' ? 'المنسق الحالي المعتمد:' : 'Current Coordinator:' }}</div>
+                            <div style="display:flex; align-items:center; gap:.5rem;">
+                                <span id="editCurrentNameText" style="font-weight:900; color:#0f172a; font-size:.95rem;">—</span>
+                                <span id="editCurrentEmailText" style="font-size:.76rem; color:#0284c7; font-weight:700;" dir="ltr">—</span>
+                            </div>
+                        </div>
+                    </div>
+                    <span style="font-size:.7rem; font-weight:800; background:#ecfdf5; color:#059669; padding:.2rem .6rem; border-radius:999px; border:1px solid #a7f3d0;">
+                        <i class="fas fa-check-circle"></i> {{ app()->getLocale() === 'ar' ? 'معتمد' : 'Active' }}
+                    </span>
+                </div>
+
+                {{-- Mode Switch Buttons --}}
+                <div>
+                    <div style="background:#f1f5f9; border-radius:10px; padding:3px; display:grid; grid-template-columns:1fr 1fr; gap:3px;">
+                        <button type="button" id="btnModeUpdate" onclick="toggleEditMode('update_current')" style="padding:.45rem; border-radius:8px; font-weight:800; font-size:.82rem; border:none; cursor:pointer; background:#fff; color:#0284c7; box-shadow:0 1px 4px rgba(0,0,0,0.06); transition:all .2s;">
+                            <i class="fas fa-user-pen"></i> {{ app()->getLocale() === 'ar' ? 'تعديل بيانات الحالي' : 'Edit Current' }}
+                        </button>
+                        <button type="button" id="btnModeReassign" onclick="toggleEditMode('reassign_existing')" style="padding:.45rem; border-radius:8px; font-weight:800; font-size:.82rem; border:none; cursor:pointer; background:transparent; color:#64748b; transition:all .2s;">
+                            <i class="fas fa-arrows-rotate"></i> {{ app()->getLocale() === 'ar' ? 'استبدال بأستاذ آخر' : 'Reassign' }}
+                        </button>
+                    </div>
+                </div>
+                <input type="hidden" id="editModeInput" name="mode" value="update_current">
+            </div>
+
+            {{-- ══ MODE 1: Update Current Coordinator Info (2 Columns) ══ --}}
+            <div id="secUpdateCurrent" style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; align-items:start;">
+                
+                {{-- Column 1: Personal Info --}}
+                <div style="background:#f8fafc; border:1.5px solid #e2e8f0; border-radius:14px; padding:.75rem 1.1rem; display:flex; flex-direction:column; gap:.55rem;">
+                    <div style="display:flex; align-items:center; justify-content:space-between; padding-bottom:.4rem; border-bottom:1.5px solid #e2e8f0;">
+                        <span style="font-weight:900; color:#0f172a; font-size:.85rem; display:flex; align-items:center; gap:.4rem;">
+                            <span style="width:22px; height:22px; border-radius:6px; background:#eff6ff; color:#0284c7; display:inline-flex; align-items:center; justify-content:center; font-size:.75rem;"><i class="fas fa-id-card"></i></span>
+                            <span>{{ app()->getLocale() === 'ar' ? '1. البيانات الشخصية والهوية' : '1. Personal & Identity' }}</span>
+                        </span>
+                        <span style="font-size:.68rem; background:#e0f2fe; color:#0369a1; padding:.15rem .45rem; border-radius:5px; font-weight:800;">{{ app()->getLocale() === 'ar' ? 'بيانات المنسق' : 'Coordinator' }}</span>
+                    </div>
+
+                    {{-- Arabic Names --}}
+                    <div>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:.65rem;">
+                            <div>
+                                <label class="expert-label">{{ app()->getLocale() === 'ar' ? 'الاسم الأول (بالعربية) *' : 'First Name *' }}</label>
+                                <input type="text" id="editFirstNameAr" name="first_name_ar" placeholder="مثال: رنا" class="expert-input">
+                            </div>
+                            <div>
+                                <label class="expert-label">{{ app()->getLocale() === 'ar' ? 'اسم العائلة (بالعربية) *' : 'Last Name *' }}</label>
+                                <input type="text" id="editLastNameAr" name="last_name_ar" placeholder="مثال: علي" class="expert-input">
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- English Names --}}
+                    <div>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:.65rem;">
+                            <div>
+                                <label class="expert-label">{{ app()->getLocale() === 'ar' ? 'First Name (English) *' : 'First Name *' }}</label>
+                                <input type="text" id="editFirstNameEn" name="first_name_en" placeholder="e.g. Rana" dir="ltr" class="expert-input">
+                            </div>
+                            <div>
+                                <label class="expert-label">{{ app()->getLocale() === 'ar' ? 'Last Name (English) *' : 'Last Name *' }}</label>
+                                <input type="text" id="editLastNameEn" name="last_name_en" placeholder="e.g. Ali" dir="ltr" class="expert-input">
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- Academic Rank --}}
+                    <div>
+                        <label class="expert-label">{{ app()->getLocale() === 'ar' ? 'الرتبة الأكاديمية للمنسق' : 'Academic Rank' }}</label>
+                        <select id="editAcademicRankId" name="academic_rank_id" class="expert-input" style="cursor:pointer;">
+                            @foreach($academicRanks as $rank)
+                                <option value="{{ $rank->id }}">{{ $rank->name_ar }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    {{-- Title & Gender --}}
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:.65rem; padding-top:.25rem; border-top:1px dashed #e2e8f0;">
+                        <div>
+                            <label class="expert-label">{{ app()->getLocale() === 'ar' ? 'اللقب الأكاديمي' : 'Title' }}</label>
+                            <select id="editTitleAr" name="title_ar" class="expert-input" style="cursor:pointer;">
+                                <option value="د.">{{ app()->getLocale() === 'ar' ? 'د. (دكتور)' : 'Dr.' }}</option>
+                                <option value="أ.د.">{{ app()->getLocale() === 'ar' ? 'أ.د. (بروفيسور)' : 'Prof.' }}</option>
+                                <option value="م.">{{ app()->getLocale() === 'ar' ? 'م. (مهندس)' : 'Eng.' }}</option>
+                                <option value="أ.">{{ app()->getLocale() === 'ar' ? 'أ. (أستاذ)' : 'Mr.' }}</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="expert-label">{{ app()->getLocale() === 'ar' ? 'النوع / الجنس' : 'Gender' }}</label>
+                            <select id="editGender" name="gender" class="expert-input" style="cursor:pointer;">
+                                <option value="male">{{ app()->getLocale() === 'ar' ? 'ذكر' : 'Male' }}</option>
+                                <option value="female">{{ app()->getLocale() === 'ar' ? 'أنثى' : 'Female' }}</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Column 2: Account & Login --}}
+                <div style="background:#f0f7ff; border:1.5px solid #bfdbfe; border-radius:14px; padding:.75rem 1.1rem; display:flex; flex-direction:column; gap:.55rem;">
+                    <div style="display:flex; align-items:center; justify-content:space-between; padding-bottom:.4rem; border-bottom:1.5px solid #bfdbfe;">
+                        <span style="font-weight:900; color:#0369a1; font-size:.85rem; display:flex; align-items:center; gap:.4rem;">
+                            <span style="width:22px; height:22px; border-radius:6px; background:#dbeafe; color:#0284c7; display:inline-flex; align-items:center; justify-content:center; font-size:.75rem;"><i class="fas fa-key"></i></span>
+                            <span>{{ app()->getLocale() === 'ar' ? '2. بيانات الحساب والدخول' : '2. Account Credentials' }}</span>
+                        </span>
+                        <span style="font-size:.68rem; background:#0284c7; color:#ffffff; padding:.15rem .45rem; border-radius:5px; font-weight:800;">{{ app()->getLocale() === 'ar' ? 'تسجيل الدخول' : 'Login' }}</span>
+                    </div>
+
+                    {{-- Email --}}
+                    <div>
+                        <label class="expert-label">{{ app()->getLocale() === 'ar' ? 'البريد الإلكتروني المؤسسي *' : 'Institutional Email *' }}</label>
+                        <div style="position:relative;">
+                            <input type="email" id="editEmail" name="email" placeholder="coordinator@fajr.edu.sd" dir="ltr" class="expert-input" style="padding-{{ app()->getLocale() === 'ar' ? 'right' : 'left' }}:2.25rem;">
+                            <span style="position:absolute; top:50%; transform:translateY(-50%); {{ app()->getLocale() === 'ar' ? 'right:10px' : 'left:10px' }}; color:#0284c7; font-size:.9rem;"><i class="fas fa-envelope"></i></span>
+                        </div>
+                    </div>
+
+                    {{-- Password (Optional) --}}
+                    <div>
+                        <label class="expert-label">{{ app()->getLocale() === 'ar' ? 'تعيين كلمة مرور جديدة (اختياري)' : 'New Password (Optional)' }}</label>
+                        <div style="position:relative;">
+                            <input type="text" id="editPassword" name="password" placeholder="{{ app()->getLocale() === 'ar' ? 'اتركه فارغاً للإبقاء على الحالية' : 'Leave blank to keep unchanged' }}" dir="ltr" class="expert-input" style="padding-{{ app()->getLocale() === 'ar' ? 'left' : 'right' }}:2.25rem; background:#ffffff !important;">
+                            <button type="button" onclick="generateEditPass()" style="position:absolute; top:50%; transform:translateY(-50%); {{ app()->getLocale() === 'ar' ? 'left:8px' : 'right:8px' }}; background:#e0f2fe; border:none; color:#0284c7; cursor:pointer; width:26px; height:26px; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:.8rem;" title="{{ app()->getLocale() === 'ar' ? 'توليد كلمة سر عشوائية' : 'Generate random' }}">
+                                <i class="fas fa-arrows-rotate"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    {{-- Phone --}}
+                    <div>
+                        <label class="expert-label">{{ app()->getLocale() === 'ar' ? 'رقم الهاتف' : 'Phone' }}</label>
+                        <div style="position:relative;">
+                            <input type="text" id="editPhone" name="phone" placeholder="+249..." dir="ltr" class="expert-input" style="padding-{{ app()->getLocale() === 'ar' ? 'right' : 'left' }}:2.25rem;">
+                            <span style="position:absolute; top:50%; transform:translateY(-50%); {{ app()->getLocale() === 'ar' ? 'right:10px' : 'left:10px' }}; color:#64748b; font-size:.9rem;"><i class="fas fa-phone"></i></span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            {{-- ══ MODE 2: Reassign to Another Existing Faculty ══ --}}
+            <div id="secReassignExisting" style="display:none; background:#f0fdf4; border:1.5px solid #bbf7d0; border-radius:14px; padding:.9rem 1.1rem;">
+                <label class="expert-label" style="font-weight:900; color:#166534; font-size:.84rem; margin-bottom:.35rem;">
+                    <i class="fas fa-arrows-rotate" style="color:#16a34a; margin-inline-end:4px;"></i>
+                    {{ app()->getLocale() === 'ar' ? 'اختر الأستاذ الجديد لتعيينه منسقاً لهذا البرنامج *' : 'Select New Faculty Member *' }}
+                </label>
+                <select id="editSelectUserId" name="new_user_id" class="expert-input" style="font-weight:800; font-size:.88rem; background:#ffffff !important;">
+                    <option value="">{{ app()->getLocale() === 'ar' ? '— اختر الأستاذ الجديد من القائمة —' : '— Select Faculty —' }}</option>
+                    @foreach($potentialFaculty as $f)
+                        @if($f->user)
+                        <option value="{{ $f->user->id }}">{{ $f->full_name_ar }} — {{ $f->academicRank?->name_ar }} ({{ $f->department?->name_ar }})</option>
+                        @endif
+                    @endforeach
+                </select>
+                <div style="font-size:.76rem; color:#15803d; margin-top:.35rem;">
+                    <i class="fas fa-circle-info" style="color:#16a34a;"></i>
+                    {{ app()->getLocale() === 'ar' ? 'سيتم نقل صلاحية إدارة البرنامج للأستاذ المختار، مع الحفاظ على سجل المنسق السابق كعضو هيئة تدريس.' : 'Program coordination will be transferred to the selected faculty member.' }}
+                </div>
+            </div>
+
+            {{-- Footer Action Bar --}}
+            <div style="display:flex; justify-content:flex-end; gap:.75rem; padding-top:.65rem; border-top:1.5px solid #f1f5f9; flex-shrink:0;">
+                <button type="button" onclick="closeEditCoordinatorModal()" class="btn btn-outline" style="border-radius:10px; padding:.55rem 1.4rem; font-weight:800; font-size:.88rem; border:1.5px solid #cbd5e1; background:#ffffff; color:#475569;">
+                    {{ app()->getLocale() === 'ar' ? 'إلغاء' : 'Cancel' }}
+                </button>
+                <button type="submit" id="btnSaveEditCoordinator" class="btn" style="background:linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color:#ffffff; font-weight:900; font-size:.88rem; padding:.55rem 1.8rem; border-radius:10px; border:none; box-shadow:0 4px 14px rgba(2,132,199,0.3); cursor:pointer; display:inline-flex; align-items:center; gap:.45rem; transition:all .2s;">
+                    <i class="fas fa-check-circle"></i>
+                    <span>{{ app()->getLocale() === 'ar' ? 'حفظ التعديلات وتأكيد التعيين' : 'Save Changes' }}</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{{-- ══════════════════════════════════════════════════════════════════════
+     MODAL 3: Prominent Delete / Unassign Confirmation Modal
+     (مودل تأكيد إلغاء تعيين المنسق الاحترافي)
+     ══════════════════════════════════════════════════════════════════════ --}}
+<div id="deleteCoordinatorModal" class="modal-backdrop" onclick="if(event.target === this) closeDeleteCoordinatorModal()">
+    <div class="modal-card" style="max-width:540px; width:100%; border:2px solid #fecaca; position:relative; overflow:hidden;">
+        {{-- Close Button --}}
+        <button type="button" onclick="closeDeleteCoordinatorModal()" style="position:absolute; top:18px; {{ app()->getLocale() === 'ar' ? 'left:18px' : 'right:18px' }}; width:36px; height:36px; border-radius:50%; background:#f1f5f9; border:none; color:#64748b; font-size:1.25rem; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all .2s;">&times;</button>
+
+        {{-- Top Accent Bar (Crimson) --}}
+        <div style="height:6px; background:linear-gradient(90deg, #dc2626 0%, #ef4444 50%, #f87171 100%);"></div>
+
+        <div style="padding:2.2rem 2rem 1.75rem; text-align:center;">
+            {{-- Big Crimson Warning Icon --}}
+            <div style="width:76px; height:76px; border-radius:50%; background:#fef2f2; border:3px solid #fecaca; color:#dc2626; font-size:2.2rem; display:flex; align-items:center; justify-content:center; margin:0 auto 1.25rem; box-shadow:0 8px 24px rgba(220,38,38,0.2);">
+                <i class="fas fa-user-xmark"></i>
+            </div>
+
+            <h3 style="font-size:1.35rem; font-weight:900; color:#071527; margin:0 0 .45rem 0;">
+                {{ app()->getLocale() === 'ar' ? 'تأكيد إلغاء تعيين منسق البرنامج' : 'Confirm Coordinator Unassignment' }}
+            </h3>
+
+            <p style="color:#64748b; font-size:.9rem; line-height:1.6; margin:0 0 1.25rem 0;">
+                {{ app()->getLocale() === 'ar'
+                    ? 'هل أنت متأكد من رغبتك في إلغاء تعيين المنسق من هذا البرنامج الأكاديمي؟'
+                    : 'Are you sure you want to unassign this coordinator from the academic program?' }}
+            </p>
+
+            {{-- Coordinator & Program Info Card --}}
+            <div style="text-align:{{ app()->getLocale() === 'ar' ? 'right' : 'left' }}; background:#fff1f2; border:1.5px solid #fecdd3; border-radius:14px; padding:1.1rem 1.25rem; margin-bottom:1.25rem;">
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:.4rem;">
+                    <span style="font-size:.76rem; font-weight:800; color:#e11d48;">{{ app()->getLocale() === 'ar' ? 'البرنامج الأكاديمي:' : 'Program:' }}</span>
+                    <span id="deleteModalDeptName" style="font-weight:900; color:#9f1239; font-size:.88rem;">—</span>
+                </div>
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:.4rem;">
+                    <span style="font-size:.76rem; font-weight:800; color:#e11d48;">{{ app()->getLocale() === 'ar' ? 'المنسق الحالي:' : 'Coordinator:' }}</span>
+                    <span id="deleteModalCoordName" style="font-weight:900; color:#0f172a; font-size:.88rem;">—</span>
+                </div>
+                <div style="display:flex; align-items:center; justify-content:space-between;">
+                    <span style="font-size:.76rem; font-weight:800; color:#e11d48;">{{ app()->getLocale() === 'ar' ? 'البريد الإلكتروني:' : 'Email:' }}</span>
+                    <span id="deleteModalCoordEmail" style="font-weight:700; color:#64748b; font-size:.84rem;" dir="ltr">—</span>
+                </div>
+            </div>
+
+            <div style="background:#f8fafc; border-radius:10px; padding:.75rem 1rem; margin-bottom:1.5rem; font-size:.82rem; color:#64748b; text-align:{{ app()->getLocale() === 'ar' ? 'right' : 'left' }}; line-height:1.5;">
+                <i class="fas fa-info-circle" style="color:#0284c7; margin-{{ app()->getLocale() === 'ar' ? 'left' : 'right' }}:4px;"></i>
+                {{ app()->getLocale() === 'ar'
+                    ? 'ملاحظة: سيتم إلغاء صلاحية التنسيق ولن يتمكن من إضافة أساتذة جدد، ولكن سيبقى حسابه وسجله الأكاديمي كعضو هيئة تدريس محفوظاً بالنظام.'
+                    : 'Note: Coordinator authority will be removed, but their faculty profile and record will remain safe in the system.' }}
+            </div>
+
+            {{-- Actions --}}
+            <form id="deleteCoordinatorForm" method="POST" action="" onsubmit="document.getElementById('btnConfirmDelete').disabled = true; document.getElementById('btnConfirmDelete').innerHTML = '<i class=\'fas fa-spinner fa-spin\'></i> {{ app()->getLocale() === 'ar' ? 'جاري الإلغاء...' : 'Processing...' }}';">
+                @csrf
+                @method('DELETE')
+
+                <div style="display:flex; align-items:center; gap:1rem; justify-content:center;">
+                    <button type="button" onclick="closeDeleteCoordinatorModal()" class="btn btn-outline" style="border-radius:12px; padding:.75rem 1.6rem; font-weight:800; border-color:#cbd5e1; color:#475569;">
+                        {{ app()->getLocale() === 'ar' ? 'تراجع / إلغاء' : 'Cancel' }}
+                    </button>
+                    <button type="submit" id="btnConfirmDelete" class="btn" style="background:linear-gradient(135deg, #dc2626 0%, #b91c1c 100%); color:#ffffff; font-weight:900; font-size:.95rem; padding:.8rem 2rem; border-radius:12px; border:none; box-shadow:0 6px 18px rgba(220,38,38,0.35); cursor:pointer; display:inline-flex; align-items:center; gap:.5rem; transition:all .2s;">
+                        <i class="fas fa-user-xmark"></i>
+                        <span>{{ app()->getLocale() === 'ar' ? 'تأكيد إلغاء التعيين الآن' : 'Confirm Unassign' }}</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ── Main Add Modal Controls ──
+    function openCoordinatorModal() {
+        document.getElementById('coordinatorModal').style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    }
+
+    function openAssignModalFor(deptId, deptName) {
+        const select = document.getElementById('modalDepartmentSelect');
+        if (select) select.value = deptId;
+        openCoordinatorModal();
+    }
+
+    function closeCoordinatorModal() {
+        document.getElementById('coordinatorModal').style.display = 'none';
+        document.body.style.overflow = 'auto';
+    }
+
+    function toggleAssignType(type) {
+        const secNew = document.getElementById('sectionNew');
+        const secExist = document.getElementById('sectionExisting');
+        if (type === 'new') {
+            secNew.style.display = 'grid';
+            secExist.style.display = 'none';
+        } else {
+            secNew.style.display = 'none';
+            secExist.style.display = 'block';
+        }
+    }
+
+    function generateRandomPass() {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%';
+        let pass = 'Fajr@';
+        for (let i = 0; i < 6; i++) {
+            pass += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        document.getElementById('coordPassword').value = pass;
+    }
+
+    // ── Edit Coordinator Modal Controls ──
+    function openEditCoordinatorModal(data) {
+        const modal = document.getElementById('editCoordinatorModal');
+        const form = document.getElementById('editCoordinatorForm');
+        
+        // Set dynamic action URL
+        const locale = '{{ app()->getLocale() }}';
+        form.action = `/${locale}/admin/coordinators/${data.deptId}`;
+
+        // Populate details header
+        document.getElementById('editDeptBadgeText').textContent = data.deptName;
+        document.getElementById('editCurrentNameText').textContent = data.mgrName;
+        document.getElementById('editCurrentEmailText').textContent = data.email;
+
+        // Populate individual fields identically to Add Modal
+        document.getElementById('editFirstNameAr').value = data.fnameAr || '';
+        document.getElementById('editLastNameAr').value = data.lnameAr || '';
+        document.getElementById('editFirstNameEn').value = data.fnameEn || '';
+        document.getElementById('editLastNameEn').value = data.lnameEn || '';
+        document.getElementById('editEmail').value = data.email || '';
+        document.getElementById('editPhone').value = data.phone || '';
+        if (data.rankId) {
+            document.getElementById('editAcademicRankId').value = data.rankId;
+        }
+        if (data.gender) {
+            document.getElementById('editGender').value = data.gender;
+        }
+        if (data.titleAr) {
+            document.getElementById('editTitleAr').value = data.titleAr;
+        }
+        document.getElementById('editPassword').value = '';
+
+        // Reset mode to update_current
+        toggleEditMode('update_current');
+
+        modal.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeEditCoordinatorModal() {
+        document.getElementById('editCoordinatorModal').style.display = 'none';
+        document.body.style.overflow = 'auto';
+    }
+
+    function toggleEditMode(mode) {
+        document.getElementById('editModeInput').value = mode;
+        const btnUpdate = document.getElementById('btnModeUpdate');
+        const btnReassign = document.getElementById('btnModeReassign');
+        const secUpdate = document.getElementById('secUpdateCurrent');
+        const secReassign = document.getElementById('secReassignExisting');
+
+        const firstNameAr = document.getElementById('editFirstNameAr');
+        const lastNameAr = document.getElementById('editLastNameAr');
+        const email = document.getElementById('editEmail');
+        const selectUser = document.getElementById('editSelectUserId');
+
+        if (mode === 'update_current') {
+            secUpdate.style.display = 'grid';
+            secReassign.style.display = 'none';
+
+            btnUpdate.style.background = '#fff';
+            btnUpdate.style.color = '#0284c7';
+            btnUpdate.style.boxShadow = '0 2px 6px rgba(0,0,0,0.06)';
+
+            btnReassign.style.background = 'transparent';
+            btnReassign.style.color = '#64748b';
+            btnReassign.style.boxShadow = 'none';
+
+            if (firstNameAr) firstNameAr.required = true;
+            if (lastNameAr) lastNameAr.required = true;
+            if (email) email.required = true;
+            if (selectUser) selectUser.required = false;
+        } else {
+            secUpdate.style.display = 'none';
+            secReassign.style.display = 'block';
+
+            btnReassign.style.background = '#fff';
+            btnReassign.style.color = '#0284c7';
+            btnReassign.style.boxShadow = '0 2px 6px rgba(0,0,0,0.06)';
+
+            btnUpdate.style.background = 'transparent';
+            btnUpdate.style.color = '#64748b';
+            btnUpdate.style.boxShadow = 'none';
+
+            if (firstNameAr) firstNameAr.required = false;
+            if (lastNameAr) lastNameAr.required = false;
+            if (email) email.required = false;
+            if (selectUser) selectUser.required = true;
+        }
+    }
+
+    function generateEditPass() {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%';
+        let pass = 'Fajr@';
+        for (let i = 0; i < 6; i++) {
+            pass += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        document.getElementById('editPassword').value = pass;
+    }
+
+    // ── Delete / Unassign Modal Controls ──
+    function openDeleteCoordinatorModal(deptId, deptName, mgrName, mgrEmail) {
+        const modal = document.getElementById('deleteCoordinatorModal');
+        const form = document.getElementById('deleteCoordinatorForm');
+
+        const locale = '{{ app()->getLocale() }}';
+        form.action = `/${locale}/admin/coordinators/${deptId}`;
+
+        document.getElementById('deleteModalDeptName').textContent = deptName;
+        document.getElementById('deleteModalCoordName').textContent = mgrName;
+        document.getElementById('deleteModalCoordEmail').textContent = mgrEmail;
+
+        modal.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeDeleteCoordinatorModal() {
+        document.getElementById('deleteCoordinatorModal').style.display = 'none';
+        document.body.style.overflow = 'auto';
+    }
+
+    // Escape Key Listener to dismiss all modals
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            closeCoordinatorModal();
+            closeEditCoordinatorModal();
+            closeDeleteCoordinatorModal();
+        }
+    });
+</script>
+@endsection

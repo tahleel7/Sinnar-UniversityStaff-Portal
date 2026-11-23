@@ -3,6 +3,14 @@
 @section('page-title', app()->getLocale() === 'ar' ? 'مراجعة طلبات تحديث الملفات' : 'Profile Update Review Queue')
 
 @section('content')
+
+@if(session('success'))
+<div style="background:#ecfdf5; border:1px solid #a7f3d0; color:#065f46; padding:1rem 1.25rem; border-radius:12px; margin-bottom:1.5rem; display:flex; align-items:center; gap:.75rem; box-shadow:0 2px 6px rgba(16,185,129,0.08);">
+    <i class="fas fa-check-circle" style="font-size:1.2rem;"></i>
+    <span style="font-weight:700; font-size:.92rem;">{{ session('success') }}</span>
+</div>
+@endif
+
 {{-- Tabs --}}
 <div style="display:flex; gap:.5rem; margin-bottom:1.5rem; flex-wrap:wrap;">
     @php $statuses = [''=>app()->getLocale()==='ar'?'الكل':'All','submitted'=>app()->getLocale()==='ar'?'مُقدَّمة':'Submitted','under_review'=>app()->getLocale()==='ar'?'قيد المراجعة':'Under Review','approved'=>app()->getLocale()==='ar'?'موافق عليها':'Approved','rejected'=>app()->getLocale()==='ar'?'مرفوضة':'Rejected']; @endphp
@@ -16,10 +24,18 @@
 
 <div class="card">
     <div class="card-header">
-        <h2>
-            {{ app()->getLocale() === 'ar' ? 'الطلبات' : 'Requests' }}
-            <span style="font-weight:400; color:var(--gray-500); font-size:.85rem;">({{ $requests->total() }})</span>
-        </h2>
+        <div>
+            <h2 style="margin:0 0 .2rem 0;">
+                {{ app()->getLocale() === 'ar' ? 'طلبات التحديث والاعتماد' : 'Requests Queue' }}
+                <span style="font-weight:400; color:var(--gray-500); font-size:.85rem;">({{ $requests->total() }})</span>
+            </h2>
+            @if(!empty($isCoordinator) && !empty($managedDepts))
+            <p style="margin:0; font-size:.8rem; color:#0284c7; font-weight:700;">
+                <i class="fas fa-sitemap"></i>
+                {{ app()->getLocale() === 'ar' ? ('البرامج التابعة لك: ' . $managedDepts->pluck('name_ar')->implode(' + ')) : ('Your Programs: ' . $managedDepts->pluck('name_en')->implode(' + ')) }}
+            </p>
+            @endif
+        </div>
     </div>
     <div style="overflow-x:auto;">
         <table>

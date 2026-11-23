@@ -12,7 +12,7 @@ class FacultyDirectoryController extends Controller
     public function index()
     {
         $query = FacultyMember::where('profile_status', 'published')
-            ->with(['academicRank', 'department', 'researchInterests', 'academicIdentifiers']);
+            ->with(['academicRank', 'department', 'researchInterests', 'academicIdentifiers', 'publications']);
 
         if ($search = request('search')) {
             $query->where(function ($q) use ($search) {
@@ -48,8 +48,25 @@ class FacultyDirectoryController extends Controller
 
     public function show(string $locale, string $slug)
     {
-        $member = FacultyMember::where('slug', $slug)
-            ->where('profile_status', 'published')
+        $slugDecoded = urldecode($slug);
+        $slugSlugified = \Illuminate\Support\Str::slug($slugDecoded);
+
+        $member = FacultyMember::where(function ($q) use ($slug, $slugDecoded, $slugSlugified) {
+                $q->where('slug', $slug)
+                  ->orWhere('slug', $slugDecoded)
+                  ->orWhere('slug', $slugSlugified)
+                  ->orWhere(function ($sub) use ($slugDecoded) {
+                      $sub->whereRaw("CONCAT(first_name_en, ' ', last_name_en) = ?", [$slugDecoded])
+                          ->orWhereRaw("CONCAT(first_name_ar, ' ', last_name_ar) = ?", [$slugDecoded]);
+                  });
+                if (is_numeric($slug)) {
+                    $q->orWhere('id', (int)$slug);
+                }
+            })
+            ->where(function ($q) {
+                $q->whereIn('profile_status', ['published', 'under_review'])
+                  ->orWhere('is_public', true);
+            })
             ->with([
                 'academicRank', 'department.college', 'specialization',
                 'researchInterests', 'academicIdentifiers',

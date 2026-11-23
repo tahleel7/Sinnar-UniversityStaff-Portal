@@ -69,8 +69,8 @@ class AcademicStructureSeeder extends Seeder
         // 5. Departments
         $departments = [
             [
-                'name_ar' => 'قسم علوم الحاسوب وتقنية المعلومات',
-                'name_en' => 'Department of Computer Science & Information Technology',
+                'name_ar' => 'برنامج علوم الحاسوب وتقنية المعلومات',
+                'name_en' => 'Computer Science & Information Technology Program',
                 'code' => 'CSIT',
                 'slug' => 'computer-science-it',
                 'description_ar' => 'يُعنى بتدريس وبحوث هندسة البرمجيات، الذكاء الاصطناعي، الأمن السيبراني وعلم البيانات.',
@@ -83,8 +83,8 @@ class AcademicStructureSeeder extends Seeder
                 ],
             ],
             [
-                'name_ar' => 'قسم الهندسة الكهربائية والإلكترونية',
-                'name_en' => 'Department of Electrical & Electronic Engineering',
+                'name_ar' => 'برنامج الهندسة الكهربائية والإلكترونية',
+                'name_en' => 'Electrical & Electronic Engineering Program',
                 'code' => 'EEE',
                 'slug' => 'electrical-engineering',
                 'description_ar' => 'يختص بأنظمة الاتصالات، الطاقة المتجددة، وأنظمة التحكم والأجهزة الذكية.',
@@ -96,8 +96,8 @@ class AcademicStructureSeeder extends Seeder
                 ],
             ],
             [
-                'name_ar' => 'قسم علوم المختبرات الطبية',
-                'name_en' => 'Department of Medical Laboratory Sciences',
+                'name_ar' => 'برنامج علوم المختبرات الطبية',
+                'name_en' => 'Medical Laboratory Sciences Program',
                 'code' => 'MLS',
                 'slug' => 'medical-laboratories',
                 'description_ar' => 'يغطي الفحوصات الطبية المتقدمة، الأحياء الدقيقة، الكيمياء السريرية وعلم الدم والوراثة الجزيئية.',
@@ -109,8 +109,8 @@ class AcademicStructureSeeder extends Seeder
                 ],
             ],
             [
-                'name_ar' => 'قسم العلوم الإدارية والمالية',
-                'name_en' => 'Department of Administrative & Financial Sciences',
+                'name_ar' => 'برنامج العلوم الإدارية والمالية',
+                'name_en' => 'Administrative & Financial Sciences Program',
                 'code' => 'AFS',
                 'slug' => 'administrative-sciences',
                 'description_ar' => 'يقدم برامج في المحاسبة، الإدارة المالية، ريادة الأعمال ونظم المعلومات الإدارية.',
@@ -122,8 +122,8 @@ class AcademicStructureSeeder extends Seeder
                 ],
             ],
             [
-                'name_ar' => 'قسم العلوم الأساسية والإنسانية',
-                'name_en' => 'Department of Basic & Human Sciences',
+                'name_ar' => 'برنامج العلوم الأساسية والإنسانية',
+                'name_en' => 'Basic & Human Sciences Program',
                 'code' => 'BSC',
                 'slug' => 'basic-sciences',
                 'description_ar' => 'يقدم المواد التأسيسية في الرياضيات التطبيقية، الفيزياء، واللغات.',

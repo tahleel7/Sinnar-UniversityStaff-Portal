@@ -54,7 +54,7 @@ return new class extends Migration
             $table->string('specialization_en')->nullable();
             $table->string('university_ar');
             $table->string('university_en')->nullable();
-            $table->string('country_ar');
+            $table->string('country_ar')->nullable();
             $table->string('country_en')->nullable();
             $table->unsignedSmallInteger('graduation_year');
             $table->string('document_path')->nullable();

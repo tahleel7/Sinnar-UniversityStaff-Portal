@@ -31,12 +31,26 @@
             <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:1.5rem; margin-bottom:1.5rem;">
                 <div>
                     <div class="form-label">{{ app()->getLocale() === 'ar' ? 'تاريخ تقديم الطلب' : 'Submission Date' }}</div>
-                    <div style="font-size:.95rem; font-weight:800; color:var(--primary-navy);">{{ $request->submitted_at?->format('d M Y - H:i') }}</div>
+                    @if($request->submitted_at)
+                    @php $subSudan = $request->submitted_at->timezone('Africa/Khartoum'); @endphp
+                    <div style="font-size:.95rem; font-weight:800; color:var(--primary-navy); display:flex; align-items:center; gap:.5rem; flex-wrap:wrap;">
+                        <span>{{ $subSudan->translatedFormat('d F Y') }}</span>
+                        <span style="color:#cbd5e1;">|</span>
+                        <span dir="ltr"><i class="far fa-clock" style="color:var(--primary-blue-mid); font-size:.85rem;"></i> {{ $subSudan->translatedFormat('h:i A') }}</span>
+                    </div>
+                    @else
+                    <div style="color:var(--text-muted);">-</div>
+                    @endif
                 </div>
                 @if($request->reviewed_at)
                 <div>
                     <div class="form-label">{{ app()->getLocale() === 'ar' ? 'تاريخ صدور القرار' : 'Decision Date' }}</div>
-                    <div style="font-size:.95rem; font-weight:800; color:var(--primary-navy);">{{ $request->reviewed_at?->format('d M Y - H:i') }}</div>
+                    @php $revSudan = $request->reviewed_at->timezone('Africa/Khartoum'); @endphp
+                    <div style="font-size:.95rem; font-weight:800; color:var(--primary-navy); display:flex; align-items:center; gap:.5rem; flex-wrap:wrap;">
+                        <span>{{ $revSudan->translatedFormat('d F Y') }}</span>
+                        <span style="color:#cbd5e1;">|</span>
+                        <span dir="ltr"><i class="far fa-clock" style="color:var(--primary-blue-mid); font-size:.85rem;"></i> {{ $revSudan->translatedFormat('h:i A') }}</span>
+                    </div>
                 </div>
                 @endif
                 @if($request->reviewedBy)

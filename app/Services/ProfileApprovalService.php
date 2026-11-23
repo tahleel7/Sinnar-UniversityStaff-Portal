@@ -35,6 +35,7 @@ class ProfileApprovalService
                 'last_name_en' => $faculty->last_name_en,
                 'title_ar' => $faculty->title_ar,
                 'title_en' => $faculty->title_en,
+                'gender' => $faculty->gender,
                 'institutional_email' => $faculty->institutional_email,
                 'phone_office' => $faculty->phone_office,
                 'office_location' => $faculty->office_location,
@@ -42,6 +43,11 @@ class ProfileApprovalService
                 'sub_specialization_en' => $faculty->sub_specialization_en,
                 'biography_ar' => $faculty->biography_ar,
                 'biography_en' => $faculty->biography_en,
+                'photo_path' => $faculty->photo_path,
+                'cv_path' => $faculty->cv_path,
+                'department_id' => $faculty->department_id,
+                'academic_rank_id' => $faculty->academic_rank_id,
+                'specialization_id' => $faculty->specialization_id,
             ];
 
             ProfileRevision::create([
@@ -70,7 +76,11 @@ class ProfileApprovalService
     public function approveRequest(ProfileUpdateRequest $request, User $reviewer, ?string $notes = null): bool
     {
         return DB::transaction(function () use ($request, $reviewer, $notes) {
-            $faculty = $request->facultyMember;
+            $faculty = $request->facultyMember ?? \App\Models\FacultyMember::find($request->faculty_member_id);
+
+            if (! $faculty) {
+                throw new \RuntimeException('Faculty member record not found for this request.');
+            }
 
             foreach ($request->revisions()->where('status', 'pending')->get() as $revision) {
                 $data = $revision->proposed_data;
@@ -81,16 +91,53 @@ class ProfileApprovalService
                     'title_ar', 'title_en', 'gender', 'phone_office', 'office_location',
                     'sub_specialization_ar', 'sub_specialization_en', 'biography_ar', 'biography_en',
                     'department_id', 'academic_rank_id', 'specialization_id', 'employment_status_id',
-                    'photo_path'
+                    'photo_path', 'cv_path'
                 ];
 
                 $fieldsToUpdate = array_intersect_key($data, array_flip($allowedFields));
+                // Do not wipe out existing photo if the update request didn't provide a new photo
+                if (array_key_exists('photo_path', $fieldsToUpdate) && empty($fieldsToUpdate['photo_path']) && !empty($faculty->photo_path)) {
+                    unset($fieldsToUpdate['photo_path']);
+                }
+                // Do not wipe out existing CV if the update request didn't provide a new CV
+                if (array_key_exists('cv_path', $fieldsToUpdate) && empty($fieldsToUpdate['cv_path']) && !empty($faculty->cv_path)) {
+                    unset($fieldsToUpdate['cv_path']);
+                }
                 if (!empty($fieldsToUpdate)) {
                     $faculty->update($fieldsToUpdate);
                 }
 
                 $revision->update(['status' => 'applied']);
             }
+
+            // Automatically verify any pending publications submitted by this faculty member
+            $faculty->publications()->where('verification_status', 'pending')->update([
+                'verification_status' => 'verified',
+                'verified_at' => now(),
+                'verified_by_user_id' => $reviewer->id,
+            ]);
+
+            // Automatically verify any unverified qualifications
+            $faculty->qualifications()->where('is_verified', false)->update([
+                'is_verified' => true,
+            ]);
+
+            // Automatically verify any unverified academic identifiers
+            $faculty->academicIdentifiers()->where('is_verified', false)->update([
+                'is_verified' => true,
+                'verified_at' => now(),
+                'verified_by_user_id' => $reviewer->id,
+            ]);
+
+            // Automatically verify any unverified research interests
+            DB::table('faculty_research_interests')
+                ->where('faculty_member_id', $faculty->id)
+                ->where('is_verified', false)
+                ->update([
+                    'is_verified' => true,
+                    'verified_at' => now(),
+                    'verified_by_user_id' => $reviewer->id,
+                ]);
 
             // Update faculty member status
             $completion = $faculty->calculateCompletionPercentage();
@@ -105,6 +152,7 @@ class ProfileApprovalService
             $request->update([
                 'status' => 'approved',
                 'reviewed_at' => now(),
+                'read_at' => null,
                 'reviewed_by_user_id' => $reviewer->id,
                 'review_decision_notes' => $notes,
             ]);
@@ -133,6 +181,7 @@ class ProfileApprovalService
             $request->update([
                 'status' => 'rejected',
                 'reviewed_at' => now(),
+                'read_at' => null,
                 'reviewed_by_user_id' => $reviewer->id,
                 'review_decision_notes' => $reason,
             ]);

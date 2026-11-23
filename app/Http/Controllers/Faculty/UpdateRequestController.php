@@ -19,6 +19,13 @@ class UpdateRequestController extends Controller
     public function index()
     {
         $faculty = $this->getFaculty();
+
+        // Mark unread notifications as read when opening the requests center
+        $faculty->profileUpdateRequests()
+            ->whereNotNull('reviewed_at')
+            ->whereNull('read_at')
+            ->update(['read_at' => now()]);
+
         $requests = $faculty->profileUpdateRequests()
             ->with('reviewedBy')
             ->latest()
@@ -54,7 +61,7 @@ class UpdateRequestController extends Controller
                 'first_name_ar','last_name_ar','first_name_en','last_name_en',
                 'title_ar','title_en','gender','phone_office','office_location',
                 'sub_specialization_ar','sub_specialization_en',
-                'biography_ar','biography_en','photo_path',
+                'biography_ar','biography_en','photo_path','cv_path',
             ]),
             $validated['notes'] ?? null
         );
@@ -70,6 +77,10 @@ class UpdateRequestController extends Controller
     {
         $faculty = $this->getFaculty();
         abort_unless($request->faculty_member_id === $faculty->id, 403);
+
+        if ($request->reviewed_at && ! $request->read_at) {
+            $request->update(['read_at' => now()]);
+        }
 
         $request->load(['reviewedBy', 'revisions', 'comments.commenter']);
         return view('faculty.requests.show', compact('faculty', 'request'));

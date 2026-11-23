@@ -27,7 +27,7 @@ class EnsureUserHasRole
             return $next($request);
         }
 
-        if ($user->hasRole($roles)) {
+        if ($user->hasRole($roles) || (in_array('program_coordinator', $roles) && $user->isProgramCoordinator())) {
             return $next($request);
         }
 

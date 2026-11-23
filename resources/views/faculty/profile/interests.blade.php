@@ -31,7 +31,7 @@
                 <div class="form-group">
                     <label class="form-label">{{ app()->getLocale() === 'ar' ? 'الاهتمامات البحثية (افصل بينها بفواصل)' : 'Research Interests (Comma-separated)' }}</label>
                     <textarea name="interests" rows="5" class="form-control"
-                        placeholder="{{ app()->getLocale() === 'ar' ? 'مثال: الذكاء الاصطناعي، تعلم الآلة، شبكات الحساسات اللاسلكية، معالجة اللغات الطبيعية' : 'e.g., Machine Learning, Artificial Intelligence, Wireless Sensor Networks, Data Science' }}">{{ old('interests', $interests->pluck('name_en')->join(', ')) }}</textarea>
+                        placeholder="{{ app()->getLocale() === 'ar' ? 'مثال: الذكاء الاصطناعي، تعلم الآلة، شبكات الحساسات اللاسلكية، معالجة اللغات الطبيعية' : 'e.g., Machine Learning, Artificial Intelligence, Wireless Sensor Networks, Data Science' }}">{{ old('interests', $interests->map(fn($i) => app()->getLocale() === 'ar' ? ($i->name_ar ?: $i->name_en) : ($i->name_en ?: $i->name_ar))->join(app()->getLocale() === 'ar' ? '، ' : ', ')) }}</textarea>
                     <div class="form-hint">{{ app()->getLocale() === 'ar' ? 'افصل بين كل مجال بفاصلة (,). ستظهر هذه الاهتمامات كوسوم تفاعلية في دليلك الأكاديمي.' : 'Separate each topic with a comma. They will appear as clickable badges in your public profile.' }}</div>
                 </div>
 

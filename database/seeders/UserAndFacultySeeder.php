@@ -22,69 +22,55 @@ class UserAndFacultySeeder extends Seeder
     public function run(): void
     {
         $superAdminRole = Role::where('name', 'super_admin')->first();
-        $affairsRole = Role::where('name', 'faculty_affairs')->first();
-        $deptManagerRole = Role::where('name', 'department_manager')->first();
-        $researchRole = Role::where('name', 'research_admin')->first();
         $facultyRole = Role::where('name', 'faculty_member')->first();
 
-        // 1. Super Admin
+        // 1. Super Admin (مدير النظام)
         $superAdmin = User::firstOrCreate(
             ['email' => 'admin@fajr.edu.sd'],
             [
-                'name' => 'System Administrator',
+                'name' => 'مدير النظام',
                 'password' => Hash::make('password'),
                 'phone' => '+249912345678',
                 'is_active' => true,
                 'email_verified_at' => now(),
             ]
         );
-        $superAdmin->roles()->syncWithoutDetaching([$superAdminRole->id]);
-
-        // 2. Faculty Affairs Admin
-        $affairsUser = User::firstOrCreate(
-            ['email' => 'affairs@fajr.edu.sd'],
-            [
-                'name' => 'Faculty Affairs Office',
-                'password' => Hash::make('password'),
-                'phone' => '+249912345679',
-                'is_active' => true,
-                'email_verified_at' => now(),
-            ]
-        );
-        $affairsUser->roles()->syncWithoutDetaching([$affairsRole->id]);
-
-        // 3. Department Manager (CSIT)
-        $deptManagerUser = User::firstOrCreate(
-            ['email' => 'cs.head@fajr.edu.sd'],
-            [
-                'name' => 'Dr. Khalid Ibrahim (CS Head)',
-                'password' => Hash::make('password'),
-                'phone' => '+249912345680',
-                'is_active' => true,
-                'email_verified_at' => now(),
-            ]
-        );
-        $deptManagerUser->roles()->syncWithoutDetaching([$deptManagerRole->id, $facultyRole->id]);
+        $superAdmin->roles()->sync([$superAdminRole->id, $facultyRole->id]);
 
         $csDept = Department::where('code', 'CSIT')->first();
-        if ($csDept) {
-            $csDept->update(['manager_user_id' => $deptManagerUser->id]);
-        }
+        $asstProf = AcademicRank::where('slug', 'assistant-professor')->first();
+        $assocProf = AcademicRank::where('slug', 'associate-professor')->first();
+        $lecturer = AcademicRank::where('slug', 'lecturer')->first();
+        $fullTime = EmploymentStatus::where('code', 'full_time')->first();
+        $csSpec = Specialization::where('department_id', $csDept->id)->first();
+        $phd = Degree::where('level', 4)->first();
+        $msc = Degree::where('level', 3)->first();
+        $bsc = Degree::where('level', 1)->first();
 
-        // 4. Research Administrator
-        $researchUser = User::firstOrCreate(
-            ['email' => 'research@fajr.edu.sd'],
+        // Admin faculty member record for testing
+        FacultyMember::firstOrCreate(
+            ['user_id' => $superAdmin->id],
             [
-                'name' => 'Scientific Research Deanship',
-                'password' => Hash::make('password'),
-                'phone' => '+249912345681',
-                'is_active' => true,
-                'email_verified_at' => now(),
+                'department_id' => $csDept->id,
+                'academic_rank_id' => null,
+                'specialization_id' => $csSpec?->id,
+                'employment_status_id' => $fullTime?->id,
+                'first_name_ar' => 'مدير',
+                'last_name_ar' => 'النظام',
+                'first_name_en' => 'Admin',
+                'last_name_en' => 'System',
+                'slug' => 'system-admin',
+                'title_ar' => '',
+                'title_en' => '',
+                'gender' => 'male',
+                'institutional_email' => 'admin@fajr.edu.sd',
+                'profile_status' => 'published',
+                'is_public' => false,
+                'completion_percentage' => 100,
             ]
         );
-        $researchUser->roles()->syncWithoutDetaching([$researchRole->id]);
 
-        // 5. Faculty Member 1: Dr. Tarig Omer (CSIT)
+        // 2. Faculty Member 1: Dr. Tarig Omer (CSIT)
         $tarigUser = User::firstOrCreate(
             ['email' => 'tarig.omer@fajr.edu.sd'],
             [
@@ -95,7 +81,7 @@ class UserAndFacultySeeder extends Seeder
                 'email_verified_at' => now(),
             ]
         );
-        $tarigUser->roles()->syncWithoutDetaching([$facultyRole->id]);
+        $tarigUser->roles()->sync([$facultyRole->id]);
 
         $asstProf = AcademicRank::where('slug', 'assistant-professor')->first();
         $assocProf = AcademicRank::where('slug', 'associate-professor')->first();
@@ -123,7 +109,7 @@ class UserAndFacultySeeder extends Seeder
                 'gender' => 'male',
                 'institutional_email' => 'tarig.omer@fajr.edu.sd',
                 'phone_office' => '+249 183 123456 Ext 104',
-                'office_location' => 'Building B, 2nd Floor, Room 204',
+                'office_location' => null,
                 'sub_specialization_ar' => 'الحوسبة الموزعة ونظم الذكاء الاصطناعي التطبيقي',
                 'sub_specialization_en' => 'Distributed Computing & Applied AI Systems',
                 'biography_ar' => 'د. طارق عمر أستاذ مساعد في قسم علوم الحاسوب وتقنية المعلومات بكلية الفجر للعلوم والتكنولوجيا. حاصل على درجة الدكتوراه في هندسة البرمجيات والنظم الموزعة. تشمل اهتماماته البحثية تحليل النظم الذكية، التعلم الآلي، وأمن المنظومات السحابية.',
@@ -187,7 +173,7 @@ class UserAndFacultySeeder extends Seeder
                 'identifier_value' => '0000-0002-1825-0097',
                 'url' => 'https://orcid.org/0000-0002-1825-0097',
                 'is_verified' => true,
-                'verified_by_user_id' => $researchUser->id,
+                'verified_by_user_id' => $superAdmin->id,
                 'verified_at' => now(),
             ]
         );
@@ -198,7 +184,7 @@ class UserAndFacultySeeder extends Seeder
                 'identifier_value' => 'user=tarig_omer_fajr',
                 'url' => 'https://scholar.google.com/citations?user=sample_tarig',
                 'is_verified' => true,
-                'verified_by_user_id' => $researchUser->id,
+                'verified_by_user_id' => $superAdmin->id,
                 'verified_at' => now(),
             ]
         );
@@ -209,7 +195,7 @@ class UserAndFacultySeeder extends Seeder
                 'identifier_value' => '57193245600',
                 'url' => 'https://www.scopus.com/authid/detail.uri?authorId=57193245600',
                 'is_verified' => true,
-                'verified_by_user_id' => $researchUser->id,
+                'verified_by_user_id' => $superAdmin->id,
                 'verified_at' => now(),
             ]
         );
@@ -263,7 +249,7 @@ class UserAndFacultySeeder extends Seeder
                 'gender' => 'female',
                 'institutional_email' => 'fatima.hassan@fajr.edu.sd',
                 'phone_office' => '+249 183 123456 Ext 210',
-                'office_location' => 'Medical Lab Complex, Room 102',
+                'office_location' => null,
                 'sub_specialization_ar' => 'مقاومة المضادات الحيوية والتشخيص الجزيئي',
                 'sub_specialization_en' => 'Antimicrobial Resistance & Molecular Diagnostics',
                 'biography_ar' => 'د. فاطمة الزهراء حسن أستاذ مشارك بقسم علوم المختبرات الطبية، حاصلة على الدكتوراه في الأحياء الدقيقة الطبية. باحثة مهتمة بأنماط المقاومة الميكروبية للمضادات والتقنيات الجزيئية الحديثة.',
@@ -287,7 +273,7 @@ class UserAndFacultySeeder extends Seeder
                 'identifier_value' => '0000-0001-8392-4412',
                 'url' => 'https://orcid.org/0000-0001-8392-4412',
                 'is_verified' => true,
-                'verified_by_user_id' => $researchUser->id,
+                'verified_by_user_id' => $superAdmin->id,
                 'verified_at' => now(),
             ]
         );

@@ -11,6 +11,10 @@ class AuthenticatedSessionController extends Controller
     public function create()
     {
         if (Auth::check()) {
+            $user = Auth::user();
+            if ($user->isSuperAdmin() || $user->isProgramCoordinator()) {
+                return redirect()->route('admin.dashboard', ['locale' => app()->getLocale()]);
+            }
             return redirect()->route('faculty.dashboard', ['locale' => app()->getLocale()]);
         }
         return view('auth.login');
@@ -27,8 +31,8 @@ class AuthenticatedSessionController extends Controller
             $request->session()->regenerate();
             $user = Auth::user();
 
-            // Determine redirect based on role
-            if ($user->isSuperAdmin() || $user->canReviewProfiles()) {
+            // Determine redirect based on role: Super Admin or Coordinator to admin dashboard, Faculty to portal
+            if ($user->isSuperAdmin() || $user->isProgramCoordinator()) {
                 return redirect()->intended(route('admin.dashboard', ['locale' => app()->getLocale()]));
             }
 

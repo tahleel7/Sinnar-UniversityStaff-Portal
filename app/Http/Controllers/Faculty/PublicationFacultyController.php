@@ -32,8 +32,9 @@ class PublicationFacultyController extends Controller
 
         $validated = $request->validate([
             'publication_type'           => ['required', 'string'],
+            'title'                      => ['nullable', 'string', 'max:500'],
             'title_ar'                   => ['nullable', 'string', 'max:500'],
-            'title_en'                   => ['required', 'string', 'max:500'],
+            'title_en'                   => ['nullable', 'string', 'max:500'],
             'journal_or_conference_name' => ['nullable', 'string', 'max:300'],
             'publication_year'           => ['required', 'integer', 'min:1950', 'max:'.(date('Y')+2)],
             'doi'                        => ['nullable', 'string', 'max:200'],
@@ -41,14 +42,46 @@ class PublicationFacultyController extends Controller
             'volume'                     => ['nullable', 'string', 'max:20'],
             'issue'                      => ['nullable', 'string', 'max:20'],
             'pages'                      => ['nullable', 'string', 'max:30'],
-            'keywords_en'                => ['nullable', 'string', 'max:500'],
             'abstract_ar'                => ['nullable', 'string', 'max:3000'],
             'abstract_en'                => ['nullable', 'string', 'max:3000'],
         ]);
 
-        $publication = Publication::create(array_merge($validated, ['is_verified' => false]));
+        $mainTitle = $request->input('title') ?: ($request->input('title_en') ?: $request->input('title_ar'));
+        if (empty($mainTitle)) {
+            return back()->withErrors(['title' => app()->getLocale() === 'ar' ? 'يرجى إدخال عنوان البحث العلمي.' : 'Paper title is required.'])->withInput();
+        }
+
+        $isArabic = preg_match('/[\x{0600}-\x{06FF}]/u', $mainTitle);
+        $titleAr = $request->input('title_ar') ?: ($isArabic ? $mainTitle : null);
+        $titleEn = $request->input('title_en') ?: (!$isArabic ? $mainTitle : $mainTitle);
+
+        $data = [
+            'publication_type'           => $validated['publication_type'],
+            'title_ar'                   => $titleAr,
+            'title_en'                   => $titleEn,
+            'journal_or_conference_name' => $validated['journal_or_conference_name'] ?? null,
+            'publication_year'           => $validated['publication_year'],
+            'doi'                        => $validated['doi'] ?? null,
+            'publisher_url'              => $validated['url'] ?? null,
+            'verification_status'        => 'pending',
+            'created_by_user_id'         => auth()->id(),
+        ];
+
+        $publication = Publication::create($data);
+
         // Attach to faculty as author
-        $publication->authors()->attach($faculty->id, ['is_corresponding' => true, 'author_order' => 1]);
+        \App\Models\PublicationAuthor::create([
+            'publication_id'    => $publication->id,
+            'faculty_member_id' => $faculty->id,
+            'author_name_ar'    => $faculty->full_name_ar,
+            'author_name_en'    => $faculty->full_name_en,
+            'affiliation_ar'    => 'كلية الفجر للعلوم والتكنولوجيا',
+            'affiliation_en'    => 'Al Fajr College of Science and Technology',
+            'is_corresponding'  => true,
+            'author_order'      => 1,
+        ]);
+
+        $faculty->update(['completion_percentage' => $faculty->calculateCompletionPercentage()]);
 
         return redirect()
             ->route('faculty.publications.index', ['locale' => app()->getLocale()])
@@ -70,8 +103,9 @@ class PublicationFacultyController extends Controller
 
         $validated = $request->validate([
             'publication_type'           => ['required', 'string'],
+            'title'                      => ['nullable', 'string', 'max:500'],
             'title_ar'                   => ['nullable', 'string', 'max:500'],
-            'title_en'                   => ['required', 'string', 'max:500'],
+            'title_en'                   => ['nullable', 'string', 'max:500'],
             'journal_or_conference_name' => ['nullable', 'string', 'max:300'],
             'publication_year'           => ['required', 'integer', 'min:1950', 'max:'.(date('Y')+2)],
             'doi'                        => ['nullable', 'string', 'max:200'],
@@ -79,23 +113,42 @@ class PublicationFacultyController extends Controller
             'volume'                     => ['nullable', 'string', 'max:20'],
             'issue'                      => ['nullable', 'string', 'max:20'],
             'pages'                      => ['nullable', 'string', 'max:30'],
-            'keywords_en'                => ['nullable', 'string', 'max:500'],
             'abstract_ar'                => ['nullable', 'string', 'max:3000'],
             'abstract_en'                => ['nullable', 'string', 'max:3000'],
         ]);
 
-        $publication->update($validated);
+        $mainTitle = $request->input('title') ?: ($request->input('title_en') ?: $request->input('title_ar'));
+        if (empty($mainTitle)) {
+            return back()->withErrors(['title' => app()->getLocale() === 'ar' ? 'يرجى إدخال عنوان البحث العلمي.' : 'Paper title is required.'])->withInput();
+        }
+
+        $isArabic = preg_match('/[\x{0600}-\x{06FF}]/u', $mainTitle);
+        $titleAr = $request->input('title_ar') ?: ($isArabic ? $mainTitle : null);
+        $titleEn = $request->input('title_en') ?: (!$isArabic ? $mainTitle : $mainTitle);
+
+        $data = [
+            'publication_type'           => $validated['publication_type'],
+            'title_ar'                   => $titleAr,
+            'title_en'                   => $titleEn,
+            'journal_or_conference_name' => $validated['journal_or_conference_name'] ?? null,
+            'publication_year'           => $validated['publication_year'],
+            'doi'                        => $validated['doi'] ?? null,
+            'publisher_url'              => $validated['url'] ?? null,
+            'verification_status'        => 'pending',
+        ];
+
+        $publication->update($data);
 
         return redirect()
             ->route('faculty.publications.index', ['locale' => $locale])
-            ->with('success', app()->getLocale() === 'ar' ? 'تم تحديث المنشور.' : 'Publication updated.');
+            ->with('success', app()->getLocale() === 'ar' ? 'تم تحديث المنشور بنجاح.' : 'Publication updated successfully.');
     }
 
     public function destroy(string $locale, Publication $publication)
     {
         $faculty = $this->getFaculty();
         abort_unless($publication->authors()->where('faculty_member_id', $faculty->id)->exists(), 403);
-        $publication->authors()->detach($faculty->id);
+        $publication->authors()->where('faculty_member_id', $faculty->id)->delete();
         // Only delete if no other authors
         if ($publication->authors()->count() === 0) {
             $publication->delete();

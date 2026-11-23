@@ -44,6 +44,8 @@ class QualificationController extends Controller
             'graduation_year'    => ['required', 'integer', 'min:1950', 'max:' . (date('Y') + 1)],
         ]);
 
+        $validated['country_ar'] = $validated['country_ar'] ?: ($validated['country_en'] ?: 'السودان');
+
         $faculty->qualifications()->create($validated);
         $faculty->update(['completion_percentage' => $faculty->calculateCompletionPercentage()]);
 
@@ -76,6 +78,8 @@ class QualificationController extends Controller
             'country_en'         => ['nullable', 'string', 'max:80'],
             'graduation_year'    => ['required', 'integer', 'min:1950', 'max:' . (date('Y') + 1)],
         ]);
+
+        $validated['country_ar'] = $validated['country_ar'] ?: ($validated['country_en'] ?: 'السودان');
 
         $qualification->update($validated);
 

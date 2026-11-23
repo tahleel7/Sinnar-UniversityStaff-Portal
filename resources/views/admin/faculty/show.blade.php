@@ -87,4 +87,78 @@
         </div>
     </div>
 </div>
+
+{{-- Academic Identifiers & Research Interests Section --}}
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; margin-top:1.5rem;">
+    {{-- Academic Identifiers --}}
+    <div class="card">
+        <div class="card-header" style="display:flex; justify-content:space-between; align-items:center;">
+            <h2><i class="fas fa-id-badge" style="color:#0284c7;"></i> {{ app()->getLocale() === 'ar' ? 'المعرّفات والروابط الأكاديمية الدولية' : 'Academic Identifiers' }} ({{ $member->academicIdentifiers->count() }})</h2>
+        </div>
+        <div class="card-body">
+            @forelse($member->academicIdentifiers as $id)
+            <div style="padding:.75rem 0; border-bottom:1px solid var(--gray-100); display:flex; align-items:center; justify-content:space-between; gap:1rem;">
+                <div style="display:flex; align-items:center; gap:.75rem;">
+                    <div style="width:36px; height:36px; border-radius:8px; background:#f8fafc; border:1px solid #e2e8f0; display:flex; align-items:center; justify-content:center; font-size:1.2rem;">
+                        @if($id->identifier_type === 'orcid')
+                            <i class="fab fa-orcid" style="color:#a6ce39;"></i>
+                        @elseif($id->identifier_type === 'google_scholar')
+                            <i class="fas fa-graduation-cap" style="color:#4285f4;"></i>
+                        @elseif($id->identifier_type === 'linkedin')
+                            <i class="fab fa-linkedin" style="color:#0a66c2;"></i>
+                        @elseif($id->identifier_type === 'researchgate')
+                            <i class="fab fa-researchgate" style="color:#00ccbb;"></i>
+                        @else
+                            <i class="fas fa-link" style="color:#64748b;"></i>
+                        @endif
+                    </div>
+                    <div>
+                        <div style="font-weight:800; font-size:.88rem; color:var(--navy);">{{ $id->type_label }}</div>
+                        <div style="font-size:.8rem; color:#475569; font-family:'Fira Code', monospace;">{{ $id->identifier_value }}</div>
+                    </div>
+                </div>
+
+                <div>
+                    @if($id->is_verified)
+                        <span class="badge" style="background:#ecfdf5; color:#047857; border:1px solid #a7f3d0; font-size:.72rem; font-weight:800;"><i class="fas fa-check"></i> معتمد</span>
+                    @else
+                        <span class="badge" style="background:#fffbeb; color:#b45309; border:1px solid #fde68a; font-size:.72rem; font-weight:800;"><i class="far fa-clock"></i> قيد المراجعة</span>
+                    @endif
+                </div>
+            </div>
+            @empty
+            <div style="color:var(--gray-400); text-align:center; padding:1.5rem;">{{ app()->getLocale() === 'ar' ? 'لا توجد معرفات أكاديمية مسجلة' : 'No identifiers registered' }}</div>
+            @endforelse
+        </div>
+    </div>
+
+    {{-- Research Interests --}}
+    <div class="card">
+        <div class="card-header">
+            <h2><i class="fas fa-microscope" style="color:#0284c7;"></i> {{ app()->getLocale() === 'ar' ? 'الاهتمامات والمجالات البحثية' : 'Research Interests' }} ({{ $member->researchInterests->count() }})</h2>
+        </div>
+        <div class="card-body">
+            @if($member->researchInterests->isNotEmpty())
+            <div style="display:flex; flex-wrap:wrap; gap:.6rem;">
+                @foreach($member->researchInterests as $interest)
+                @php
+                    $isPending = !($interest->pivot->is_verified ?? true);
+                @endphp
+                <div style="background:{{ $isPending ? '#fffafa' : '#f0f9ff' }}; border:{{ $isPending ? '1.5px solid #ef4444' : '1.5px solid #bae6fd' }}; color:{{ $isPending ? '#991b1b' : '#0369a1' }}; padding:.45rem .95rem; border-radius:10px; font-weight:800; font-size:.85rem; display:inline-flex; align-items:center; gap:.4rem; box-shadow:{{ $isPending ? '0 2px 8px rgba(239,68,68,0.08)' : 'none' }};">
+                    <i class="fas fa-tag" style="color:{{ $isPending ? '#ef4444' : '#0284c7' }}; font-size:.75rem;"></i>
+                    <span>{{ $interest->name }}</span>
+                    @if($isPending)
+                    <span style="font-size:.68rem; background:#fee2e2; color:#b91c1c; padding:.1rem .4rem; border-radius:6px; font-weight:800;">
+                        {{ app()->getLocale() === 'ar' ? 'قيد الاعتماد' : 'Pending' }}
+                    </span>
+                    @endif
+                </div>
+                @endforeach
+            </div>
+            @else
+            <div style="color:var(--gray-400); text-align:center; padding:1.5rem;">{{ app()->getLocale() === 'ar' ? 'لا توجد اهتمامات بحثية مسجلة' : 'No research interests' }}</div>
+            @endif
+        </div>
+    </div>
+</div>
 @endsection

@@ -2,7 +2,7 @@
 @section('title', app()->getLocale() === 'ar' ? 'المعرّفات العلمية — بوابة أعضاء هيئة التدريس' : 'Academic Identifiers — Faculty Portal')
 
 @section('content')
-<div style="max-width:900px; margin: 0 auto;">
+<div style="max-width:1400px; margin: 0 auto;">
     <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1.75rem; flex-wrap:wrap; gap:1rem;">
         <div>
             <h1 style="font-size:1.6rem; font-weight:900; color:var(--primary-navy); margin-bottom:.3rem; display:flex; align-items:center; gap:.6rem;">
