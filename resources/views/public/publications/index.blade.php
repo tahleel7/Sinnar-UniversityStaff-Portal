@@ -1,9 +1,82 @@
 @extends('layouts.app')
-@section('title', app()->getLocale() === 'ar' ? 'الأبحاث والمنشورات العلمية — كلية الفجر للعلوم والتكنولوجيا' : 'Research & Publications — Al Fajr College')
-@section('meta_description', app()->getLocale() === 'ar' ? 'الأبحاث والمنشورات العلمية المحكمة لأعضاء هيئة التدريس في كلية الفجر للعلوم والتكنولوجيا' : 'Peer-reviewed publications and research by Al Fajr College faculty members')
+@section('title', app()->getLocale() === 'ar' ? 'الأبحاث والمنشورات العلمية — كلية الفجر للعلوم والتكنولوجيا' : 'Research & Publications — Al Fajr College of Science and Technology')
+@section('meta_description', app()->getLocale() === 'ar' ? 'الأبحاث والمنشورات العلمية المحكمة والأوراق البحثية المنشورة لأعضاء هيئة التدريس في كلية الفجر للعلوم والتكنولوجيا.' : 'Peer-reviewed scholarly publications, conference papers, and research produced by Al Fajr College faculty members.')
+@section('meta_keywords', 'أبحاث كلية الفجر, منشورات علمية, مجلات محكمة, أوراق بحثية, السودان, تصنيف الجامعات, Webometrics, Scholarly Publications, Research Papers, Al Fajr College')
+@section('canonical', route('public.publications.index', ['locale' => 'ar']))
+
+@push('head_meta')
+    @foreach($publications->take(15) as $pub)
+        <meta name="citation_title" content="{{ $pub->title_en ?: $pub->title_ar }}">
+        <meta name="citation_publication_date" content="{{ $pub->publication_year }}">
+        @if($pub->journal_or_conference_name)
+            <meta name="citation_journal_title" content="{{ $pub->journal_or_conference_name }}">
+        @endif
+        @if($pub->doi)
+            <meta name="citation_doi" content="{{ $pub->doi }}">
+        @endif
+        @if($pub->volume)
+            <meta name="citation_volume" content="{{ $pub->volume }}">
+        @endif
+        @if($pub->issue)
+            <meta name="citation_issue" content="{{ $pub->issue }}">
+        @endif
+        @foreach($pub->authors as $auth)
+            <meta name="citation_author" content="{{ $auth->author_name_en ?: $auth->author_name_ar }}">
+        @endforeach
+    @endforeach
+@endpush
+
+@php
+    $publicationsList = $publications->take(20)->values()->map(function($pub, $idx) {
+        $item = [
+            '@type' => 'ScholarlyArticle',
+            'headline' => $pub->title_ar ?: $pub->title_en,
+            'name' => $pub->title_en ?: $pub->title_ar,
+            'datePublished' => (string)$pub->publication_year,
+            'author' => $pub->authors->map(fn($a) => [
+                '@type' => 'Person',
+                'name' => $a->author_name_ar ?: $a->author_name_en,
+            ])->all(),
+        ];
+        if ($pub->doi) {
+            $item['sameAs'] = 'https://doi.org/' . $pub->doi;
+        }
+        if ($pub->journal_or_conference_name) {
+            $item['isPartOf'] = [
+                '@type' => 'Periodical',
+                'name' => $pub->journal_or_conference_name,
+            ];
+        }
+        return [
+            '@type' => 'ListItem',
+            'position' => $idx + 1,
+            'item' => $item,
+        ];
+    })->all();
+
+    $publicationsSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'CollectionPage',
+        'name' => app()->getLocale() === 'ar' ? 'الأبحاث والمنشورات العلمية — كلية الفجر للعلوم والتكنولوجيا' : 'Research & Publications — Al Fajr College of Science and Technology',
+        'url' => route('public.publications.index', ['locale' => app()->getLocale()]),
+        'description' => app()->getLocale() === 'ar' ? 'الأبحاث والمنشورات العلمية المحكمة لأعضاء هيئة التدريس في كلية الفجر للعلوم والتكنولوجيا.' : 'Peer-reviewed publications and research by Al Fajr College faculty members.',
+        'mainEntity' => [
+            '@type' => 'ItemList',
+            'numberOfItems' => $publications->total() ?? $publications->count(),
+            'itemListElement' => $publicationsList,
+        ],
+    ];
+@endphp
+
+@push('schema')
+<script type="application/ld+json">
+{!! json_encode($publicationsSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) !!}
+</script>
+@endpush
 
 @section('content')
 <div class="page-hero-banner">
+    @include('partials.hero-shapes')
     <div class="container" style="max-width: 1560px; padding: 0 2.5rem; position: relative; z-index: 3;">
         <div class="breadcrumbs">
             <a href="{{ route('public.home', ['locale' => app()->getLocale()]) }}"><i class="fas fa-home"></i> {{ app()->getLocale() === 'ar' ? 'الرئيسية' : 'Home' }}</a>
@@ -12,11 +85,7 @@
         </div>
         <h1>{{ app()->getLocale() === 'ar' ? 'الأبحاث والمنشورات العلمية' : 'Scholarly Research & Publications' }}</h1>
     </div>
-    <div class="page-hero-curve">
-        <svg viewBox="0 0 1440 60" preserveAspectRatio="none">
-            <path fill="var(--bg-light)" d="M0,32 C320,60 720,0 1440,36 L1440,60 L0,60 Z"></path>
-        </svg>
-    </div>
+    @include('partials.hero-curve')
 </div>
 
 <section class="section-sm">

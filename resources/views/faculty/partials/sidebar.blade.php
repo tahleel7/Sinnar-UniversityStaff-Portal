@@ -63,10 +63,6 @@
 
         <div class="sidebar-divider"></div>
 
-        <a href="{{ route('faculty.requests.index', ['locale' => app()->getLocale()]) }}"
-           class="{{ request()->routeIs('faculty.requests.*') ? 'active' : '' }}">
-            <i class="fas fa-paper-plane"></i> {{ app()->getLocale() === 'ar' ? 'طلبات التحديث' : 'Update Requests' }}
-        </a>
         <a href="{{ route('faculty.profile.preview', ['locale' => app()->getLocale()]) }}" style="color:var(--gold) !important;">
             <i class="fas fa-eye"></i> {{ app()->getLocale() === 'ar' ? 'معاينة الملف' : 'Preview Profile' }}
         </a>

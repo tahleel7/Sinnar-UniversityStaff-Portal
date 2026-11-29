@@ -210,7 +210,7 @@ class FacultyMember extends Model
 
     public function getCvUrlAttribute(): ?string
     {
-        if (!$this->cv_path) {
+        if (!$this->cv_path || !\Illuminate\Support\Facades\Storage::disk('public')->exists($this->cv_path)) {
             return null;
         }
         return asset('storage/' . $this->cv_path);

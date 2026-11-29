@@ -194,7 +194,7 @@ class FacultyManagementController extends Controller
             'title_ar'              => ['nullable', 'string', 'max:20'],
             'title_en'              => ['nullable', 'string', 'max:20'],
             'gender'                => ['required', 'in:male,female'],
-            'profile_status'        => ['required', 'in:published,under_review,draft'],
+            'profile_status'        => ['required', 'in:published,draft'],
             'sub_specialization_ar' => ['nullable', 'string', 'max:150'],
             'sub_specialization_en' => ['nullable', 'string', 'max:150'],
             'password'              => ['nullable', 'string', 'min:6'],

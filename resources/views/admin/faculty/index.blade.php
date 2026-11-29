@@ -11,181 +11,7 @@
         }
     }
 </script>
-<style>
-    .modal-backdrop {
-        position: fixed;
-        inset: 0;   
-        background: rgba(15, 23, 42, 0.75);
-        backdrop-filter: blur(10px);
-        -webkit-backdrop-filter: blur(10px);
-        z-index: 99999;
-        display: none;
-        align-items: center;
-        justify-content: center;
-        padding: 1.5rem;
-    }
-    .modal-card {
-        background: #ffffff !important;
-        border-radius: 24px;
-        box-shadow: 0 35px 80px -15px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.1);
-        border: 1.5px solid #e2e8f0;
-        overflow: hidden;
-        animation: modalScaleUp 0.25s ease-out forwards;
-    }
-    @keyframes modalScaleUp {
-        from {
-            opacity: 0;
-            transform: scale(0.92) translateY(16px);
-        }
-        to {
-            opacity: 1;
-            transform: scale(1) translateY(0);
-        }
-    }
-    .expert-input {
-        width: 100%;
-        height: 48px;
-        padding: 0.65rem 1.1rem;
-        font-size: 0.95rem;
-        color: #0f172a;
-        background: #ffffff !important;
-        border: 1.5px solid #cbd5e1;
-        border-radius: 12px;
-        outline: none;
-        transition: all 0.2s ease;
-        box-sizing: border-box;
-    }
-    .expert-input:focus {
-        border-color: #0284c7 !important;
-        box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.15) !important;
-        background: #ffffff !important;
-    }
-    .expert-label {
-        display: flex;
-        align-items: center;
-        gap: 0.4rem;
-        font-size: 0.84rem;
-        font-weight: 800;
-        color: #1e293b;
-        margin-bottom: 0.4rem;
-    }
-    .btn-expert-primary {
-        background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
-        color: #ffffff;
-        font-weight: 800;
-        padding: 0.85rem 2.2rem;
-        border-radius: 12px;
-        border: none;
-        cursor: pointer;
-        display: inline-flex;
-        align-items: center;
-        gap: 0.6rem;
-        box-shadow: 0 6px 18px rgba(2, 132, 199, 0.35);
-        transition: all 0.2s ease;
-        font-size: 0.98rem;
-    }
-    .btn-expert-primary:hover {
-        background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
-        transform: translateY(-2px);
-        box-shadow: 0 10px 24px rgba(2, 132, 199, 0.45);
-    }
-    .btn-expert-cancel {
-        background: #f1f5f9;
-        border: 1.5px solid #e2e8f0;
-        color: #475569;
-        font-weight: 800;
-        padding: 0.85rem 1.8rem;
-        border-radius: 12px;
-        cursor: pointer;
-        transition: all 0.2s ease;
-        font-size: 0.95rem;
-    }
-    .btn-expert-cancel:hover {
-        background: #e2e8f0;
-        color: #0f172a;
-    }
-    .btn-expert-danger {
-        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
-        color: #ffffff;
-        font-weight: 800;
-        padding: 0.85rem 2rem;
-        border-radius: 12px;
-        border: none;
-        cursor: pointer;
-        display: inline-flex;
-        align-items: center;
-        gap: 0.6rem;
-        box-shadow: 0 6px 18px rgba(220, 38, 38, 0.35);
-        transition: all 0.2s ease;
-        font-size: 0.95rem;
-    }
-    .btn-expert-danger:hover {
-        background: linear-gradient(135deg, #f87171 0%, #ef4444 100%);
-        transform: translateY(-2px);
-        box-shadow: 0 10px 24px rgba(220, 38, 38, 0.45);
-    }
-
-    /* Actions Table Buttons */
-    .btn-action-view {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.35rem;
-        background: #f8fafc;
-        border: 1.5px solid #cbd5e1;
-        color: #334155 !important;
-        font-size: 0.8rem;
-        font-weight: 700;
-        padding: 0.4rem 0.75rem;
-        border-radius: 8px;
-        text-decoration: none !important;
-        transition: all 0.2s ease;
-    }
-    .btn-action-view:hover {
-        background: #f1f5f9;
-        color: #0f172a !important;
-        border-color: #94a3b8;
-    }
-    .btn-action-edit {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.35rem;
-        background: #f0f9ff;
-        border: 1.5px solid #bae6fd;
-        color: #0284c7 !important;
-        font-size: 0.8rem;
-        font-weight: 700;
-        padding: 0.4rem 0.75rem;
-        border-radius: 8px;
-        cursor: pointer;
-        transition: all 0.2s ease;
-    }
-    .btn-action-edit:hover {
-        background: #0284c7;
-        color: #ffffff !important;
-        border-color: #0284c7;
-        box-shadow: 0 3px 10px rgba(2, 132, 199, 0.25);
-    }
-    .btn-action-delete {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.35rem;
-        background: #fef2f2;
-        border: 1.5px solid #fecaca;
-        color: #dc2626 !important;
-        font-size: 0.8rem;
-        font-weight: 700;
-        padding: 0.4rem 0.75rem;
-        border-radius: 8px;
-        cursor: pointer;
-        transition: all 0.2s ease;
-    }
-    .btn-action-delete:hover {
-        background: #dc2626;
-        color: #ffffff !important;
-        border-color: #dc2626;
-        box-shadow: 0 3px 10px rgba(220, 38, 38, 0.25);
-    }
-</style>
+<link rel="stylesheet" href="{{ asset('css/admin-faculty.css') }}">
 @endpush
 
 @section('content')
@@ -199,12 +25,12 @@
     if ($isCoordinator && !empty($managedDeptIds)) {
         $totalMembers = \App\Models\FacultyMember::whereIn('department_id', $managedDeptIds)->count();
         $publishedMembers = \App\Models\FacultyMember::whereIn('department_id', $managedDeptIds)->where('profile_status', 'published')->count();
-        $underReviewMembers = \App\Models\FacultyMember::whereIn('department_id', $managedDeptIds)->where('profile_status', 'under_review')->count();
+        $totalPubs = \App\Models\Publication::whereHas('facultyMembers', fn($q) => $q->whereIn('department_id', $managedDeptIds))->count();
         $totalPrograms = $managedDepts->count();
     } else {
         $totalMembers = \App\Models\FacultyMember::count();
         $publishedMembers = \App\Models\FacultyMember::where('profile_status', 'published')->count();
-        $underReviewMembers = \App\Models\FacultyMember::where('profile_status', 'under_review')->count();
+        $totalPubs = \App\Models\Publication::count();
         $totalPrograms = \App\Models\Department::count();
     }
 @endphp
@@ -233,11 +59,11 @@
 
     <div class="stat-card" style="border-radius: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); border: 1px solid var(--gray-200);">
         <div class="stat-icon" style="background:#e0f2fe; color:#0284c7; border-radius:12px;">
-            <i class="fas fa-hourglass-half"></i>
+            <i class="fas fa-book-open"></i>
         </div>
         <div>
-            <div class="stat-value" style="font-size: 1.75rem; font-weight: 800; color: #b45309;">{{ $underReviewMembers }}</div>
-            <div class="stat-label" style="font-size: .82rem; font-weight: 600; color: var(--gray-500);">{{ app()->getLocale() === 'ar' ? 'طلبات قيد المراجعة' : 'Under Review' }}</div>
+            <div class="stat-value" style="font-size: 1.75rem; font-weight: 800; color: #0284c7;">{{ $totalPubs }}</div>
+            <div class="stat-label" style="font-size: .82rem; font-weight: 600; color: var(--gray-500);">{{ app()->getLocale() === 'ar' ? 'الإنتاج والمنشورات العلمية' : 'Scientific Publications' }}</div>
         </div>
     </div>
 
@@ -329,7 +155,7 @@
         </div>
     </div>
 
-    <div style="overflow-x:auto;">
+    <div class="desktop-table-wrap" style="overflow-x:auto;">
         <table style="width:100%; border-collapse:collapse;">
             <thead>
                 <tr style="background:#f8fafc; border-bottom:1.5px solid var(--gray-200);">
@@ -373,10 +199,6 @@
                         @if($member->profile_status === 'published')
                             <span class="badge" style="background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0; padding:.35rem .75rem; font-weight:700;">
                                 <i class="fas fa-check-circle"></i> {{ app()->getLocale() === 'ar' ? 'منشور ومعتمد' : 'Published' }}
-                            </span>
-                        @elseif($member->profile_status === 'under_review')
-                            <span class="badge" style="background:#fffbeb; color:#92400e; border:1px solid #fde68a; padding:.35rem .75rem; font-weight:700;">
-                                <i class="fas fa-hourglass-half"></i> {{ app()->getLocale() === 'ar' ? 'قيد المراجعة' : 'Under Review' }}
                             </span>
                         @else
                             <span class="badge" style="background:#f1f5f9; color:#475569; border:1px solid #e2e8f0; padding:.35rem .75rem; font-weight:700;">
@@ -440,6 +262,90 @@
                 @endforelse
             </tbody>
         </table>
+    </div>
+
+    {{-- Mobile Cards View --}}
+    <div class="mobile-cards-list">
+        @forelse($members as $member)
+        <div class="m-card">
+            <div class="m-card-header">
+                <div style="display:flex; align-items:center; gap:.75rem;">
+                    <div style="width:42px; height:42px; border-radius:50%; background:linear-gradient(135deg, #e0e7ff 0%, #dbeafe 100%); color:#1e40af; border:1.5px solid #bfdbfe; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:.95rem; flex-shrink:0;">
+                        {{ Str::upper(Str::substr($member->first_name_ar ?? $member->first_name_en ?? 'U', 0, 1)) }}
+                    </div>
+                    <div>
+                        <div class="m-card-title">{{ $member->display_name }}</div>
+                        <div class="m-card-sub" dir="ltr">{{ $member->institutional_email }}</div>
+                    </div>
+                </div>
+                @if($member->profile_status === 'published')
+                    <span class="badge" style="background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0; padding:.25rem .6rem; font-weight:700; flex-shrink:0;">
+                        <i class="fas fa-check-circle"></i> {{ app()->getLocale() === 'ar' ? 'منشور' : 'Published' }}
+                    </span>
+                @else
+                    <span class="badge" style="background:#f1f5f9; color:#475569; border:1px solid #e2e8f0; padding:.25rem .6rem; font-weight:700; flex-shrink:0;">
+                        <i class="fas fa-file-alt"></i> {{ app()->getLocale() === 'ar' ? 'مسودة' : 'Draft' }}
+                    </span>
+                @endif
+            </div>
+
+            <div class="m-card-body">
+                <div class="m-card-row">
+                    <span class="m-card-label">{{ app()->getLocale() === 'ar' ? 'البرنامج:' : 'Program:' }}</span>
+                    <span class="m-card-val">{{ app()->getLocale() === 'ar' ? ($member->department?->name_ar ?? 'غير محدد') : ($member->department?->name_en ?? 'Unassigned') }}</span>
+                </div>
+                <div class="m-card-row">
+                    <span class="m-card-label">{{ app()->getLocale() === 'ar' ? 'الرتبة:' : 'Rank:' }}</span>
+                    <span class="m-card-val">{{ app()->getLocale() === 'ar' ? ($member->academicRank?->name_ar ?? 'عضو تدريس') : ($member->academicRank?->name_en ?? 'Faculty') }}</span>
+                </div>
+                <div class="m-card-row">
+                    <span class="m-card-label">{{ app()->getLocale() === 'ar' ? 'الاكتمال:' : 'Completion:' }}</span>
+                    <div style="display:flex; align-items:center; gap:.5rem; flex:1; max-width:160px;">
+                        <div style="flex:1; height:7px; background:#e2e8f0; border-radius:4px; overflow:hidden;">
+                            <div style="height:100%; width:{{ $member->completion_percentage ?? 0 }}%; background:{{ ($member->completion_percentage ?? 0) >= 80 ? '#059669' : (($member->completion_percentage ?? 0) >= 50 ? '#d97706' : '#dc2626') }}; border-radius:4px;"></div>
+                        </div>
+                        <span style="font-size:.76rem; font-weight:800; color:var(--navy);">{{ $member->completion_percentage ?? 0 }}%</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="m-card-footer">
+                <a href="{{ route('admin.faculty.show', ['locale' => app()->getLocale(), 'member' => $member->id]) }}" class="btn-action-view" style="justify-content:center;">
+                    <i class="fas fa-eye"></i>
+                    <span>{{ app()->getLocale() === 'ar' ? 'عرض' : 'View' }}</span>
+                </a>
+                <button type="button" class="btn-action-edit" style="justify-content:center;" onclick="openEditFacultyModal({{ json_encode([
+                    'id' => $member->id,
+                    'first_name_ar' => $member->first_name_ar,
+                    'last_name_ar' => $member->last_name_ar,
+                    'first_name_en' => $member->first_name_en,
+                    'last_name_en' => $member->last_name_en,
+                    'title_ar' => $member->title_ar ?? 'د.',
+                    'title_en' => $member->title_en ?? 'Dr.',
+                    'gender' => $member->gender ?? 'male',
+                    'department_id' => $member->department_id,
+                    'academic_rank_id' => $member->academic_rank_id,
+                    'specialization_id' => $member->specialization_id,
+                    'email' => $member->institutional_email,
+                    'profile_status' => $member->profile_status,
+                    'sub_specialization_ar' => $member->sub_specialization_ar,
+                    'sub_specialization_en' => $member->sub_specialization_en,
+                ]) }})">
+                    <i class="fas fa-pen-to-square"></i>
+                    <span>{{ app()->getLocale() === 'ar' ? 'تعديل' : 'Edit' }}</span>
+                </button>
+                <button type="button" class="btn-action-delete" style="justify-content:center;" onclick="openDeleteFacultyModal({{ $member->id }}, '{{ addslashes($member->display_name) }}')">
+                    <i class="fas fa-trash-alt"></i>
+                    <span>{{ app()->getLocale() === 'ar' ? 'حذف' : 'Delete' }}</span>
+                </button>
+            </div>
+        </div>
+        @empty
+        <div style="text-align:center; padding:3rem; color:var(--gray-400);">
+            <div style="font-size:2.5rem; margin-bottom:.5rem; color:var(--gray-300);"><i class="fas fa-users-slash"></i></div>
+            <div style="font-size:.95rem; font-weight:700; color:var(--navy);">{{ app()->getLocale() === 'ar' ? 'لا يوجد أعضاء هيئة تدريس مطابقين للبحث' : 'No faculty members found' }}</div>
+        </div>
+        @endforelse
     </div>
 
     @if($members->hasPages())
@@ -770,7 +676,6 @@
                         <label class="expert-label">{{ app()->getLocale() === 'ar' ? 'حالة الملف الأكاديمي *' : 'Profile Status *' }}</label>
                         <select id="edit_profile_status" name="profile_status" required class="expert-input" style="cursor:pointer;">
                             <option value="published">{{ app()->getLocale() === 'ar' ? 'منشور ومعتمد (يظهر في الدليل والموقع العام)' : 'Published & Verified (Public)' }}</option>
-                            <option value="under_review">{{ app()->getLocale() === 'ar' ? 'قيد المراجعة والتدقيق' : 'Under Review' }}</option>
                             <option value="draft">{{ app()->getLocale() === 'ar' ? 'مسودة (مخفي عن الزوار)' : 'Draft (Hidden)' }}</option>
                         </select>
                     </div>

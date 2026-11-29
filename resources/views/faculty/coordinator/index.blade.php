@@ -110,7 +110,7 @@
             </h2>
         </div>
 
-        <div style="overflow-x:auto;">
+        <div class="desktop-table-wrap" style="overflow-x:auto;">
             <table style="width:100%; border-collapse:collapse; text-align:{{ app()->getLocale() === 'ar' ? 'right' : 'left' }};">
                 <thead>
                     <tr style="background:#f8fafc; border-bottom:1.5px solid #e2e8f0; color:#475569; font-size:.84rem; font-weight:800;">
@@ -199,6 +199,62 @@
                     @endforelse
                 </tbody>
             </table>
+        </div>
+
+        {{-- Mobile Cards View --}}
+        <div class="mobile-cards-list">
+            @forelse($members as $m)
+            <div class="m-card">
+                <div class="m-card-header">
+                    <div style="display:flex; align-items:center; gap:.75rem;">
+                        @if($m->photo_path)
+                            <img src="{{ Storage::url($m->photo_path) }}" alt="" style="width:42px; height:42px; border-radius:50%; object-fit:cover; border:2px solid #0284c7;">
+                        @else
+                            <div style="width:42px; height:42px; border-radius:50%; background:var(--primary-navy); color:var(--primary-gold); display:flex; align-items:center; justify-content:center; font-weight:900; font-size:.95rem; flex-shrink:0;">
+                                {{ Str::upper(Str::substr($m->first_name_ar ?: 'ف', 0, 1)) }}
+                            </div>
+                        @endif
+                        <div>
+                            <div class="m-card-title">{{ $m->title_ar }} {{ $m->full_name_ar }}</div>
+                            <div class="m-card-sub" dir="ltr">{{ $m->title_en }} {{ $m->full_name_en }}</div>
+                        </div>
+                    </div>
+                    @if($m->profile_status === 'published' || $m->profile_status === 'approved')
+                        <span style="background:#ecfdf5; color:#059669; font-weight:800; font-size:.75rem; padding:.25rem .6rem; border-radius:20px; border:1px solid #a7f3d0; flex-shrink:0;">
+                            {{ app()->getLocale() === 'ar' ? 'منشور' : 'Published' }}
+                        </span>
+                    @else
+                        <span style="background:#fffbeb; color:#d97706; font-weight:800; font-size:.75rem; padding:.25rem .6rem; border-radius:20px; border:1px solid #fde68a; flex-shrink:0;">
+                            {{ app()->getLocale() === 'ar' ? 'قيد التحديث' : 'In Review' }}
+                        </span>
+                    @endif
+                </div>
+                <div class="m-card-body">
+                    <div class="m-card-row">
+                        <span class="m-card-label">{{ app()->getLocale() === 'ar' ? 'الرتبة:' : 'Rank:' }}</span>
+                        <span class="m-card-val">{{ $m->academicRank?->name_ar }}</span>
+                    </div>
+                    <div class="m-card-row">
+                        <span class="m-card-label">{{ app()->getLocale() === 'ar' ? 'التخصص:' : 'Spec:' }}</span>
+                        <span class="m-card-val">{{ $m->specialization?->name_ar ?: ($m->sub_specialization_ar ?: '—') }}</span>
+                    </div>
+                    <div class="m-card-row">
+                        <span class="m-card-label">{{ app()->getLocale() === 'ar' ? 'البريد:' : 'Email:' }}</span>
+                        <span class="m-card-val" dir="ltr" style="color:#0284c7; font-size:.78rem;">{{ $m->institutional_email }}</span>
+                    </div>
+                </div>
+                <div class="m-card-footer">
+                    <a href="{{ route('public.faculty.show', ['locale' => app()->getLocale(), 'slug' => $m->slug]) }}" target="_blank" class="btn btn-outline btn-sm" style="border-radius:10px; font-weight:700; padding:.45rem .9rem; font-size:.82rem;">
+                        <i class="fas fa-external-link-alt"></i>
+                        <span>{{ app()->getLocale() === 'ar' ? 'معاينة الملف العام' : 'Preview' }}</span>
+                    </a>
+                </div>
+            </div>
+            @empty
+            <div style="padding:2.5rem; text-align:center; color:#64748b;">
+                {{ app()->getLocale() === 'ar' ? 'لا يوجد أعضاء هيئة تدريس مسجلين بهذا البحث' : 'No faculty members found.' }}
+            </div>
+            @endforelse
         </div>
 
         @if($members->hasPages())

@@ -1,0 +1,44 @@
+    /* Executive Responsive Grid System */
+    .review-layout-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 350px;
+        gap: 1.75rem;
+        align-items: start;
+    }
+    .review-main-col {
+        min-width: 0;
+    }
+    .review-sidebar-col {
+        position: sticky;
+        top: 1.5rem;
+        z-index: 20;
+    }
+    .review-tab-btn {
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .review-tab-btn:hover {
+        transform: translateY(-1px);
+    }
+    /* Responsive Adjustments for Tablet & Mobile */
+    @media (max-width: 1024px) {
+        .review-layout-grid {
+            grid-template-columns: 1fr !important;
+            gap: 1.25rem !important;
+        }
+        .review-sidebar-col {
+            position: static !important;
+        }
+    }
+    @media (max-width: 640px) {
+        .review-tabs-bar {
+            flex-direction: column !important;
+        }
+        .review-tab-btn {
+            width: 100% !important;
+            justify-content: center !important;
+        }
+        .review-header-flex {
+            flex-direction: column !important;
+            align-items: stretch !important;
+        }
+    }

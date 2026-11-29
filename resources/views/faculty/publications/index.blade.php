@@ -172,12 +172,7 @@
     </div>
 </div>
 
-<style>
-@keyframes modalPopIn {
-    0% { transform: scale(0.92); opacity: 0; }
-    100% { transform: scale(1); opacity: 1; }
-}
-</style>
+
 
 <script>
     function openDeletePubModal(actionUrl, title, year) {

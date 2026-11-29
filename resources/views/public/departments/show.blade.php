@@ -1,9 +1,61 @@
 @extends('layouts.app')
-@section('title', (app()->getLocale() === 'ar' ? $department->name_ar : $department->name_en) . ' — ' . (app()->getLocale() === 'ar' ? 'البرامج الأكاديمية' : 'Academic Program'))
+@section('title', (app()->getLocale() === 'ar' ? $department->name_ar : $department->name_en) . ' — ' . (app()->getLocale() === 'ar' ? 'البرامج الأكاديمية — كلية الفجر للعلوم والتكنولوجيا' : 'Academic Program — Al Fajr College'))
+@section('meta_description', app()->getLocale() === 'ar' ? 'تعرف على برنامج ' . $department->name_ar . ' بكلية الفجر للعلوم والتكنولوجيا وأعضاء هيئة التدريس والإنتاج البحثي التابع له.' : 'Learn about the ' . $department->name_en . ' program at Al Fajr College, its faculty members and research.')
+@section('meta_keywords', (app()->getLocale() === 'ar' ? $department->name_ar : $department->name_en) . ', كلية الفجر, برامج أكاديمية, أساتذة, أبحاث')
+
+@php
+    $deptShowSchema = [
+        '@context' => 'https://schema.org',
+        '@graph' => [
+            [
+                '@type' => 'Department',
+                '@id' => route('public.departments.show', ['locale' => app()->getLocale(), 'slug' => $department->slug]) . '#department',
+                'name' => $department->name_ar,
+                'alternateName' => $department->name_en,
+                'url' => route('public.departments.show', ['locale' => app()->getLocale(), 'slug' => $department->slug]),
+                'parentOrganization' => [
+                    '@type' => 'CollegeOrUniversity',
+                    'name' => 'كلية الفجر للعلوم والتكنولوجيا',
+                    'url' => 'https://fajr.edu.sd',
+                ],
+            ],
+            [
+                '@type' => 'BreadcrumbList',
+                'itemListElement' => [
+                    [
+                        '@type' => 'ListItem',
+                        'position' => 1,
+                        'name' => app()->getLocale() === 'ar' ? 'الرئيسية' : 'Home',
+                        'item' => route('public.home', ['locale' => app()->getLocale()]),
+                    ],
+                    [
+                        '@type' => 'ListItem',
+                        'position' => 2,
+                        'name' => app()->getLocale() === 'ar' ? 'البرامج الأكاديمية' : 'Academic Programs',
+                        'item' => route('public.departments.index', ['locale' => app()->getLocale()]),
+                    ],
+                    [
+                        '@type' => 'ListItem',
+                        'position' => 3,
+                        'name' => app()->getLocale() === 'ar' ? $department->name_ar : $department->name_en,
+                        'item' => route('public.departments.show', ['locale' => app()->getLocale(), 'slug' => $department->slug]),
+                    ],
+                ],
+            ],
+        ],
+    ];
+@endphp
+
+@push('schema')
+<script type="application/ld+json">
+{!! json_encode($deptShowSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) !!}
+</script>
+@endpush
 
 @section('content')
 <div class="page-hero-banner">
-    <div class="container">
+    @include('partials.hero-shapes')
+    <div class="container" style="position: relative; z-index: 3;">
         <div class="breadcrumbs">
             <a href="{{ route('public.home', ['locale' => app()->getLocale()]) }}"><i class="fas fa-home"></i> {{ app()->getLocale() === 'ar' ? 'الرئيسية' : 'Home' }}</a>
             <i class="fas fa-chevron-{{ app()->getLocale() === 'ar' ? 'left' : 'right' }}" style="font-size:.65rem; opacity:.7;"></i>
@@ -29,6 +81,7 @@
         </p>
         @endif
     </div>
+    @include('partials.hero-curve')
 </div>
 
 <section class="section-sm">

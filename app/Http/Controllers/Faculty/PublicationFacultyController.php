@@ -63,7 +63,8 @@ class PublicationFacultyController extends Controller
             'publication_year'           => $validated['publication_year'],
             'doi'                        => $validated['doi'] ?? null,
             'publisher_url'              => $validated['url'] ?? null,
-            'verification_status'        => 'pending',
+            'verification_status'        => 'verified',
+            'verified_at'                => now(),
             'created_by_user_id'         => auth()->id(),
         ];
 
@@ -81,7 +82,11 @@ class PublicationFacultyController extends Controller
             'author_order'      => 1,
         ]);
 
-        $faculty->update(['completion_percentage' => $faculty->calculateCompletionPercentage()]);
+        $faculty->update([
+            'completion_percentage' => $faculty->calculateCompletionPercentage(),
+            'profile_status'        => 'published',
+            'is_public'             => true,
+        ]);
 
         return redirect()
             ->route('faculty.publications.index', ['locale' => app()->getLocale()])
@@ -134,7 +139,8 @@ class PublicationFacultyController extends Controller
             'publication_year'           => $validated['publication_year'],
             'doi'                        => $validated['doi'] ?? null,
             'publisher_url'              => $validated['url'] ?? null,
-            'verification_status'        => 'pending',
+            'verification_status'        => 'verified',
+            'verified_at'                => now(),
         ];
 
         $publication->update($data);

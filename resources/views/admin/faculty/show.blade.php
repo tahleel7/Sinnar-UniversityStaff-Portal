@@ -119,11 +119,7 @@
                 </div>
 
                 <div>
-                    @if($id->is_verified)
-                        <span class="badge" style="background:#ecfdf5; color:#047857; border:1px solid #a7f3d0; font-size:.72rem; font-weight:800;"><i class="fas fa-check"></i> معتمد</span>
-                    @else
-                        <span class="badge" style="background:#fffbeb; color:#b45309; border:1px solid #fde68a; font-size:.72rem; font-weight:800;"><i class="far fa-clock"></i> قيد المراجعة</span>
-                    @endif
+                    <span class="badge" style="background:#ecfdf5; color:#047857; border:1px solid #a7f3d0; font-size:.72rem; font-weight:800;"><i class="fas fa-check"></i> {{ app()->getLocale() === 'ar' ? 'معتمد وموثق' : 'Verified' }}</span>
                 </div>
             </div>
             @empty
@@ -141,17 +137,9 @@
             @if($member->researchInterests->isNotEmpty())
             <div style="display:flex; flex-wrap:wrap; gap:.6rem;">
                 @foreach($member->researchInterests as $interest)
-                @php
-                    $isPending = !($interest->pivot->is_verified ?? true);
-                @endphp
-                <div style="background:{{ $isPending ? '#fffafa' : '#f0f9ff' }}; border:{{ $isPending ? '1.5px solid #ef4444' : '1.5px solid #bae6fd' }}; color:{{ $isPending ? '#991b1b' : '#0369a1' }}; padding:.45rem .95rem; border-radius:10px; font-weight:800; font-size:.85rem; display:inline-flex; align-items:center; gap:.4rem; box-shadow:{{ $isPending ? '0 2px 8px rgba(239,68,68,0.08)' : 'none' }};">
-                    <i class="fas fa-tag" style="color:{{ $isPending ? '#ef4444' : '#0284c7' }}; font-size:.75rem;"></i>
+                <div style="background:#f0f9ff; border:1.5px solid #bae6fd; color:#0369a1; padding:.45rem .95rem; border-radius:10px; font-weight:800; font-size:.85rem; display:inline-flex; align-items:center; gap:.4rem;">
+                    <i class="fas fa-tag" style="color:#0284c7; font-size:.75rem;"></i>
                     <span>{{ $interest->name }}</span>
-                    @if($isPending)
-                    <span style="font-size:.68rem; background:#fee2e2; color:#b91c1c; padding:.1rem .4rem; border-radius:6px; font-weight:800;">
-                        {{ app()->getLocale() === 'ar' ? 'قيد الاعتماد' : 'Pending' }}
-                    </span>
-                    @endif
                 </div>
                 @endforeach
             </div>

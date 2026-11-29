@@ -1,2 +1,35 @@
+# Robots.txt for Al Fajr College of Science and Technology - Faculty & Researchers Portal
+# Optimized for Googlebot, Google Scholar, Bing, and International University Rankings (Webometrics, QS, THE)
+
 User-agent: *
-Disallow:
+Allow: /
+Allow: /ar/
+Allow: /en/
+Allow: /storage/
+Allow: /css/
+Allow: /js/
+Allow: /images/
+
+# Prevent indexing of private administrative dashboards and auth actions
+Disallow: /portal/
+Disallow: /admin/
+Disallow: /*/portal/
+Disallow: /*/admin/
+Disallow: /login
+Disallow: /*/login
+Disallow: /forgot-password
+Disallow: /*/forgot-password
+Disallow: /reset-password
+Disallow: /*/reset-password
+
+# Explicit directive for Google Scholar Crawler (Harvests highwire citation tags)
+User-agent: Googlebot-Scholar
+Allow: /
+Allow: /ar/faculty/
+Allow: /en/faculty/
+Allow: /ar/publications
+Allow: /en/publications
+Allow: /storage/faculty/cvs/
+
+# XML Sitemap
+Sitemap: https://fajr.edu.sd/sitemap.xml

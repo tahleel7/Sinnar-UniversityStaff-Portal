@@ -45,9 +45,14 @@ class QualificationController extends Controller
         ]);
 
         $validated['country_ar'] = $validated['country_ar'] ?: ($validated['country_en'] ?: 'السودان');
+        $validated['is_verified'] = true;
 
         $faculty->qualifications()->create($validated);
-        $faculty->update(['completion_percentage' => $faculty->calculateCompletionPercentage()]);
+        $faculty->update([
+            'completion_percentage' => $faculty->calculateCompletionPercentage(),
+            'profile_status' => 'published',
+            'is_public' => true,
+        ]);
 
         return redirect()
             ->route('faculty.qualifications.index', ['locale' => app()->getLocale()])
@@ -80,8 +85,10 @@ class QualificationController extends Controller
         ]);
 
         $validated['country_ar'] = $validated['country_ar'] ?: ($validated['country_en'] ?: 'السودان');
+        $validated['is_verified'] = true;
 
         $qualification->update($validated);
+        $faculty->update(['profile_status' => 'published', 'is_public' => true]);
 
         return redirect()
             ->route('faculty.qualifications.index', ['locale' => $locale])

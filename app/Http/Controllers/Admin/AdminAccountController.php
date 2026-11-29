@@ -3,9 +3,14 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\AcademicRank;
+use App\Models\Department;
+use App\Models\EmploymentStatus;
+use App\Models\FacultyMember;
+use App\Models\Role;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rules\Password;
+use Illuminate\Support\Str;
 
 class AdminAccountController extends Controller
 {
@@ -16,8 +21,10 @@ class AdminAccountController extends Controller
     {
         $user = auth()->user();
         $faculty = $user->facultyMember;
+        $departments = Department::where('is_active', true)->orderBy('name_ar')->get();
+        $academicRanks = AcademicRank::where('is_active', true)->orderBy('order_level')->get();
 
-        return view('admin.account.index', compact('user', 'faculty'));
+        return view('admin.account.index', compact('user', 'faculty', 'departments', 'academicRanks'));
     }
 
     /**
@@ -91,5 +98,137 @@ class AdminAccountController extends Controller
 
         return redirect()->route('admin.account.edit', ['locale' => $locale])
             ->with('success_password', $msg);
+    }
+
+    /**
+     * Create an academic faculty profile for the admin (if they are a faculty member).
+     */
+    public function createFacultyProfile(Request $request, string $locale)
+    {
+        $user = auth()->user();
+
+        if ($user->facultyMember) {
+            return redirect()->route('admin.account.edit', ['locale' => $locale])
+                ->with('warning', $locale === 'ar' ? 'لديك بالفعل ملف أكاديمي مفعل.' : 'You already have an active faculty profile.');
+        }
+
+        $validated = $request->validate([
+            'department_id'    => ['required', 'exists:departments,id'],
+            'academic_rank_id' => ['required', 'exists:academic_ranks,id'],
+            'title_ar'         => ['nullable', 'string', 'max:20'],
+            'title_en'         => ['nullable', 'string', 'max:20'],
+            'gender'           => ['required', 'in:male,female'],
+            'first_name_ar'    => ['nullable', 'string', 'max:80'],
+            'last_name_ar'     => ['nullable', 'string', 'max:80'],
+            'first_name_en'    => ['nullable', 'string', 'max:80'],
+            'last_name_en'     => ['nullable', 'string', 'max:80'],
+        ]);
+
+        // Extract or default Arabic and English names
+        $trimmedName = trim($user->name);
+        $nameParts = preg_split('/\s+/u', $trimmedName);
+        $defaultFirstAr = $validated['first_name_ar'] ?? ($nameParts[0] ?? $trimmedName);
+        $defaultLastAr = $validated['last_name_ar'] ?? (count($nameParts) > 1 ? implode(' ', array_slice($nameParts, 1)) : $defaultFirstAr);
+
+        $defaultFirstEn = $validated['first_name_en'] ?? Str::ascii($defaultFirstAr);
+        $defaultLastEn = $validated['last_name_en'] ?? Str::ascii($defaultLastAr);
+
+        $slug = Str::slug($defaultFirstEn . ' ' . $defaultLastEn);
+        if (empty($slug)) {
+            $slug = 'faculty-' . $user->id;
+        }
+
+        // Check if a soft-deleted or existing faculty record exists for this user
+        $existingFaculty = FacultyMember::withTrashed()->where('user_id', $user->id)->first();
+
+        if ($existingFaculty) {
+            if ($existingFaculty->trashed()) {
+                $existingFaculty->restore();
+            }
+
+            if (FacultyMember::where('slug', $slug)->where('id', '!=', $existingFaculty->id)->exists()) {
+                $slug .= '-' . $user->id;
+            }
+
+            $existingFaculty->update([
+                'department_id'        => $validated['department_id'],
+                'academic_rank_id'     => $validated['academic_rank_id'],
+                'first_name_ar'        => $defaultFirstAr,
+                'last_name_ar'         => $defaultLastAr,
+                'first_name_en'        => $defaultFirstEn ?: 'Faculty',
+                'last_name_en'         => $defaultLastEn ?: 'Member',
+                'slug'                 => $slug,
+                'title_ar'             => $validated['title_ar'] ?? 'د.',
+                'title_en'             => $validated['title_en'] ?? 'Dr.',
+                'gender'               => $validated['gender'],
+                'institutional_email'  => $user->email,
+                'phone_office'         => $user->phone,
+                'profile_status'       => 'published',
+                'is_public'            => true,
+                'published_at'         => $existingFaculty->published_at ?? now(),
+            ]);
+        } else {
+            if (FacultyMember::where('slug', $slug)->exists()) {
+                $slug .= '-' . $user->id;
+            }
+
+            $defaultStatus = EmploymentStatus::first();
+
+            FacultyMember::create([
+                'user_id'              => $user->id,
+                'department_id'        => $validated['department_id'],
+                'academic_rank_id'     => $validated['academic_rank_id'],
+                'employment_status_id' => $defaultStatus?->id,
+                'first_name_ar'        => $defaultFirstAr,
+                'last_name_ar'         => $defaultLastAr,
+                'first_name_en'        => $defaultFirstEn ?: 'Faculty',
+                'last_name_en'         => $defaultLastEn ?: 'Member',
+                'slug'                 => $slug,
+                'title_ar'             => $validated['title_ar'] ?? 'د.',
+                'title_en'             => $validated['title_en'] ?? 'Dr.',
+                'gender'               => $validated['gender'],
+                'institutional_email'  => $user->email,
+                'phone_office'         => $user->phone,
+                'profile_status'       => 'published',
+                'is_public'            => true,
+                'published_at'         => now(),
+                'completion_percentage'=> 40,
+            ]);
+        }
+
+        $facultyRole = Role::firstOrCreate(['name' => 'faculty_member'], ['label_ar' => 'عضو هيئة تدريس', 'label_en' => 'Faculty Member']);
+        $user->roles()->syncWithoutDetaching([$facultyRole->id]);
+
+        $msg = $locale === 'ar'
+            ? 'تم إنشاء وتفعيل صفتك كعضو هيئة تدريس بنجاح! ظهر رابط «ملفي الأكاديمي» في القائمة لإدارة بياناتك وأبحاثك.'
+            : 'Faculty profile activated successfully! "My Academic Profile" is now available in your navigation.';
+
+        return redirect()->route('admin.account.edit', ['locale' => $locale])
+            ->with('success_faculty', $msg);
+    }
+
+    /**
+     * Remove / unlink academic faculty profile (if the admin is purely administrative).
+     */
+    public function destroyFacultyProfile(string $locale)
+    {
+        $user = auth()->user();
+        $faculty = $user->facultyMember;
+
+        if ($faculty) {
+            $faculty->delete();
+        }
+
+        $facultyRole = Role::where('name', 'faculty_member')->first();
+        if ($facultyRole) {
+            $user->roles()->detach($facultyRole->id);
+        }
+
+        $msg = $locale === 'ar'
+            ? 'تم إلغاء الصفة الأكاديمية وحذف الملف بنجاح. حسابك الآن إداري بحت، ولن يظهر في دليل الأساتذة العام.'
+            : 'Academic profile unlinked. Your account is now purely administrative and not listed as faculty.';
+
+        return redirect()->route('admin.account.edit', ['locale' => $locale])
+            ->with('success_faculty', $msg);
     }
 }

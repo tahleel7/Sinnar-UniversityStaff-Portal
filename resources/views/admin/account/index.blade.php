@@ -32,12 +32,12 @@
     }
     .expert-input-group .expert-input {
         width: 100%;
-        height: 44px;
+        height: 46px;
         padding: 0.55rem 1.1rem;
         font-size: 0.92rem;
         color: #0f172a;
         background: #ffffff !important;
-        border: 1.5px solid #cbd5e1;
+        border: 2px solid #cbd5e1;
         border-radius: 12px;
         outline: none;
         transition: all 0.2s ease;
@@ -45,7 +45,79 @@
     }
     .expert-input-group .expert-input:focus {
         border-color: #0284c7 !important;
-        box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15) !important;
+        box-shadow: 0 0 0 3.5px rgba(2, 132, 199, 0.18) !important;
+    }
+
+    /* ── High-Contrast, Prominent Dropdowns & Inputs (تنسيق حدود وإطارات القوائم المنسدلة) ── */
+    .expert-select, select.expert-input {
+        width: 100%;
+        height: 48px;
+        padding: 0.65rem 1.15rem;
+        font-size: 0.92rem;
+        font-family: inherit;
+        font-weight: 700;
+        color: #0f172a;
+        background-color: #ffffff !important;
+        border: 2px solid #94a3b8 !important; /* Visible, clear, high-contrast border */
+        border-radius: 12px;
+        outline: none;
+        box-sizing: border-box;
+        box-shadow: 0 2px 5px rgba(15, 23, 42, 0.05);
+        transition: all 0.2s ease;
+        appearance: none;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%230284c7' stroke-width='2.5'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19.5 8.25l-7.5 7.5-7.5-7.5'/%3E%3C/svg%3E") !important;
+        background-repeat: no-repeat !important;
+        background-position: left 14px center !important;
+        background-size: 16px 16px !important;
+        cursor: pointer;
+        padding-left: 2.75rem !important;
+    }
+    [dir="ltr"] .expert-select, [dir="ltr"] select.expert-input {
+        background-position: right 14px center !important;
+        padding-left: 1.15rem !important;
+        padding-right: 2.75rem !important;
+    }
+    .expert-select:hover, select.expert-input:hover {
+        border-color: #0284c7 !important;
+        box-shadow: 0 3px 8px rgba(2, 132, 199, 0.12);
+    }
+    .expert-select:focus, select.expert-input:focus {
+        border-color: #0284c7 !important;
+        box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.22) !important;
+        background-color: #ffffff !important;
+    }
+
+    /* ── Modal Backdrop & Card Animations (مودلات أنيقة سريعة وخفيفة) ── */
+    .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.65);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 99999;
+        padding: 1.25rem;
+        animation: modalFadeIn 0.2s ease-out;
+    }
+    .modal-card {
+        background: #ffffff;
+        border-radius: 22px;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.28);
+        animation: modalSlideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        position: relative;
+        overflow: hidden;
+    }
+    @keyframes modalFadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    @keyframes modalSlideUp {
+        from { transform: translateY(18px) scale(0.97); opacity: 0; }
+        to { transform: translateY(0) scale(1); opacity: 1; }
     }
     .expert-input-icon {
         position: absolute;
@@ -171,6 +243,24 @@
     </div>
     @endif
 
+    @if(session('success_faculty'))
+    <div style="background:#ecfdf5; border:1.5px solid #a7f3d0; color:#065f46; padding:1rem 1.35rem; border-radius:14px; margin-bottom:1.5rem; display:flex; align-items:center; gap:.75rem; font-weight:800; font-size:.92rem; box-shadow:0 4px 12px rgba(16,185,129,0.1);">
+        <div style="width:32px; height:32px; border-radius:50%; background:#10b981; color:#fff; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+            <i class="fas fa-graduation-cap"></i>
+        </div>
+        <span>{{ session('success_faculty') }}</span>
+    </div>
+    @endif
+
+    @if(session('warning'))
+    <div style="background:#fffbeb; border:1.5px solid #fde68a; color:#92400e; padding:1rem 1.35rem; border-radius:14px; margin-bottom:1.5rem; display:flex; align-items:center; gap:.75rem; font-weight:800; font-size:.92rem; box-shadow:0 4px 12px rgba(245,158,11,0.1);">
+        <div style="width:32px; height:32px; border-radius:50%; background:#f59e0b; color:#fff; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+            <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        <span>{{ session('warning') }}</span>
+    </div>
+    @endif
+
     @if(isset($errors) && $errors->any())
     <div style="background:#fef2f2; border:1.5px solid #fecaca; color:#991b1b; padding:1rem 1.35rem; border-radius:14px; margin-bottom:1.5rem; box-shadow:0 4px 12px rgba(220,38,38,0.08);">
         <div style="display:flex; align-items:center; gap:.65rem; font-weight:900; margin-bottom:.5rem; font-size:.95rem;">
@@ -186,7 +276,7 @@
     @endif
 
     {{-- Grid 2 Cards: Profile Details (Left) + Password Change (Right) --}}
-    <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.75rem; align-items:start;">
+    <div class="account-cards-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:1.75rem; align-items:start;">
 
         {{-- CARD 1: Update Profile & Email --}}
         <div class="account-card">
@@ -301,8 +391,8 @@
                     <div class="expert-input-group">
                         <input type="password" id="inputCurrentPass" name="current_password" required placeholder="••••••••••••" dir="ltr" class="expert-input" style="padding-{{ app()->getLocale() === 'ar' ? 'right' : 'left' }}:2.75rem; padding-{{ app()->getLocale() === 'ar' ? 'left' : 'right' }}:2.75rem;">
                         <span class="expert-input-icon" style="{{ app()->getLocale() === 'ar' ? 'right:14px' : 'left:14px' }};"><i class="fas fa-lock"></i></span>
-                        <button type="button" class="toggle-pass-btn" onclick="togglePasswordVisibility('inputCurrentPass', this)" style="{{ app()->getLocale() === 'ar' ? 'left:8px' : 'right:8px' }};">
-                            <i class="fas fa-eye"></i>
+                        <button type="button" class="toggle-pass-btn" onclick="togglePasswordVisibility('inputCurrentPass', this)" aria-label="{{ app()->getLocale() === 'ar' ? 'إظهار كلمة المرور' : 'Show password' }}" style="{{ app()->getLocale() === 'ar' ? 'left:8px' : 'right:8px' }};">
+                            <i class="fas fa-eye-slash"></i>
                         </button>
                     </div>
                     <div style="font-size:.76rem; color:#64748b; margin-top:.35rem;">
@@ -316,8 +406,8 @@
                     <div class="expert-input-group">
                         <input type="password" id="inputNewPass" name="password" required placeholder="••••••••••••" dir="ltr" class="expert-input" style="padding-{{ app()->getLocale() === 'ar' ? 'right' : 'left' }}:2.75rem; padding-{{ app()->getLocale() === 'ar' ? 'left' : 'right' }}:2.75rem;">
                         <span class="expert-input-icon" style="{{ app()->getLocale() === 'ar' ? 'right:14px' : 'left:14px' }};"><i class="fas fa-key"></i></span>
-                        <button type="button" class="toggle-pass-btn" onclick="togglePasswordVisibility('inputNewPass', this)" style="{{ app()->getLocale() === 'ar' ? 'left:8px' : 'right:8px' }};">
-                            <i class="fas fa-eye"></i>
+                        <button type="button" class="toggle-pass-btn" onclick="togglePasswordVisibility('inputNewPass', this)" aria-label="{{ app()->getLocale() === 'ar' ? 'إظهار كلمة المرور' : 'Show password' }}" style="{{ app()->getLocale() === 'ar' ? 'left:8px' : 'right:8px' }};">
+                            <i class="fas fa-eye-slash"></i>
                         </button>
                     </div>
                 </div>
@@ -328,8 +418,8 @@
                     <div class="expert-input-group">
                         <input type="password" id="inputConfirmPass" name="password_confirmation" required placeholder="••••••••••••" dir="ltr" class="expert-input" style="padding-{{ app()->getLocale() === 'ar' ? 'right' : 'left' }}:2.75rem; padding-{{ app()->getLocale() === 'ar' ? 'left' : 'right' }}:2.75rem;">
                         <span class="expert-input-icon" style="{{ app()->getLocale() === 'ar' ? 'right:14px' : 'left:14px' }};"><i class="fas fa-circle-check"></i></span>
-                        <button type="button" class="toggle-pass-btn" onclick="togglePasswordVisibility('inputConfirmPass', this)" style="{{ app()->getLocale() === 'ar' ? 'left:8px' : 'right:8px' }};">
-                            <i class="fas fa-eye"></i>
+                        <button type="button" class="toggle-pass-btn" onclick="togglePasswordVisibility('inputConfirmPass', this)" aria-label="{{ app()->getLocale() === 'ar' ? 'إظهار كلمة المرور' : 'Show password' }}" style="{{ app()->getLocale() === 'ar' ? 'left:8px' : 'right:8px' }};">
+                            <i class="fas fa-eye-slash"></i>
                         </button>
                     </div>
                 </div>
@@ -358,6 +448,268 @@
 
     </div>
 
+    {{-- ── 3. Academic Faculty Persona Card (الصفة الأكاديمية وهيئة التدريس) ── --}}
+    <div class="account-card" style="margin-top:2.25rem; border-radius:22px; border:1.5px solid {{ $faculty ? '#a7f3d0' : '#cbd5e1' }}; border-top:5px solid {{ $faculty ? '#059669' : '#0284c7' }}; background:#ffffff; box-shadow:0 8px 24px rgba(15,23,42,0.05);">
+        <div class="account-card-header" style="background:{{ $faculty ? 'linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%)' : 'linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%)' }}; border-bottom:1.5px solid {{ $faculty ? '#bbf7d0' : '#e2e8f0' }}; padding:1.35rem 1.75rem; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem;">
+            <div style="display:flex; align-items:center; gap:.85rem;">
+                <div style="width:46px; height:46px; border-radius:14px; background:{{ $faculty ? 'linear-gradient(135deg, #059669 0%, #10b981 100%)' : 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)' }}; color:#ffffff; display:flex; align-items:center; justify-content:center; font-size:1.3rem; box-shadow:0 4px 14px {{ $faculty ? 'rgba(5,150,105,0.3)' : 'rgba(2,132,199,0.3)' }};">
+                    <i class="fas fa-graduation-cap"></i>
+                </div>
+                <div>
+                    <h3 style="margin:0; font-size:1.2rem; font-weight:900; color:#0f172a; font-family:'Cairo', sans-serif;">
+                        {{ app()->getLocale() === 'ar' ? 'الصفة الأكاديمية وملف هيئة التدريس' : 'Faculty Affiliation & Academic Profile' }}
+                    </h3>
+                    <p style="margin:0; font-size:.82rem; color:#64748b; margin-top:.15rem;">
+                        {{ app()->getLocale() === 'ar' ? 'التحكم في ربط الحساب بملف تدريسي كأستاذ/محاضر بالكلية، أو إبقائه حساباً إدارياً بحتاً' : 'Manage whether this administrative account holds an active academic faculty appointment' }}
+                    </p>
+                </div>
+            </div>
+
+            @if($faculty)
+                <span style="font-size:.84rem; background:#ecfdf5; color:#047857; padding:.45rem 1.1rem; border-radius:999px; font-weight:900; border:1.5px solid #a7f3d0; display:inline-flex; align-items:center; gap:.45rem; box-shadow:0 2px 8px rgba(5,150,105,0.12);">
+                    <i class="fas fa-circle-check" style="font-size:1rem;"></i>
+                    <span>{{ app()->getLocale() === 'ar' ? 'عضو هيئة تدريس معتمد بالكلية' : 'Active Faculty Member' }}</span>
+                </span>
+            @else
+                <span style="font-size:.84rem; background:#f1f5f9; color:#334155; padding:.45rem 1.1rem; border-radius:999px; font-weight:900; border:1.5px solid #cbd5e1; display:inline-flex; align-items:center; gap:.45rem; box-shadow:0 2px 6px rgba(0,0,0,0.04);">
+                    <i class="fas fa-user-gear" style="font-size:1rem; color:#64748b;"></i>
+                    <span>{{ app()->getLocale() === 'ar' ? 'حساب إداري بحت (ليس عضو تدريس)' : 'Administrative Account Only' }}</span>
+                </span>
+            @endif
+        </div>
+
+        <div style="padding:1.75rem;">
+            @if($faculty)
+                {{-- Case A: The Admin HAS an academic profile --}}
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:1.25rem; margin-bottom:1.5rem;">
+                    <div style="background:#ffffff; border:1.5px solid #e2e8f0; border-top:3.5px solid #d97706; border-radius:16px; padding:1.15rem 1.35rem; box-shadow:0 2px 10px rgba(15,23,42,0.03);">
+                        <span style="font-size:.76rem; color:#64748b; font-weight:800; display:block; margin-bottom:.35rem;">{{ app()->getLocale() === 'ar' ? 'الرتبة الأكاديمية' : 'Academic Rank' }}</span>
+                        <strong style="font-size:1.1rem; color:#0f172a; display:flex; align-items:center; gap:.5rem;">
+                            <span style="width:28px; height:28px; border-radius:8px; background:#fef3c7; color:#d97706; display:inline-flex; align-items:center; justify-content:center; font-size:.85rem;"><i class="fas fa-award"></i></span>
+                            <span>{{ $faculty->academicRank ? (app()->getLocale() === 'ar' ? $faculty->academicRank->name_ar : $faculty->academicRank->name_en) : (app()->getLocale() === 'ar' ? 'غير محددة' : 'Not assigned') }}</span>
+                        </strong>
+                    </div>
+
+                    <div style="background:#ffffff; border:1.5px solid #e2e8f0; border-top:3.5px solid #0284c7; border-radius:16px; padding:1.15rem 1.35rem; box-shadow:0 2px 10px rgba(15,23,42,0.03);">
+                        <span style="font-size:.76rem; color:#64748b; font-weight:800; display:block; margin-bottom:.35rem;">{{ app()->getLocale() === 'ar' ? 'البرنامج / القسم الأكاديمي' : 'Department / Program' }}</span>
+                        <strong style="font-size:1.1rem; color:#0f172a; display:flex; align-items:center; gap:.5rem;">
+                            <span style="width:28px; height:28px; border-radius:8px; background:#e0f2fe; color:#0284c7; display:inline-flex; align-items:center; justify-content:center; font-size:.85rem;"><i class="fas fa-building-columns"></i></span>
+                            <span>{{ $faculty->department ? (app()->getLocale() === 'ar' ? $faculty->department->name_ar : $faculty->department->name_en) : (app()->getLocale() === 'ar' ? 'غير محدد' : 'Not assigned') }}</span>
+                        </strong>
+                    </div>
+
+                    <div style="background:#ffffff; border:1.5px solid #e2e8f0; border-top:3.5px solid #059669; border-radius:16px; padding:1.15rem 1.35rem; box-shadow:0 2px 10px rgba(15,23,42,0.03);">
+                        <span style="font-size:.76rem; color:#64748b; font-weight:800; display:block; margin-bottom:.35rem;">{{ app()->getLocale() === 'ar' ? 'حالة الظهور في دليل التدريس' : 'Public Directory Status' }}</span>
+                        <strong style="font-size:1.1rem; color:#059669; display:flex; align-items:center; gap:.5rem;">
+                            <span style="width:28px; height:28px; border-radius:8px; background:#ecfdf5; color:#059669; display:inline-flex; align-items:center; justify-content:center; font-size:.85rem;"><i class="fas fa-globe"></i></span>
+                            <span>{{ app()->getLocale() === 'ar' ? 'ظاهر ومدرج بالدليل العام' : 'Visible in Faculty Directory' }}</span>
+                        </strong>
+                    </div>
+                </div>
+
+                {{-- Alert info card --}}
+                <div style="background:linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%); border:1.5px solid #bbf7d0; border-right:4.5px solid #10b981; border-radius:16px; padding:1.25rem 1.5rem; margin-bottom:1.5rem; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1.25rem;">
+                    <div style="display:flex; align-items:center; gap:.85rem; color:#166534; font-size:.9rem; font-weight:700;">
+                        <div style="width:38px; height:38px; border-radius:10px; background:#dcfce7; color:#16a34a; display:flex; align-items:center; justify-content:center; font-size:1.15rem; flex-shrink:0;">
+                            <i class="fas fa-id-badge"></i>
+                        </div>
+                        <span style="line-height:1.6;">
+                            {{ app()->getLocale() === 'ar' 
+                                ? 'بما أنك عضو هيئة تدريس، فإن رابط «ملفي الأكاديمي» متاح لك في القائمة الجانبية لإدارة أبحاثك وشهاداتك وسيرتك الذاتية وتحديثها مباشرة.' 
+                                : 'Because you are affiliated as faculty, "My Academic Profile" is active for managing research, publications, and CV.' 
+                            }}
+                        </span>
+                    </div>
+
+                    <div style="display:flex; align-items:center; gap:.75rem;">
+                        <a href="{{ route('faculty.profile.show', ['locale' => app()->getLocale()]) }}" target="_blank" class="btn" style="background:linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color:#fff; font-weight:800; border-radius:12px; font-size:.88rem; padding:.65rem 1.35rem; display:inline-flex; align-items:center; gap:.5rem; text-decoration:none; box-shadow:0 3px 10px rgba(2,132,199,0.25);">
+                            <i class="fas fa-pen-to-square"></i>
+                            <span>{{ app()->getLocale() === 'ar' ? 'إدارة ملفي الأكاديمي' : 'Open Academic Profile' }}</span>
+                        </a>
+                        <a href="{{ route('public.faculty.show', ['locale' => app()->getLocale(), 'slug' => $faculty->slug]) }}" target="_blank" class="btn btn-outline" style="font-weight:800; border-radius:12px; font-size:.88rem; padding:.65rem 1.35rem; display:inline-flex; align-items:center; gap:.5rem; border:1.5px solid #cbd5e1; background:#ffffff; color:#334155;">
+                            <i class="fas fa-arrow-up-right-from-square"></i>
+                            <span>{{ app()->getLocale() === 'ar' ? 'الملف العام' : 'Public View' }}</span>
+                        </a>
+                    </div>
+                </div>
+
+                {{-- Action to unlink/remove academic profile --}}
+                <div style="background:#fffaf0; border:1.5px solid #fed7aa; border-radius:16px; padding:1.25rem 1.5rem; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1.25rem;">
+                    <div style="display:flex; align-items:center; gap:.75rem;">
+                        <div style="width:36px; height:36px; border-radius:10px; background:#ffedd5; color:#ea580c; display:flex; align-items:center; justify-content:center; font-size:1.05rem; flex-shrink:0;">
+                            <i class="fas fa-triangle-exclamation"></i>
+                        </div>
+                        <div>
+                            <div style="font-size:.9rem; font-weight:800; color:#9a3412;">{{ app()->getLocale() === 'ar' ? 'إلغاء الارتباط الأكاديمي (حساب إداري فقط):' : 'Unlink Academic Profile (Admin Only):' }}</div>
+                            <div style="font-size:.8rem; color:#7c2d12; margin-top:.15rem;">
+                                {{ app()->getLocale() === 'ar' ? 'إذا كنت مديراً تقنياً أو إدارياً فقط ولست من طاقم التدريس، يمكنك إلغاء ملف التدريس لإخفاء حسابك من دليل الأساتذة.' : 'If you are purely technical/administrative staff, you can unlink this academic profile.' }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="openUnlinkModal()" class="btn" style="background:#fee2e2; color:#dc2626; border:1.5px solid #fca5a5; font-weight:800; font-size:.88rem; padding:.65rem 1.5rem; border-radius:12px; cursor:pointer; display:inline-flex; align-items:center; gap:.5rem; transition:all .2s; box-shadow:0 2px 6px rgba(220,38,38,0.1);">
+                        <i class="fas fa-user-slash"></i>
+                        <span>{{ app()->getLocale() === 'ar' ? 'إلغاء الملف الأكاديمي (تحويل لإداري بحت)' : 'Unlink Profile' }}</span>
+                    </button>
+                </div>
+
+            @else
+                {{-- Case B: The Admin does NOT have an academic profile --}}
+                
+                {{-- Executive Explanatory Banner with Direct Modal Action --}}
+                <div style="background:linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%); border:1.5px solid #e2e8f0; border-right:4.5px solid #0284c7; border-radius:18px; padding:1.4rem 1.6rem; margin-bottom:1.5rem; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1.25rem;">
+                    <div style="display:flex; align-items:flex-start; gap:1rem; flex:1; min-width:280px;">
+                        <div style="width:44px; height:44px; border-radius:12px; background:#e0f2fe; color:#0284c7; display:flex; align-items:center; justify-content:center; font-size:1.3rem; flex-shrink:0; margin-top:.15rem; box-shadow:0 3px 8px rgba(2,132,199,0.15);">
+                            <i class="fas fa-shield-halved"></i>
+                        </div>
+                        <div>
+                            <h4 style="margin:0 0 .35rem 0; font-size:1.02rem; font-weight:900; color:#0f172a;">
+                                {{ app()->getLocale() === 'ar' ? 'حسابك الحالي إداري بحت (لا يمتلك ملفاً أكاديمياً)' : 'Administrative Account Only (No Faculty Profile)' }}
+                            </h4>
+                            <p style="margin:0; font-size:.86rem; color:#475569; line-height:1.65;">
+                                {{ app()->getLocale() === 'ar'
+                                    ? 'هذا الحساب مخصص للإدارة وإشراف النظام فقط، ولذلك تم حجبه تلقائياً عن دليل أعضاء هيئة التدريس العام وبوابات البحث العلمي تجنباً للخلط. إذا كنت في الواقع من أعضاء هيئة التدريس بالكلية (أستاذ، مشارك، مساعد، محاضر...)، يمكنك الضغط على الزر لإنشاء وتفعيل ملفك الأكاديمي فوراً.'
+                                    : 'This account is designated for administrative management only and is excluded from the public faculty directory. If you also hold an academic faculty appointment, activate your profile now.'
+                                }}
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+
+                {{-- Form to create academic profile directly on page with distinct, styled dropdown borders --}}
+                <div style="background:#ffffff; border:1.5px solid #e2e8f0; border-radius:18px; padding:1.5rem 1.75rem; box-shadow:0 2px 10px rgba(15,23,42,0.02);">
+                    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1.35rem; padding-bottom:.75rem; border-bottom:1.5px solid #f1f5f9; flex-wrap:wrap; gap:.75rem;">
+                        <div style="display:flex; align-items:center; gap:.65rem;">
+                            <span style="width:32px; height:32px; border-radius:8px; background:#ecfdf5; color:#059669; display:inline-flex; align-items:center; justify-content:center; font-size:.95rem;"><i class="fas fa-id-card-clip"></i></span>
+                            <h4 style="margin:0; font-size:1rem; font-weight:900; color:#0f172a;">
+                                {{ app()->getLocale() === 'ar' ? 'إعداد وتفعيل الملف الأكاديمي كعضو هيئة تدريس:' : 'Configure & Activate Academic Profile:' }}
+                            </h4>
+                        </div>
+                        <span style="font-size:.76rem; font-weight:800; background:#f0f9ff; color:#0284c7; padding:.25rem .7rem; border-radius:8px; border:1px solid #bae6fd;">
+                            <i class="fas fa-sliders" style="margin-left:4px;"></i> {{ app()->getLocale() === 'ar' ? 'خيارات التعيين الأكاديمي' : 'Appointment Options' }}
+                        </span>
+                    </div>
+
+                    <form method="POST" action="{{ route('admin.account.faculty.create', ['locale' => app()->getLocale()]) }}">
+                        @csrf
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:1.35rem; margin-bottom:1.5rem;">
+                            {{-- Academic Rank --}}
+                            <div>
+                                <label class="expert-label">
+                                    <i class="fas fa-award" style="color:#d97706; margin-left:4px;"></i>
+                                    {{ app()->getLocale() === 'ar' ? 'الرتبة الأكاديمية *' : 'Academic Rank *' }}
+                                </label>
+                                <select name="academic_rank_id" required class="expert-select">
+                                    <option value="">{{ app()->getLocale() === 'ar' ? '— اختر الرتبة الأكاديمية —' : '— Select Academic Rank —' }}</option>
+                                    @foreach($academicRanks as $rank)
+                                        <option value="{{ $rank->id }}">{{ app()->getLocale() === 'ar' ? $rank->name_ar : $rank->name_en }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            {{-- Department / Program --}}
+                            <div>
+                                <label class="expert-label">
+                                    <i class="fas fa-building-columns" style="color:#0284c7; margin-left:4px;"></i>
+                                    {{ app()->getLocale() === 'ar' ? 'البرنامج / القسم الأكاديمي *' : 'Academic Program *' }}
+                                </label>
+                                <select name="department_id" required class="expert-select">
+                                    <option value="">{{ app()->getLocale() === 'ar' ? '— اختر البرنامج الأكاديمي —' : '— Select Program —' }}</option>
+                                    @foreach($departments as $dept)
+                                        <option value="{{ $dept->id }}">{{ app()->getLocale() === 'ar' ? $dept->name_ar : $dept->name_en }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            {{-- Academic Title --}}
+                            <div>
+                                <label class="expert-label">
+                                    <i class="fas fa-user-tag" style="color:#6366f1; margin-left:4px;"></i>
+                                    {{ app()->getLocale() === 'ar' ? 'اللقب الأكاديمي' : 'Title' }}
+                                </label>
+                                <select name="title_ar" class="expert-select">
+                                    <option value="د.">{{ app()->getLocale() === 'ar' ? 'د. (دكتور)' : 'Dr.' }}</option>
+                                    <option value="أ.د.">{{ app()->getLocale() === 'ar' ? 'أ.د. (بروفيسور)' : 'Prof.' }}</option>
+                                    <option value="م.">{{ app()->getLocale() === 'ar' ? 'م. (مهندس)' : 'Eng.' }}</option>
+                                    <option value="أ.">{{ app()->getLocale() === 'ar' ? 'أ. (أستاذ)' : 'Mr.' }}</option>
+                                </select>
+                            </div>
+
+                            {{-- Gender --}}
+                            <div>
+                                <label class="expert-label">
+                                    <i class="fas fa-venus-mars" style="color:#64748b; margin-left:4px;"></i>
+                                    {{ app()->getLocale() === 'ar' ? 'النوع / الجنس *' : 'Gender *' }}
+                                </label>
+                                <select name="gender" required class="expert-select">
+                                    <option value="male">{{ app()->getLocale() === 'ar' ? 'ذكر' : 'Male' }}</option>
+                                    <option value="female">{{ app()->getLocale() === 'ar' ? 'أنثى' : 'Female' }}</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div style="display:flex; justify-content:flex-end; padding-top:1rem; border-top:1.5px solid #f1f5f9;">
+                            <button type="submit" class="btn" style="background:linear-gradient(135deg, #059669 0%, #047857 100%); color:#ffffff; font-weight:900; font-size:.92rem; padding:.8rem 2.4rem; border-radius:14px; border:none; box-shadow:0 4px 16px rgba(5,150,105,0.32); cursor:pointer; display:inline-flex; align-items:center; gap:.55rem; transition:all .2s;">
+                                <i class="fas fa-circle-check" style="font-size:1.1rem;"></i>
+                                <span>{{ app()->getLocale() === 'ar' ? 'تفعيل وإنشاء ملفي الأكاديمي كعضو هيئة تدريس' : 'Activate My Faculty Profile' }}</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            @endif
+        </div>
+    </div>
+
+</div>
+
+{{-- ══════════════════════════════════════════════════════════════════════
+     MODAL 1: Confirm Unlinking Academic Profile (مودل تأكيد إلغاء الصفة الأكاديمية)
+     ══════════════════════════════════════════════════════════════════════ --}}
+<div id="unlinkFacultyModal" class="modal-backdrop" onclick="if(event.target === this) closeUnlinkModal()">
+    <div class="modal-card" style="max-width:500px; width:100%; border:2px solid #fecaca; position:relative; overflow:hidden;">
+        {{-- Close Button --}}
+        <button type="button" onclick="closeUnlinkModal()" style="position:absolute; top:16px; {{ app()->getLocale() === 'ar' ? 'left:16px' : 'right:16px' }}; width:34px; height:34px; border-radius:50%; background:#f1f5f9; border:none; color:#64748b; font-size:1.2rem; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all .2s;" onmouseover="this.style.background='#e2e8f0'; this.style.color='#0f172a'" onmouseout="this.style.background='#f1f5f9'; this.style.color='#64748b'">&times;</button>
+
+        {{-- Top Accent Bar --}}
+        <div style="height:6px; background:linear-gradient(90deg, #dc2626 0%, #ef4444 100%);"></div>
+
+        <div style="padding:2.2rem 1.85rem 1.75rem; text-align:center;">
+            {{-- Warning Icon --}}
+            <div style="width:72px; height:72px; border-radius:50%; background:#fef2f2; border:2.5px solid #fecaca; color:#dc2626; font-size:2rem; display:flex; align-items:center; justify-content:center; margin:0 auto 1.25rem; box-shadow:0 8px 22px rgba(220,38,38,0.2);">
+                <i class="fas fa-user-slash"></i>
+            </div>
+
+            <h3 style="font-size:1.3rem; font-weight:900; color:#0f172a; margin:0 0 .5rem 0; font-family:'Cairo', sans-serif;">
+                {{ app()->getLocale() === 'ar' ? 'تأكيد إلغاء الصفة الأكاديمية' : 'Confirm Unlinking Academic Profile' }}
+            </h3>
+
+            <p style="color:#64748b; font-size:.88rem; line-height:1.65; margin:0 0 1.25rem 0;">
+                {{ app()->getLocale() === 'ar'
+                    ? 'هل أنت متأكد من رغبتك في إلغاء صفتك الأكاديمية؟ سيتم إخفاء حسابك من دليل أعضاء هيئة التدريس العام وإزالة رابط «ملفي الأكاديمي» من قائمتك الجانبية، وسيصبح حسابك إدارياً بحتاً.'
+                    : 'Are you sure you want to unlink your faculty profile? Your account will be removed from the public faculty directory and become administrative only.' }}
+            </p>
+
+            <div style="background:#fff1f2; border:1px solid #fecdd3; border-radius:12px; padding:.75rem 1rem; margin-bottom:1.5rem; font-size:.82rem; color:#9f1239; text-align:{{ app()->getLocale() === 'ar' ? 'right' : 'left' }}; display:flex; align-items:center; gap:.5rem;">
+                <i class="fas fa-circle-info" style="color:#e11d48; font-size:1.05rem; flex-shrink:0;"></i>
+                <span>{{ app()->getLocale() === 'ar' ? 'ملاحظة: يمكنك إعادة تفعيل صفتك الأكاديمية في أي وقت لاحقاً من هذه الصفحة بنقرة زر واحدة.' : 'You can reactivate your faculty profile at any time from this page.' }}</span>
+            </div>
+
+            <form id="unlinkFacultyForm" method="POST" action="{{ route('admin.account.faculty.destroy', ['locale' => app()->getLocale()]) }}">
+                @csrf
+                @method('DELETE')
+                <div style="display:flex; align-items:center; gap:.85rem; justify-content:center;">
+                    <button type="button" onclick="closeUnlinkModal()" class="btn btn-outline" style="border-radius:12px; padding:.65rem 1.6rem; font-weight:800; font-size:.88rem; border:1.5px solid #cbd5e1; background:#ffffff; color:#475569; cursor:pointer;">
+                        {{ app()->getLocale() === 'ar' ? 'تراجع' : 'Cancel' }}
+                    </button>
+                    <button type="submit" class="btn" style="background:linear-gradient(135deg, #dc2626 0%, #b91c1c 100%); color:#ffffff; font-weight:900; font-size:.88rem; padding:.65rem 1.75rem; border-radius:12px; border:none; box-shadow:0 4px 14px rgba(220,38,38,0.3); cursor:pointer; display:inline-flex; align-items:center; gap:.5rem;">
+                        <i class="fas fa-trash-can"></i>
+                        <span>{{ app()->getLocale() === 'ar' ? 'نعم، إلغاء وتحويل لإداري' : 'Yes, Unlink Profile' }}</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
 </div>
 
 <script>
@@ -366,11 +718,37 @@ function togglePasswordVisibility(inputId, btn) {
     const icon = btn.querySelector('i');
     if (input.type === 'password') {
         input.type = 'text';
-        icon.className = 'fas fa-eye-slash';
+        icon.className = 'fas fa-eye';
+        btn.style.color = '#0284c7';
     } else {
         input.type = 'password';
-        icon.className = 'fas fa-eye';
+        icon.className = 'fas fa-eye-slash';
+        btn.style.color = '#64748b';
     }
 }
+
+// ── Modals Controls for Academic Faculty Persona ──
+function openUnlinkModal() {
+    const modal = document.getElementById('unlinkFacultyModal');
+    if (modal) {
+        modal.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    }
+}
+
+function closeUnlinkModal() {
+    const modal = document.getElementById('unlinkFacultyModal');
+    if (modal) {
+        modal.style.display = 'none';
+        document.body.style.overflow = 'auto';
+    }
+}
+
+// Escape Key to Dismiss All Modals
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        closeUnlinkModal();
+    }
+});
 </script>
 @endsection

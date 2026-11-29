@@ -1,0 +1,48 @@
+    .modal-backdrop {
+        position: fixed;
+        inset: 0;   
+        background: rgba(15, 23, 42, 0.75);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        z-index: 99999;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+    }
+    .modal-card {
+        background: #ffffff !important;
+        border-radius: 20px;
+        box-shadow: 0 25px 70px -15px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.1);
+        border: 1.5px solid #e2e8f0;
+        overflow: hidden;
+        animation: modalScaleUp 0.22s ease-out forwards;
+    }
+    @keyframes modalScaleUp {
+        from { opacity: 0; transform: scale(0.94) translateY(12px); }
+        to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .expert-input {
+        width: 100%;
+        height: 38px;
+        padding: 0.4rem 0.85rem;
+        font-size: 0.87rem;
+        color: #0f172a;
+        background: #ffffff !important;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 10px;
+        outline: none;
+        transition: all 0.18s ease;
+        box-sizing: border-box;
+    }
+    .expert-input:focus {
+        border-color: #0284c7 !important;
+        box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15) !important;
+    }
+    .expert-label {
+        display: block;
+        font-weight: 800;
+        font-size: 0.81rem;
+        color: #1e293b;
+        margin-bottom: 0.25rem;
+    }

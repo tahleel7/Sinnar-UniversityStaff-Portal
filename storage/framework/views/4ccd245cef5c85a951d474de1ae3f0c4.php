@@ -1,7 +1,37 @@
-<?php $__env->startSection('title', app()->getLocale() === 'ar' ? 'البرامج الأكاديمية — كلية الفجر للعلوم والتكنولوجيا' : 'Academic Programs — Al Fajr College'); ?>
+
+<?php $__env->startSection('title', app()->getLocale() === 'ar' ? 'البرامج الأكاديمية والأقسام — كلية الفجر للعلوم والتكنولوجيا' : 'Academic Programs & Departments — Al Fajr College of Science and Technology'); ?>
+<?php $__env->startSection('meta_description', app()->getLocale() === 'ar' ? 'استعرض البرامج الأكاديمية والأقسام العلمية في كلية الفجر للعلوم والتكنولوجيا وكوادرها التدريسية والبحثية.' : 'Explore academic programs, faculties, and departments at Al Fajr College of Science and Technology and their teaching faculty.'); ?>
+<?php $__env->startSection('meta_keywords', 'البرامج الأكاديمية, أقسام كلية الفجر, هندسة, حاسوب, طب بشري, تمريض, علوم وتكنولوجيا, السودان'); ?>
+<?php $__env->startSection('canonical', route('public.departments.index', ['locale' => 'ar'])); ?>
+
+<?php
+    $departmentsIndexSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'CollectionPage',
+        'name' => app()->getLocale() === 'ar' ? 'البرامج الأكاديمية والأقسام — كلية الفجر للعلوم والتكنولوجيا' : 'Academic Programs & Departments — Al Fajr College of Science and Technology',
+        'url' => route('public.departments.index', ['locale' => app()->getLocale()]),
+        'mainEntity' => [
+            '@type' => 'ItemList',
+            'itemListElement' => $departments->values()->map(fn($dept, $idx) => [
+                '@type' => 'ListItem',
+                'position' => $idx + 1,
+                'url' => route('public.departments.show', ['locale' => app()->getLocale(), 'slug' => $dept->slug]),
+                'name' => app()->getLocale() === 'ar' ? $dept->name_ar : $dept->name_en,
+            ])->all(),
+        ],
+    ];
+?>
+
+<?php $__env->startPush('schema'); ?>
+<script type="application/ld+json">
+<?php echo json_encode($departmentsIndexSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT); ?>
+
+</script>
+<?php $__env->stopPush(); ?>
 
 <?php $__env->startSection('content'); ?>
 <div class="page-hero-banner">
+    <?php echo $__env->make('partials.hero-shapes', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
     <div class="container" style="max-width: 1560px; padding: 0 2.5rem; position: relative; z-index: 3;">
         <div class="breadcrumbs">
             <a href="<?php echo e(route('public.home', ['locale' => app()->getLocale()])); ?>"><i class="fas fa-home"></i> <?php echo e(app()->getLocale() === 'ar' ? 'الرئيسية' : 'Home'); ?></a>
@@ -10,11 +40,7 @@
         </div>
         <h1><?php echo e(app()->getLocale() === 'ar' ? 'البرامج الأكاديمية والمراكز العلمية' : 'Academic Programs & Scientific Centers'); ?></h1>
     </div>
-    <div class="page-hero-curve">
-        <svg viewBox="0 0 1440 60" preserveAspectRatio="none">
-            <path fill="var(--bg-light)" d="M0,32 C320,60 720,0 1440,36 L1440,60 L0,60 Z"></path>
-        </svg>
-    </div>
+    <?php echo $__env->make('partials.hero-curve', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
 </div>
 
 <section class="section-sm">

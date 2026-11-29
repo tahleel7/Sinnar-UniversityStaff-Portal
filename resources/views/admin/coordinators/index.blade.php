@@ -11,56 +11,7 @@
         }
     }
 </script>
-<style>
-    .modal-backdrop {
-        position: fixed;
-        inset: 0;   
-        background: rgba(15, 23, 42, 0.75);
-        backdrop-filter: blur(10px);
-        -webkit-backdrop-filter: blur(10px);
-        z-index: 99999;
-        display: none;
-        align-items: center;
-        justify-content: center;
-        padding: 1.5rem;
-    }
-    .modal-card {
-        background: #ffffff !important;
-        border-radius: 20px;
-        box-shadow: 0 25px 70px -15px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.1);
-        border: 1.5px solid #e2e8f0;
-        overflow: hidden;
-        animation: modalScaleUp 0.22s ease-out forwards;
-    }
-    @keyframes modalScaleUp {
-        from { opacity: 0; transform: scale(0.94) translateY(12px); }
-        to { opacity: 1; transform: scale(1) translateY(0); }
-    }
-    .expert-input {
-        width: 100%;
-        height: 38px;
-        padding: 0.4rem 0.85rem;
-        font-size: 0.87rem;
-        color: #0f172a;
-        background: #ffffff !important;
-        border: 1.5px solid #cbd5e1;
-        border-radius: 10px;
-        outline: none;
-        transition: all 0.18s ease;
-        box-sizing: border-box;
-    }
-    .expert-input:focus {
-        border-color: #0284c7 !important;
-        box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15) !important;
-    }
-    .expert-label {
-        display: block;
-        font-weight: 800;
-        font-size: 0.81rem;
-        color: #1e293b;
-        margin-bottom: 0.25rem;
-    }
-</style>
+<link rel="stylesheet" href="{{ asset('css/admin-coordinators.css') }}">
 @endpush
 
 @section('content')
@@ -166,7 +117,7 @@
             </h2>
         </div>
 
-        <div style="overflow-x:auto;">
+        <div class="desktop-table-wrap" style="overflow-x:auto;">
             <table style="width:100%; border-collapse:collapse; text-align:{{ app()->getLocale() === 'ar' ? 'right' : 'left' }};">
                 <thead>
                     <tr style="background:#f8fafc; border-bottom:1.5px solid #e2e8f0; color:#475569; font-size:.84rem; font-weight:800; text-transform:uppercase;">
@@ -211,9 +162,17 @@
                                 </div>
                                 <div>
                                     <div style="font-weight:800; color:#0f172a;">{{ $mgr->name }}</div>
-                                    <span style="display:inline-block; font-size:.72rem; font-weight:800; background:#e0f2fe; color:#0369a1; padding:.15rem .5rem; border-radius:6px;">
-                                        {{ app()->getLocale() === 'ar' ? 'منسق معتمد' : 'Active Coordinator' }}
+                                    @if($mgrFac)
+                                    <span style="display:inline-flex; align-items:center; gap:.25rem; font-size:.72rem; font-weight:800; background:#ecfdf5; color:#059669; padding:.15rem .55rem; border-radius:6px; border:1px solid #a7f3d0;">
+                                        <i class="fas fa-graduation-cap"></i>
+                                        <span>{{ $mgrFac->academicRank?->name_ar ?? (app()->getLocale() === 'ar' ? 'عضو تدريس' : 'Faculty') }}</span>
                                     </span>
+                                    @else
+                                    <span style="display:inline-flex; align-items:center; gap:.25rem; font-size:.72rem; font-weight:800; background:#f1f5f9; color:#475569; padding:.15rem .55rem; border-radius:6px; border:1px solid #cbd5e1;">
+                                        <i class="fas fa-user-gear"></i>
+                                        <span>{{ app()->getLocale() === 'ar' ? 'منسق إداري' : 'Admin Coordinator' }}</span>
+                                    </span>
+                                    @endif
                                 </div>
                             </div>
                             @else
@@ -256,7 +215,8 @@
                                     lnameEn: @json($lnameEn),
                                     rankId: @json($rankId),
                                     gender: @json($gender),
-                                    titleAr: @json($titleAr)
+                                    titleAr: @json($titleAr),
+                                    hasFaculty: {{ $mgrFac ? 'true' : 'false' }}
                                 })' class="btn btn-sm" style="background:#0284c7; color:#fff; border-radius:10px; padding:.45rem .95rem; font-size:.84rem; font-weight:800; border:none; cursor:pointer; display:inline-flex; align-items:center; gap:.4rem; box-shadow:0 2px 8px rgba(2,132,199,0.25);" title="{{ app()->getLocale() === 'ar' ? 'تعديل / تغيير المنسق' : 'Edit Coordinator' }}">
                                     <i class="fas fa-user-pen"></i>
                                     <span>{{ app()->getLocale() === 'ar' ? 'تعديل المنسق' : 'Edit' }}</span>
@@ -283,6 +243,112 @@
                     @endforelse
                 </tbody>
             </table>
+        </div>
+
+        {{-- Mobile Cards View --}}
+        <div class="mobile-cards-list">
+            @forelse($departments as $dept)
+            @php $mgr = $dept->manager; @endphp
+            <div class="m-card">
+                <div class="m-card-header">
+                    <div>
+                        <div class="m-card-title">{{ $dept->name_ar }}</div>
+                        <div class="m-card-sub" dir="ltr">{{ $dept->name_en }}</div>
+                    </div>
+                    <span style="background:#f1f5f9; color:#0f172a; font-weight:800; font-size:.76rem; padding:.25rem .65rem; border-radius:10px; border:1px solid #e2e8f0; flex-shrink:0;">
+                        {{ $dept->facultyMembers->count() }} {{ app()->getLocale() === 'ar' ? 'أعضاء' : 'Members' }}
+                    </span>
+                </div>
+
+                <div class="m-card-body">
+                    <div class="m-card-row">
+                        <span class="m-card-label">{{ app()->getLocale() === 'ar' ? 'الكلية:' : 'College:' }}</span>
+                        <span class="m-card-val">{{ $dept->college?->name_ar }}</span>
+                    </div>
+                    <div class="m-card-row">
+                        <span class="m-card-label">{{ app()->getLocale() === 'ar' ? 'المنسق:' : 'Coordinator:' }}</span>
+                        @if($mgr)
+                            @php
+                                $mgrFac = $mgr->facultyMember;
+                                $parts = preg_split('/\s+/', trim($mgr->name));
+                                $fnameAr = $mgrFac?->first_name_ar ?? ($parts[0] ?? '');
+                                $lnameAr = $mgrFac?->last_name_ar ?? (isset($parts[1]) ? implode(' ', array_slice($parts, 1)) : '');
+                                $fnameEn = $mgrFac?->first_name_en ?? '';
+                                $lnameEn = $mgrFac?->last_name_en ?? '';
+                                $rankId = $mgrFac?->academic_rank_id ?? '';
+                                $gender = $mgrFac?->gender ?? 'male';
+                                $titleAr = $mgrFac?->title_ar ?? 'د.';
+                                $phone = $mgr->phone ?? ($mgrFac?->phone ?? '');
+                            @endphp
+                            <div style="display:flex; align-items:center; gap:.45rem; flex-wrap:wrap; justify-content:flex-end;">
+                                <span class="m-card-val">{{ $mgr->name }}</span>
+                                @if($mgrFac)
+                                    <span style="font-size:.7rem; font-weight:800; background:#ecfdf5; color:#059669; padding:.15rem .5rem; border-radius:6px; border:1px solid #a7f3d0;">
+                                        <i class="fas fa-graduation-cap"></i> {{ $mgrFac->academicRank?->name_ar ?? (app()->getLocale() === 'ar' ? 'عضو تدريس' : 'Faculty') }}
+                                    </span>
+                                @else
+                                    <span style="font-size:.7rem; font-weight:800; background:#f1f5f9; color:#475569; padding:.15rem .5rem; border-radius:6px; border:1px solid #cbd5e1;">
+                                        <i class="fas fa-user-gear"></i> {{ app()->getLocale() === 'ar' ? 'منسق إداري' : 'Admin' }}
+                                    </span>
+                                @endif
+                            </div>
+                        @else
+                            <span style="color:#dc2626; font-size:.78rem; font-weight:800; background:#fee2e2; padding:.2rem .6rem; border-radius:8px;">
+                                <i class="fas fa-circle-exclamation"></i> {{ app()->getLocale() === 'ar' ? 'غير معين' : 'Unassigned' }}
+                            </span>
+                        @endif
+                    </div>
+                    @if($mgr)
+                    <div class="m-card-row">
+                        <span class="m-card-label">{{ app()->getLocale() === 'ar' ? 'البريد:' : 'Email:' }}</span>
+                        <span class="m-card-val" dir="ltr" style="font-size:.78rem; color:#0284c7;">{{ $mgr->email }}</span>
+                    </div>
+                    @if($mgr->phone)
+                    <div class="m-card-row">
+                        <span class="m-card-label">{{ app()->getLocale() === 'ar' ? 'الهاتف:' : 'Phone:' }}</span>
+                        <span class="m-card-val" dir="ltr" style="font-size:.78rem;">{{ $mgr->phone }}</span>
+                    </div>
+                    @endif
+                    @endif
+                </div>
+
+                <div class="m-card-footer">
+                    @if($mgr)
+                    <button type="button" onclick='openEditCoordinatorModal({
+                        deptId: {{ $dept->id }},
+                        deptName: @json($dept->name_ar),
+                        mgrName: @json($mgr->name),
+                        email: @json($mgr->email),
+                        phone: @json($phone),
+                        fnameAr: @json($fnameAr),
+                        lnameAr: @json($lnameAr),
+                        fnameEn: @json($fnameEn),
+                        lnameEn: @json($lnameEn),
+                        rankId: @json($rankId),
+                        gender: @json($gender),
+                        titleAr: @json($titleAr),
+                        hasFaculty: {{ $mgrFac ? 'true' : 'false' }}
+                    })' class="btn btn-sm" style="background:#0284c7; color:#fff; border-radius:10px; padding:.5rem .9rem; font-size:.82rem; font-weight:800; border:none;">
+                        <i class="fas fa-user-pen"></i>
+                        <span>{{ app()->getLocale() === 'ar' ? 'تعديل المنسق' : 'Edit' }}</span>
+                    </button>
+                    <button type="button" onclick="openDeleteCoordinatorModal('{{ $dept->id }}', '{{ addslashes($dept->name_ar) }}', '{{ addslashes($mgr->name) }}', '{{ addslashes($mgr->email) }}')" class="btn btn-sm" style="background:#fee2e2; color:#dc2626; border-radius:10px; padding:.5rem .9rem; font-size:.82rem; font-weight:800; border:none; flex:0 0 auto;">
+                        <i class="fas fa-trash-can"></i>
+                        <span>{{ app()->getLocale() === 'ar' ? 'إلغاء' : 'Unassign' }}</span>
+                    </button>
+                    @else
+                    <button type="button" onclick="openAssignModalFor('{{ $dept->id }}', '{{ addslashes($dept->name_ar) }}')" class="btn btn-sm" style="background:#059669; color:#fff; border-radius:10px; padding:.5rem 1rem; font-size:.82rem; font-weight:800; border:none;">
+                        <i class="fas fa-user-plus"></i>
+                        <span>{{ app()->getLocale() === 'ar' ? 'تعيين منسق' : 'Assign' }}</span>
+                    </button>
+                    @endif
+                </div>
+            </div>
+            @empty
+            <div style="padding:2.5rem; text-align:center; color:#64748b;">
+                {{ app()->getLocale() === 'ar' ? 'لا توجد برامج أكاديمية مضافة حالياً.' : 'No academic programs available.' }}
+            </div>
+            @endforelse
         </div>
     </div>
 </div>
@@ -418,33 +484,46 @@
                         </div>
                     </div>
 
-                    {{-- Academic Rank --}}
-                    <div>
-                        <label class="expert-label">{{ app()->getLocale() === 'ar' ? 'الرتبة الأكاديمية للمنسق *' : 'Academic Rank *' }}</label>
-                        <select name="academic_rank_id" class="expert-input" style="cursor:pointer;">
-                            @foreach($academicRanks as $rank)
-                                <option value="{{ $rank->id }}">{{ $rank->name_ar }}</option>
-                            @endforeach
-                        </select>
+                    {{-- Academic Faculty Affiliation Toggle --}}
+                    <div style="background:#f0fdf4; border:1.5px solid #bbf7d0; border-radius:12px; padding:.75rem 1rem; margin-top:.35rem;">
+                        <label style="display:flex; align-items:center; gap:.65rem; cursor:pointer; margin:0; font-weight:800; color:#166534; font-size:.85rem;">
+                            <input type="checkbox" name="is_faculty" id="addCoordIsFaculty" value="1" onchange="document.getElementById('addCoordFacultyFields').style.display = this.checked ? 'flex' : 'none';" style="width:18px; height:18px; accent-color:#16a34a; cursor:pointer;">
+                            <span>{{ app()->getLocale() === 'ar' ? 'المنسق عضو هيئة تدريس أيضاً (إنشاء ملف أكاديمي)' : 'Coordinator is also a faculty member (create academic profile)' }}</span>
+                        </label>
+                        <div style="font-size:.72rem; color:#15803d; margin-top:.3rem; line-height:1.4;">
+                            {{ app()->getLocale() === 'ar' ? 'إذا كان المنسق أستاذاً بالكلية، حدد هذا الخيار لاختيار رتبته ونشر ملفه في دليل الأساتذة. إذا كان إدارياً بحتاً، اتركه غير محدد.' : 'Check this if the coordinator is also an academic teacher. Leave unchecked if administrative only.' }}
+                        </div>
                     </div>
 
-                    {{-- Title & Gender --}}
-                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:.65rem; padding-top:.25rem; border-top:1px dashed #e2e8f0;">
+                    <div id="addCoordFacultyFields" style="display:none; flex-direction:column; gap:.55rem;">
+                        {{-- Academic Rank --}}
                         <div>
-                            <label class="expert-label">{{ app()->getLocale() === 'ar' ? 'اللقب الأكاديمي' : 'Title' }}</label>
-                            <select name="title_ar" class="expert-input" style="cursor:pointer;">
-                                <option value="د.">{{ app()->getLocale() === 'ar' ? 'د. (دكتور)' : 'Dr.' }}</option>
-                                <option value="أ.د.">{{ app()->getLocale() === 'ar' ? 'أ.د. (بروفيسور)' : 'Prof.' }}</option>
-                                <option value="م.">{{ app()->getLocale() === 'ar' ? 'م. (مهندس)' : 'Eng.' }}</option>
-                                <option value="أ.">{{ app()->getLocale() === 'ar' ? 'أ. (أستاذ)' : 'Mr.' }}</option>
+                            <label class="expert-label">{{ app()->getLocale() === 'ar' ? 'الرتبة الأكاديمية للمنسق' : 'Academic Rank' }}</label>
+                            <select name="academic_rank_id" class="expert-input" style="cursor:pointer;">
+                                @foreach($academicRanks as $rank)
+                                    <option value="{{ $rank->id }}">{{ $rank->name_ar }}</option>
+                                @endforeach
                             </select>
                         </div>
-                        <div>
-                            <label class="expert-label">{{ app()->getLocale() === 'ar' ? 'النوع / الجنس' : 'Gender' }}</label>
-                            <select name="gender" class="expert-input" style="cursor:pointer;">
-                                <option value="male">{{ app()->getLocale() === 'ar' ? 'ذكر' : 'Male' }}</option>
-                                <option value="female">{{ app()->getLocale() === 'ar' ? 'أنثى' : 'Female' }}</option>
-                            </select>
+
+                        {{-- Title & Gender --}}
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:.65rem; padding-top:.25rem; border-top:1px dashed #e2e8f0;">
+                            <div>
+                                <label class="expert-label">{{ app()->getLocale() === 'ar' ? 'اللقب الأكاديمي' : 'Title' }}</label>
+                                <select name="title_ar" class="expert-input" style="cursor:pointer;">
+                                    <option value="د.">{{ app()->getLocale() === 'ar' ? 'د. (دكتور)' : 'Dr.' }}</option>
+                                    <option value="أ.د.">{{ app()->getLocale() === 'ar' ? 'أ.د. (بروفيسور)' : 'Prof.' }}</option>
+                                    <option value="م.">{{ app()->getLocale() === 'ar' ? 'م. (مهندس)' : 'Eng.' }}</option>
+                                    <option value="أ.">{{ app()->getLocale() === 'ar' ? 'أ. (أستاذ)' : 'Mr.' }}</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="expert-label">{{ app()->getLocale() === 'ar' ? 'النوع / الجنس' : 'Gender' }}</label>
+                                <select name="gender" class="expert-input" style="cursor:pointer;">
+                                    <option value="male">{{ app()->getLocale() === 'ar' ? 'ذكر' : 'Male' }}</option>
+                                    <option value="female">{{ app()->getLocale() === 'ar' ? 'أنثى' : 'Female' }}</option>
+                                </select>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -491,7 +570,7 @@
                     {{-- System Roles Info Badge --}}
                     <div style="background:#ffffff; border:1px solid #bfdbfe; border-radius:10px; padding:.5rem .75rem; font-size:.76rem; color:#0369a1; display:flex; align-items:center; gap:.5rem;">
                         <i class="fas fa-shield-halved" style="font-size:.95rem; color:#0284c7; flex-shrink:0;"></i>
-                        <span>{{ app()->getLocale() === 'ar' ? 'سيتم منح المنسق صلاحية إدارة أساتذة البرنامج ومراجعة طلباتهم.' : 'Grants program coordinator privileges and creates a faculty profile.' }}</span>
+                        <span>{{ app()->getLocale() === 'ar' ? 'سيتم منح المنسق صلاحية إدارة أساتذة البرنامج ومتابعة ملفاتهم الأكاديمية.' : 'Grants program coordinator privileges and manages assigned faculty profiles.' }}</span>
                     </div>
                 </div>
 
@@ -617,33 +696,47 @@
                         </div>
                     </div>
 
-                    {{-- Academic Rank --}}
-                    <div>
-                        <label class="expert-label">{{ app()->getLocale() === 'ar' ? 'الرتبة الأكاديمية للمنسق' : 'Academic Rank' }}</label>
-                        <select id="editAcademicRankId" name="academic_rank_id" class="expert-input" style="cursor:pointer;">
-                            @foreach($academicRanks as $rank)
-                                <option value="{{ $rank->id }}">{{ $rank->name_ar }}</option>
-                            @endforeach
-                        </select>
+                    {{-- Academic Faculty Affiliation Toggle for Edit --}}
+                    <input type="hidden" name="is_faculty_toggle" value="1">
+                    <div style="background:#f0fdf4; border:1.5px solid #bbf7d0; border-radius:12px; padding:.75rem 1rem; margin-top:.35rem;">
+                        <label style="display:flex; align-items:center; gap:.65rem; cursor:pointer; margin:0; font-weight:800; color:#166534; font-size:.85rem;">
+                            <input type="checkbox" name="is_faculty" id="editIsFaculty" value="1" onchange="document.getElementById('editCoordFacultyFields').style.display = this.checked ? 'flex' : 'none';" style="width:18px; height:18px; accent-color:#16a34a; cursor:pointer;">
+                            <span>{{ app()->getLocale() === 'ar' ? 'المنسق عضو هيئة تدريس أيضاً (إنشاء/تحديث ملف أكاديمي)' : 'Coordinator is also a faculty member' }}</span>
+                        </label>
+                        <div style="font-size:.72rem; color:#15803d; margin-top:.3rem; line-height:1.4;">
+                            {{ app()->getLocale() === 'ar' ? 'حدد هذا الخيار لتمكين الملف الأكاديمي والرتبة العلمية للمنسق. إلغاء التحديد يحوّل حسابه إلى إداري بحت.' : 'Check to enable faculty appointment & rank. Unchecking will make coordinator purely administrative.' }}
+                        </div>
                     </div>
 
-                    {{-- Title & Gender --}}
-                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:.65rem; padding-top:.25rem; border-top:1px dashed #e2e8f0;">
+                    <div id="editCoordFacultyFields" style="display:none; flex-direction:column; gap:.55rem;">
+                        {{-- Academic Rank --}}
                         <div>
-                            <label class="expert-label">{{ app()->getLocale() === 'ar' ? 'اللقب الأكاديمي' : 'Title' }}</label>
-                            <select id="editTitleAr" name="title_ar" class="expert-input" style="cursor:pointer;">
-                                <option value="د.">{{ app()->getLocale() === 'ar' ? 'د. (دكتور)' : 'Dr.' }}</option>
-                                <option value="أ.د.">{{ app()->getLocale() === 'ar' ? 'أ.د. (بروفيسور)' : 'Prof.' }}</option>
-                                <option value="م.">{{ app()->getLocale() === 'ar' ? 'م. (مهندس)' : 'Eng.' }}</option>
-                                <option value="أ.">{{ app()->getLocale() === 'ar' ? 'أ. (أستاذ)' : 'Mr.' }}</option>
+                            <label class="expert-label">{{ app()->getLocale() === 'ar' ? 'الرتبة الأكاديمية للمنسق' : 'Academic Rank' }}</label>
+                            <select id="editAcademicRankId" name="academic_rank_id" class="expert-input" style="cursor:pointer;">
+                                @foreach($academicRanks as $rank)
+                                    <option value="{{ $rank->id }}">{{ $rank->name_ar }}</option>
+                                @endforeach
                             </select>
                         </div>
-                        <div>
-                            <label class="expert-label">{{ app()->getLocale() === 'ar' ? 'النوع / الجنس' : 'Gender' }}</label>
-                            <select id="editGender" name="gender" class="expert-input" style="cursor:pointer;">
-                                <option value="male">{{ app()->getLocale() === 'ar' ? 'ذكر' : 'Male' }}</option>
-                                <option value="female">{{ app()->getLocale() === 'ar' ? 'أنثى' : 'Female' }}</option>
-                            </select>
+
+                        {{-- Title & Gender --}}
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:.65rem; padding-top:.25rem; border-top:1px dashed #e2e8f0;">
+                            <div>
+                                <label class="expert-label">{{ app()->getLocale() === 'ar' ? 'اللقب الأكاديمي' : 'Title' }}</label>
+                                <select id="editTitleAr" name="title_ar" class="expert-input" style="cursor:pointer;">
+                                    <option value="د.">{{ app()->getLocale() === 'ar' ? 'د. (دكتور)' : 'Dr.' }}</option>
+                                    <option value="أ.د.">{{ app()->getLocale() === 'ar' ? 'أ.د. (بروفيسور)' : 'Prof.' }}</option>
+                                    <option value="م.">{{ app()->getLocale() === 'ar' ? 'م. (مهندس)' : 'Eng.' }}</option>
+                                    <option value="أ.">{{ app()->getLocale() === 'ar' ? 'أ. (أستاذ)' : 'Mr.' }}</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="expert-label">{{ app()->getLocale() === 'ar' ? 'النوع / الجنس' : 'Gender' }}</label>
+                                <select id="editGender" name="gender" class="expert-input" style="cursor:pointer;">
+                                    <option value="male">{{ app()->getLocale() === 'ar' ? 'ذكر' : 'Male' }}</option>
+                                    <option value="female">{{ app()->getLocale() === 'ar' ? 'أنثى' : 'Female' }}</option>
+                                </select>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -864,6 +957,10 @@
             document.getElementById('editTitleAr').value = data.titleAr;
         }
         document.getElementById('editPassword').value = '';
+
+        const hasFaculty = !!data.hasFaculty;
+        document.getElementById('editIsFaculty').checked = hasFaculty;
+        document.getElementById('editCoordFacultyFields').style.display = hasFaculty ? 'flex' : 'none';
 
         // Reset mode to update_current
         toggleEditMode('update_current');

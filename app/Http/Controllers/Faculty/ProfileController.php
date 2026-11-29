@@ -113,6 +113,13 @@ class ProfileController extends Controller
             $updateData['slug'] = Str::slug($first . ' ' . $last);
         }
 
+        // Direct publishing: changes are immediately active and visible in portal
+        $updateData['profile_status'] = 'published';
+        $updateData['is_public'] = true;
+        if (!$faculty->published_at) {
+            $updateData['published_at'] = now();
+        }
+
         $faculty->update($updateData);
         $faculty->update(['completion_percentage' => $faculty->calculateCompletionPercentage()]);
 
@@ -158,12 +165,50 @@ class ProfileController extends Controller
             $updateData['cv_path'] = null;
         }
 
+        $updateData['profile_status'] = 'published';
+        $updateData['is_public'] = true;
+        if (!$faculty->published_at) {
+            $updateData['published_at'] = now();
+        }
+
         $faculty->update($updateData);
         $faculty->update(['completion_percentage' => $faculty->calculateCompletionPercentage()]);
 
         return redirect()
             ->route('faculty.profile.bio', ['locale' => app()->getLocale()])
             ->with('success', app()->getLocale() === 'ar' ? 'تم حفظ وتحديث السيرة الذاتية بنجاح.' : 'Biography & CV saved successfully.');
+    }
+
+    public function downloadCv()
+    {
+        $faculty = $this->getFaculty();
+
+        if (!$faculty->cv_path || !Storage::disk('public')->exists($faculty->cv_path)) {
+            return back()->with('error', app()->getLocale() === 'ar' ? 'لم يتم العثور على ملف السيرة الذاتية.' : 'CV file not found.');
+        }
+
+        $filename = 'CV_' . \Illuminate\Support\Str::slug($faculty->full_name_en ?: $faculty->full_name_ar) . '.pdf';
+
+        return Storage::disk('public')->download($faculty->cv_path, $filename, [
+            'Content-Type' => 'application/pdf',
+        ]);
+    }
+
+    public function viewCv()
+    {
+        $faculty = $this->getFaculty();
+
+        if (!$faculty->cv_path || !Storage::disk('public')->exists($faculty->cv_path)) {
+            return back()->with('error', app()->getLocale() === 'ar' ? 'لم يتم العثور على ملف السيرة الذاتية.' : 'CV file not found.');
+        }
+
+        $filePath = Storage::disk('public')->path($faculty->cv_path);
+        $filename = 'CV_' . \Illuminate\Support\Str::slug($faculty->full_name_en ?: $faculty->full_name_ar) . '.pdf';
+
+        return response()->file($filePath, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="' . $filename . '"',
+        ]);
     }
 
     // ── Research Interests ───────────────────────────────────────────────────
@@ -202,24 +247,21 @@ class ProfileController extends Controller
             }
         }
 
-        // Preserve verified status of existing interests, and mark newly added ones as pending (is_verified = false)
-        $existingVerified = DB::table('faculty_research_interests')
-            ->where('faculty_member_id', $faculty->id)
-            ->where('is_verified', true)
-            ->pluck('research_interest_id')
-            ->toArray();
-
+        // All saved interests are immediately active and published
         $syncData = [];
         foreach ($interestIds as $id) {
-            $isAlreadyVerified = in_array($id, $existingVerified);
             $syncData[$id] = [
-                'is_verified' => $isAlreadyVerified,
-                'verified_at' => $isAlreadyVerified ? now() : null,
+                'is_verified' => true,
+                'verified_at' => now(),
             ];
         }
 
         $faculty->researchInterests()->sync($syncData);
-        $faculty->update(['completion_percentage' => $faculty->calculateCompletionPercentage()]);
+        $faculty->update([
+            'completion_percentage' => $faculty->calculateCompletionPercentage(),
+            'profile_status' => 'published',
+            'is_public' => true,
+        ]);
 
         return redirect()
             ->route('faculty.interests', ['locale' => app()->getLocale()])
@@ -246,8 +288,10 @@ class ProfileController extends Controller
 
         $faculty->academicIdentifiers()->updateOrCreate(
             ['identifier_type' => $validated['identifier_type']],
-            ['identifier_value' => $validated['identifier_value'], 'is_verified' => false]
+            ['identifier_value' => $validated['identifier_value'], 'is_verified' => true]
         );
+
+        $faculty->update(['profile_status' => 'published', 'is_public' => true]);
 
         return redirect()
             ->route('faculty.identifiers', ['locale' => app()->getLocale()])

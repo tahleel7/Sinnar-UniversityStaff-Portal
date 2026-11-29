@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\AcademicRank;
 use App\Models\Department;
 use App\Models\FacultyMember;
-use App\Models\ProfileUpdateRequest;
 use App\Models\Publication;
 
 class AdminDashboardController extends Controller
@@ -23,23 +22,18 @@ class AdminDashboardController extends Controller
             $publishedProfiles = FacultyMember::whereIn('department_id', $managedDeptIds)
                 ->where('profile_status', 'published')
                 ->count();
-            $underReviewProfiles = FacultyMember::whereIn('department_id', $managedDeptIds)
-                ->where('profile_status', 'under_review')
-                ->count();
             $draftProfiles = FacultyMember::whereIn('department_id', $managedDeptIds)
                 ->where('profile_status', 'draft')
                 ->count();
 
-            $pendingReviews = ProfileUpdateRequest::whereIn('status', ['submitted', 'under_review'])
-                ->whereHas('facultyMember', fn($q) => $q->whereIn('department_id', $managedDeptIds))
-                ->count();
+            $totalPrograms = count($managedDeptIds);
 
             $totalPublications = Publication::whereHas('facultyMembers', fn($q) => $q->whereIn('department_id', $managedDeptIds))
                 ->count();
 
             $stats = [
                 'total_faculty'      => $totalFaculty,
-                'pending_reviews'    => $pendingReviews,
+                'total_programs'     => $totalPrograms,
                 'published_profiles' => $publishedProfiles,
                 'total_publications' => $totalPublications,
                 'completion_rate'    => $totalFaculty > 0 ? round(($publishedProfiles / $totalFaculty) * 100) : 0,
@@ -73,28 +67,21 @@ class AdminDashboardController extends Controller
 
             $statusBreakdown = [
                 'published'    => $publishedProfiles,
-                'under_review' => $underReviewProfiles,
                 'draft'        => $draftProfiles,
             ];
 
-            $recentRequests = ProfileUpdateRequest::whereIn('status', ['submitted', 'under_review'])
-                ->whereHas('facultyMember', fn($q) => $q->whereIn('department_id', $managedDeptIds))
-                ->with(['facultyMember.department', 'submittedBy'])
-                ->latest('submitted_at')
-                ->take(8)
-                ->get();
-
-            $programFaculty = FacultyMember::whereIn('department_id', $managedDeptIds)
+            $recentFaculty = FacultyMember::whereIn('department_id', $managedDeptIds)
                 ->with(['academicRank', 'user', 'department'])
-                ->latest('created_at')
+                ->latest('updated_at')
                 ->take(8)
                 ->get();
 
+            $programFaculty = $recentFaculty;
             $department = $managedDepts->first();
 
             return view('admin.dashboard', compact(
                 'stats',
-                'recentRequests',
+                'recentFaculty',
                 'department',
                 'managedDepts',
                 'programFaculty',
@@ -111,14 +98,15 @@ class AdminDashboardController extends Controller
         // Super Admin
         $totalFaculty = FacultyMember::count();
         $publishedProfiles = FacultyMember::where('profile_status', 'published')->count();
-        $underReviewProfiles = FacultyMember::where('profile_status', 'under_review')->count();
         $draftProfiles = FacultyMember::where('profile_status', 'draft')->count();
+        $totalPrograms = Department::where('is_active', true)->count();
+        $totalPublications = Publication::count();
 
         $stats = [
-            'pending_reviews'    => ProfileUpdateRequest::whereIn('status', ['submitted', 'under_review'])->count(),
+            'total_programs'     => $totalPrograms,
             'published_profiles' => $publishedProfiles,
             'total_faculty'      => $totalFaculty,
-            'total_publications' => Publication::count(),
+            'total_publications' => $totalPublications,
             'completion_rate'    => $totalFaculty > 0 ? round(($publishedProfiles / $totalFaculty) * 100) : 0,
         ];
 
@@ -152,13 +140,11 @@ class AdminDashboardController extends Controller
 
         $statusBreakdown = [
             'published'    => $publishedProfiles,
-            'under_review' => $underReviewProfiles,
             'draft'        => $draftProfiles,
         ];
 
-        $recentRequests = ProfileUpdateRequest::whereIn('status', ['submitted', 'under_review'])
-            ->with(['facultyMember.department', 'submittedBy'])
-            ->latest('submitted_at')
+        $recentFaculty = FacultyMember::with(['academicRank', 'user', 'department'])
+            ->latest('updated_at')
             ->take(8)
             ->get();
 
@@ -166,7 +152,7 @@ class AdminDashboardController extends Controller
 
         return view('admin.dashboard', compact(
             'stats',
-            'recentRequests',
+            'recentFaculty',
             'departmentStats',
             'isCoordinator',
             'ranksLabels',

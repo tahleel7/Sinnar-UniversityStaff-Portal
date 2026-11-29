@@ -45,7 +45,28 @@ class AcademicIdentifier extends Model
             'google_scholar' => 'Google Scholar',
             'scopus' => 'Scopus Author ID',
             'researchgate' => 'ResearchGate',
+            'linkedin' => 'LinkedIn',
             default => 'Other Academic Link',
+        };
+    }
+
+    public function getLinkUrlAttribute(): ?string
+    {
+        if (!empty($this->url)) {
+            return $this->url;
+        }
+
+        if (empty($this->identifier_value)) {
+            return null;
+        }
+
+        return match ($this->identifier_type) {
+            'orcid' => 'https://orcid.org/' . ltrim($this->identifier_value, '/'),
+            'scopus' => 'https://www.scopus.com/authid/detail.uri?authorId=' . $this->identifier_value,
+            'google_scholar' => 'https://scholar.google.com/citations?user=' . $this->identifier_value,
+            'researchgate' => 'https://www.researchgate.net/profile/' . $this->identifier_value,
+            'linkedin' => str_starts_with($this->identifier_value, 'http') ? $this->identifier_value : 'https://www.linkedin.com/in/' . $this->identifier_value,
+            default => null,
         };
     }
 }

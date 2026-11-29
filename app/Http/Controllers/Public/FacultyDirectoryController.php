@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\AcademicRank;
 use App\Models\Department;
 use App\Models\FacultyMember;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class FacultyDirectoryController extends Controller
 {
@@ -80,5 +82,57 @@ class FacultyDirectoryController extends Controller
         $identifiers    = $member->academicIdentifiers;
 
         return view('public.faculty.show', compact('member', 'qualifications', 'employment', 'publications', 'projects', 'identifiers'));
+    }
+
+    public function downloadCv(string $locale, string $slug)
+    {
+        $slugDecoded = urldecode($slug);
+        $slugSlugified = Str::slug($slugDecoded);
+
+        $member = FacultyMember::where(function ($q) use ($slug, $slugDecoded, $slugSlugified) {
+            $q->where('slug', $slug)
+              ->orWhere('slug', $slugDecoded)
+              ->orWhere('slug', $slugSlugified);
+        })->firstOrFail();
+
+        if (!$member->cv_path || !Storage::disk('public')->exists($member->cv_path)) {
+            abort(404, app()->getLocale() === 'ar' ? 'ملف السيرة الذاتية غير موجود.' : 'CV file not found.');
+        }
+
+        $ext = strtolower(pathinfo($member->cv_path, PATHINFO_EXTENSION) ?: 'pdf');
+        $mime = Storage::disk('public')->mimeType($member->cv_path) ?: ($ext === 'pdf' ? 'application/pdf' : 'application/octet-stream');
+        $slugName = Str::slug($member->full_name_en ?: $member->full_name_ar) ?: ('faculty-' . $member->id);
+        $filename = 'CV_' . $slugName . '.' . $ext;
+
+        return Storage::disk('public')->download($member->cv_path, $filename, [
+            'Content-Type' => $mime,
+        ]);
+    }
+
+    public function viewCv(string $locale, string $slug)
+    {
+        $slugDecoded = urldecode($slug);
+        $slugSlugified = Str::slug($slugDecoded);
+
+        $member = FacultyMember::where(function ($q) use ($slug, $slugDecoded, $slugSlugified) {
+            $q->where('slug', $slug)
+              ->orWhere('slug', $slugDecoded)
+              ->orWhere('slug', $slugSlugified);
+        })->firstOrFail();
+
+        if (!$member->cv_path || !Storage::disk('public')->exists($member->cv_path)) {
+            abort(404, app()->getLocale() === 'ar' ? 'ملف السيرة الذاتية غير موجود.' : 'CV file not found.');
+        }
+
+        $filePath = Storage::disk('public')->path($member->cv_path);
+        $ext = strtolower(pathinfo($member->cv_path, PATHINFO_EXTENSION) ?: 'pdf');
+        $mime = Storage::disk('public')->mimeType($member->cv_path) ?: ($ext === 'pdf' ? 'application/pdf' : 'application/octet-stream');
+        $slugName = Str::slug($member->full_name_en ?: $member->full_name_ar) ?: ('faculty-' . $member->id);
+        $filename = 'CV_' . $slugName . '.' . $ext;
+
+        return response()->file($filePath, [
+            'Content-Type' => $mime,
+            'Content-Disposition' => 'inline; filename="' . $filename . '"',
+        ]);
     }
 }

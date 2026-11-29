@@ -11,121 +11,7 @@
         }
     }
 </script>
-<style>
-    .tab-btn.active {
-        background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%) !important;
-        color: #ffffff !important;
-        box-shadow: 0 4px 16px rgba(2, 132, 199, 0.35);
-    }
-    .modal-backdrop {
-        position: fixed;
-        inset: 0;
-        background: rgba(15, 23, 42, 0.75);
-        backdrop-filter: blur(10px);
-        -webkit-backdrop-filter: blur(10px);
-        z-index: 99999;
-        display: none;
-        align-items: center;
-        justify-content: center;
-        padding: 1.5rem;
-    }
-    .modal-card {
-        background: #ffffff !important;
-        border-radius: 24px;
-        box-shadow: 0 35px 80px -15px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.1);
-        border: 1.5px solid #e2e8f0;
-        overflow: hidden;
-        animation: modalScaleUp 0.25s ease-out forwards;
-    }
-    @keyframes modalScaleUp {
-        from {
-            opacity: 0;
-            transform: scale(0.92) translateY(16px);
-        }
-        to {
-            opacity: 1;
-            transform: scale(1) translateY(0);
-        }
-    }
-    .expert-input {
-        width: 100%;
-        height: 48px;
-        padding: 0.65rem 1.15rem;
-        font-size: 0.95rem;
-        color: #0f172a;
-        background: #ffffff !important;
-        border: 1.5px solid #cbd5e1;
-        border-radius: 12px;
-        outline: none;
-        transition: all 0.2s ease;
-        font-family: inherit;
-    }
-    .expert-input:focus {
-        border-color: #0284c7;
-        box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.15);
-        background: #ffffff !important;
-    }
-    .expert-label {
-        display: flex;
-        align-items: center;
-        gap: 0.45rem;
-        font-size: 0.88rem;
-        font-weight: 800;
-        color: #0f172a;
-        margin-bottom: 0.45rem;
-    }
-    .btn-expert-primary {
-        height: 48px;
-        padding: 0 2rem;
-        background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
-        color: #ffffff;
-        font-size: 0.98rem;
-        font-weight: 800;
-        border-radius: 12px;
-        border: none;
-        cursor: pointer;
-        display: inline-flex;
-        align-items: center;
-        gap: 0.6rem;
-        box-shadow: 0 6px 18px rgba(2, 132, 199, 0.35);
-        transition: all 0.2s ease;
-    }
-    .btn-expert-primary:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 10px 24px rgba(2, 132, 199, 0.45);
-        background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
-        color: #ffffff;
-    }
-    .btn-expert-cancel {
-        height: 48px;
-        padding: 0 1.6rem;
-        background: #f8fafc;
-        color: #475569;
-        font-size: 0.95rem;
-        font-weight: 700;
-        border-radius: 12px;
-        border: 1.5px solid #cbd5e1;
-        cursor: pointer;
-        transition: all 0.2s ease;
-    }
-    .btn-expert-cancel:hover {
-        background: #e2e8f0;
-        color: #0f172a;
-    }
-    .modal-grid-2col {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 1.25rem;
-    }
-    @media (max-width: 768px) {
-        .modal-grid-2col {
-            grid-template-columns: 1fr;
-        }
-    }
-        background: #e2e8f0;
-        color: #1e293b;
-    }
-</style>
+<link rel="stylesheet" href="{{ asset('css/admin-structure.css') }}">
 @endpush
 
 @section('content')
@@ -217,7 +103,7 @@
         </button>
     </div>
 
-    <div style="overflow-x:auto;">
+    <div class="desktop-table-wrap" style="overflow-x:auto;">
         <table style="width:100%; border-collapse:collapse;">
             <thead>
                 <tr style="background:#f8fafc; border-bottom:1.5px solid var(--gray-200);">
@@ -275,6 +161,47 @@
             </tbody>
         </table>
     </div>
+
+    {{-- Mobile Cards: Programs --}}
+    <div class="mobile-cards-list">
+        @forelse($departments as $dept)
+        <div class="m-card">
+            <div class="m-card-header">
+                <div>
+                    <div class="m-card-title">{{ $dept->name_ar }}</div>
+                    <div class="m-card-sub" dir="ltr">{{ $dept->name_en }}</div>
+                </div>
+                <span style="background:#eff6ff; color:#1d4ed8; font-weight:800; font-size:.78rem; padding:.25rem .65rem; border-radius:8px; border:1px solid #bfdbfe; flex-shrink:0;">
+                    {{ $dept->code }}
+                </span>
+            </div>
+            <div class="m-card-body">
+                <div class="m-card-row">
+                    <span class="m-card-label">{{ app()->getLocale() === 'ar' ? 'التخصصات:' : 'Specializations:' }}</span>
+                    <span class="m-card-val">{{ $dept->specializations_count ?? 0 }} {{ app()->getLocale() === 'ar' ? 'تخصص' : 'specs' }}</span>
+                </div>
+                <div class="m-card-row">
+                    <span class="m-card-label">{{ app()->getLocale() === 'ar' ? 'أعضاء التدريس:' : 'Faculty:' }}</span>
+                    <span class="badge" style="background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0; padding:.25rem .65rem; font-weight:800; font-size:.78rem;">
+                        {{ $dept->faculty_members_count ?? 0 }} {{ app()->getLocale() === 'ar' ? 'عضو' : 'members' }}
+                    </span>
+                </div>
+            </div>
+            <div class="m-card-footer">
+                <button type="button" onclick="openEditProgramModal({{ $dept->id }}, '{{ addslashes($dept->name_ar) }}', '{{ addslashes($dept->name_en) }}', '{{ addslashes($dept->code) }}', '{{ addslashes($dept->description_ar ?? '') }}', '{{ addslashes($dept->description_en ?? '') }}')" class="btn" style="background:#eff6ff; color:#1d4ed8; border:1.5px solid #bfdbfe; padding:.45rem .9rem; border-radius:10px; font-weight:800; font-size:.82rem;">
+                    <i class="fas fa-edit"></i> <span>{{ app()->getLocale() === 'ar' ? 'تعديل' : 'Edit' }}</span>
+                </button>
+                <button type="button" onclick="openDeleteModal('{{ route('admin.structure.department.destroy', ['locale' => app()->getLocale(), 'id' => $dept->id]) }}', '{{ addslashes($dept->name_ar) }}')" class="btn" style="background:#fef2f2; color:#dc2626; border:1.5px solid #fecaca; padding:.45rem .9rem; border-radius:10px; font-weight:800; font-size:.82rem;">
+                    <i class="fas fa-trash-alt"></i> <span>{{ app()->getLocale() === 'ar' ? 'حذف' : 'Delete' }}</span>
+                </button>
+            </div>
+        </div>
+        @empty
+        <div style="text-align:center; padding:2.5rem; color:var(--gray-400);">
+            {{ app()->getLocale() === 'ar' ? 'لا توجد برامج أكاديمية مسجلة' : 'No academic programs found' }}
+        </div>
+        @endforelse
+    </div>
 </div>
 @endif
 
@@ -299,7 +226,7 @@
         </button>
     </div>
 
-    <div style="overflow-x:auto;">
+    <div class="desktop-table-wrap" style="overflow-x:auto;">
         <table style="width:100%; border-collapse:collapse;">
             <thead>
                 <tr style="background:#f8fafc; border-bottom:1.5px solid var(--gray-200);">
@@ -356,6 +283,43 @@
             </tbody>
         </table>
     </div>
+
+    {{-- Mobile Cards: Academic Ranks --}}
+    <div class="mobile-cards-list">
+        @forelse($academicRanks as $rank)
+        <div class="m-card">
+            <div class="m-card-header">
+                <div>
+                    <div class="m-card-title">{{ $rank->name_ar }}</div>
+                    <div class="m-card-sub" dir="ltr">{{ $rank->name_en }}</div>
+                </div>
+                <span style="background:#f1f5f9; color:var(--navy); font-weight:900; font-size:.78rem; padding:.25rem .65rem; border-radius:8px; border:1px solid #cbd5e1; flex-shrink:0;">
+                    #{{ $rank->order_level }}
+                </span>
+            </div>
+            <div class="m-card-body">
+                <div class="m-card-row">
+                    <span class="m-card-label">{{ app()->getLocale() === 'ar' ? 'أعضاء هيئة التدريس:' : 'Faculty:' }}</span>
+                    <span class="badge" style="background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0; padding:.25rem .65rem; font-weight:800; font-size:.78rem;">
+                        {{ $rank->faculty_members_count ?? 0 }} {{ app()->getLocale() === 'ar' ? 'عضو' : 'members' }}
+                    </span>
+                </div>
+            </div>
+            <div class="m-card-footer">
+                <button type="button" onclick="openEditRankModal({{ $rank->id }}, '{{ addslashes($rank->name_ar) }}', '{{ addslashes($rank->name_en) }}', {{ $rank->order_level }})" class="btn" style="background:#eff6ff; color:#1d4ed8; border:1.5px solid #bfdbfe; padding:.45rem .9rem; border-radius:10px; font-weight:800; font-size:.82rem;">
+                    <i class="fas fa-edit"></i> <span>{{ app()->getLocale() === 'ar' ? 'تعديل' : 'Edit' }}</span>
+                </button>
+                <button type="button" onclick="openDeleteModal('{{ route('admin.structure.rank.destroy', ['locale' => app()->getLocale(), 'id' => $rank->id]) }}', '{{ addslashes($rank->name_ar) }}')" class="btn" style="background:#fef2f2; color:#dc2626; border:1.5px solid #fecaca; padding:.45rem .9rem; border-radius:10px; font-weight:800; font-size:.82rem;">
+                    <i class="fas fa-trash-alt"></i> <span>{{ app()->getLocale() === 'ar' ? 'حذف' : 'Delete' }}</span>
+                </button>
+            </div>
+        </div>
+        @empty
+        <div style="text-align:center; padding:2.5rem; color:var(--gray-400);">
+            {{ app()->getLocale() === 'ar' ? 'لا توجد رتب أكاديمية مسجلة' : 'No academic ranks found' }}
+        </div>
+        @endforelse
+    </div>
 </div>
 @endif
 
@@ -380,7 +344,7 @@
         </button>
     </div>
 
-    <div style="overflow-x:auto;">
+    <div class="desktop-table-wrap" style="overflow-x:auto;">
         <table style="width:100%; border-collapse:collapse;">
             <thead>
                 <tr style="background:#f8fafc; border-bottom:1.5px solid var(--gray-200);">
@@ -437,6 +401,41 @@
                 @endforelse
             </tbody>
         </table>
+    </div>
+
+    {{-- Mobile Cards: Specializations --}}
+    <div class="mobile-cards-list">
+        @forelse($specializations as $spec)
+        <div class="m-card">
+            <div class="m-card-header">
+                <div>
+                    <div class="m-card-title">{{ $spec->name_ar }}</div>
+                    <div class="m-card-sub" dir="ltr">{{ $spec->name_en }}</div>
+                </div>
+                <span class="badge" style="background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0; padding:.25rem .65rem; font-weight:800; font-size:.76rem; flex-shrink:0;">
+                    {{ $spec->faculty_members_count ?? 0 }} {{ app()->getLocale() === 'ar' ? 'عضو' : 'members' }}
+                </span>
+            </div>
+            <div class="m-card-body">
+                <div class="m-card-row">
+                    <span class="m-card-label">{{ app()->getLocale() === 'ar' ? 'البرنامج:' : 'Program:' }}</span>
+                    <span class="m-card-val">{{ $spec->department?->name_ar ?? 'غير محدد' }}</span>
+                </div>
+            </div>
+            <div class="m-card-footer">
+                <button type="button" onclick="openEditSpecModal({{ $spec->id }}, '{{ addslashes($spec->name_ar) }}', '{{ addslashes($spec->name_en) }}', {{ $spec->department_id ?? 'null' }})" class="btn" style="background:#eff6ff; color:#1d4ed8; border:1.5px solid #bfdbfe; padding:.45rem .9rem; border-radius:10px; font-weight:800; font-size:.82rem;">
+                    <i class="fas fa-edit"></i> <span>{{ app()->getLocale() === 'ar' ? 'تعديل' : 'Edit' }}</span>
+                </button>
+                <button type="button" onclick="openDeleteModal('{{ route('admin.structure.specialization.destroy', ['locale' => app()->getLocale(), 'id' => $spec->id]) }}', '{{ addslashes($spec->name_ar) }}')" class="btn" style="background:#fef2f2; color:#dc2626; border:1.5px solid #fecaca; padding:.45rem .9rem; border-radius:10px; font-weight:800; font-size:.82rem;">
+                    <i class="fas fa-trash-alt"></i> <span>{{ app()->getLocale() === 'ar' ? 'حذف' : 'Delete' }}</span>
+                </button>
+            </div>
+        </div>
+        @empty
+        <div style="text-align:center; padding:2.5rem; color:var(--gray-400);">
+            {{ app()->getLocale() === 'ar' ? 'لا توجد تخصصات مسجلة' : 'No specializations found' }}
+        </div>
+        @endforelse
     </div>
 </div>
 @endif

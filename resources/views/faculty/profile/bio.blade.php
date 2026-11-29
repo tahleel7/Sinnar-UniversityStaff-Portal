@@ -104,10 +104,14 @@
                         </div>
                     </div>
 
-                    <div style="display:flex; align-items:center; gap:.75rem;">
-                        <a href="{{ asset('storage/' . $faculty->cv_path) }}" target="_blank" download class="btn btn-sm" style="background:#0284c7; color:#ffffff !important; padding:.55rem 1.15rem; border-radius:20px; font-weight:800; text-decoration:none; display:inline-flex; align-items:center; gap:.45rem; box-shadow:0 3px 10px rgba(2,132,199,0.3);">
+                    <div style="display:flex; align-items:center; gap:.75rem; flex-wrap:wrap;">
+                        <a href="{{ route('faculty.profile.cv.download', ['locale' => app()->getLocale()]) }}" class="btn btn-sm" style="background:#0284c7; color:#ffffff !important; padding:.55rem 1.15rem; border-radius:20px; font-weight:800; text-decoration:none; display:inline-flex; align-items:center; gap:.45rem; box-shadow:0 3px 10px rgba(2,132,199,0.3);">
                             <i class="fas fa-download"></i>
                             <span>{{ app()->getLocale() === 'ar' ? 'تحميل السيرة الذاتية' : 'Download CV' }}</span>
+                        </a>
+                        <a href="{{ route('faculty.profile.cv.view', ['locale' => app()->getLocale()]) }}" target="_blank" class="btn btn-sm" style="background:#f0f9ff; color:#0284c7 !important; border:1.5px solid #bae6fd; padding:.55rem 1.15rem; border-radius:20px; font-weight:800; text-decoration:none; display:inline-flex; align-items:center; gap:.45rem;">
+                            <i class="fas fa-eye"></i>
+                            <span>{{ app()->getLocale() === 'ar' ? 'معاينة في المتصفح' : 'View in Browser' }}</span>
                         </a>
                         <label style="margin:0; font-size:.82rem; font-weight:700; color:#dc2626; cursor:pointer; display:inline-flex; align-items:center; gap:.35rem; background:#fff1f2; padding:.5rem .85rem; border-radius:20px; border:1px solid #fecdd3;">
                             <input type="checkbox" name="remove_cv" value="1">
@@ -173,15 +177,9 @@
                     </div>
                 </div>
 
-                <div style="margin-top:1.25rem; padding:.9rem 1.2rem; background:#eff6ff; border:1px solid #bfdbfe; border-radius:12px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.75rem;">
-                    <div style="font-size:.83rem; color:#1e40af; font-weight:700; display:flex; align-items:center; gap:.5rem;">
-                        <i class="fas fa-info-circle" style="color:#0284c7;"></i>
-                        <span>{{ app()->getLocale() === 'ar' ? 'يتم تعيين التخصص الأكاديمي حصراً بواسطة إدارة الكلية' : 'Specialization is officially configured by the administration from registered database options.' }}</span>
-                    </div>
-                    <a href="{{ route('faculty.requests.index', ['locale' => app()->getLocale()]) }}" style="color:#0284c7; font-weight:800; font-size:.82rem; text-decoration:none; display:inline-flex; align-items:center; gap:.35rem;">
-                        <span>{{ app()->getLocale() === 'ar' ? 'طلب تغيير التخصص' : 'Request Change' }}</span>
-                        <i class="fas fa-chevron-left" style="font-size:.7rem;"></i>
-                    </a>
+                <div style="margin-top:1.25rem; padding:.9rem 1.2rem; background:#eff6ff; border:1px solid #bfdbfe; border-radius:12px; display:flex; align-items:center; gap:.5rem;">
+                    <i class="fas fa-info-circle" style="color:#0284c7;"></i>
+                    <span style="font-size:.83rem; color:#1e40af; font-weight:700;">{{ app()->getLocale() === 'ar' ? 'يتم تعيين التخصص الأكاديمي والبرنامج حصراً بواسطة إدارة الكلية لضمان الاعتماد المؤسسي.' : 'Specialization is officially configured by the administration from registered database options.' }}</span>
                 </div>
             </div>
         </div>

@@ -3,279 +3,7 @@
 @section('page-title', !empty($isCoordinator) ? (app()->getLocale() === 'ar' ? 'لوحة تحكم منسق البرامج الأكاديمية' : 'Academic Coordinator Dashboard') : (app()->getLocale() === 'ar' ? 'لوحة التحكم الرئيسية' : 'Admin Dashboard'))
 
 @push('styles')
-<style>
-    /* Prominent Dashboard Design Elements */
-    .dashboard-container {
-        display: flex;
-        flex-direction: column;
-        gap: 1.5rem;
-    }
-
-    .prominent-card {
-        background: #ffffff;
-        border-radius: 18px;
-        border: 1px solid #e2e8f0;
-        box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.05), 0 6px 10px -4px rgba(15, 23, 42, 0.03);
-        transition: transform .2s ease, box-shadow .2s ease;
-        overflow: hidden;
-    }
-
-    .prominent-card:hover {
-        box-shadow: 0 14px 28px -5px rgba(15, 23, 42, 0.08), 0 8px 12px -4px rgba(15, 23, 42, 0.04);
-    }
-
-    /* Welcome Banner */
-    .welcome-banner {
-        background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%);
-        border: 1.5px solid #bae6fd;
-        border-radius: 20px;
-        padding: 1.6rem 2rem;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        flex-wrap: wrap;
-        gap: 1.25rem;
-        box-shadow: 0 10px 25px -5px rgba(2, 132, 199, 0.08);
-    }
-
-    .welcome-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: .4rem;
-        background: #e0f2fe;
-        color: #0284c7;
-        font-size: .8rem;
-        font-weight: 800;
-        padding: .25rem .75rem;
-        border-radius: 999px;
-        margin-bottom: .4rem;
-        border: 1px solid #bae6fd;
-    }
-
-    /* Elevated Stat Cards */
-    .stat-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-        gap: 1.25rem;
-    }
-
-    .elevated-stat {
-        background: #ffffff;
-        border-radius: 18px;
-        padding: 1.35rem 1.4rem;
-        border: 1px solid #e2e8f0;
-        box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.05), 0 4px 6px -2px rgba(15, 23, 42, 0.02);
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        position: relative;
-        overflow: hidden;
-        transition: all .2s ease;
-    }
-
-    .elevated-stat:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 14px 28px -4px rgba(2, 132, 199, 0.12);
-        border-color: #bae6fd;
-    }
-
-    .elevated-stat::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        {{ app()->getLocale() === 'ar' ? 'right' : 'left' }}: 0;
-        width: 100%;
-        height: 4px;
-    }
-
-    .stat-blue::before { background: linear-gradient(90deg, #0284c7, #38bdf8); }
-    .stat-amber::before { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
-    .stat-green::before { background: linear-gradient(90deg, #10b981, #34d399); }
-    .stat-purple::before { background: linear-gradient(90deg, #8b5cf6, #a78bfa); }
-
-    .stat-top-row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-bottom: 1rem;
-    }
-
-    .stat-icon-box {
-        width: 48px;
-        height: 48px;
-        border-radius: 14px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.25rem;
-    }
-
-    .icon-blue { background: #e0f2fe; color: #0284c7; }
-    .icon-amber { background: #fef3c7; color: #d97706; }
-    .icon-green { background: #d1fae5; color: #059669; }
-    .icon-purple { background: #ede9fe; color: #7c3aed; }
-
-    .stat-tag {
-        font-size: .72rem;
-        font-weight: 800;
-        padding: .2rem .55rem;
-        border-radius: 999px;
-    }
-
-    .tag-blue { background: #f0f9ff; color: #0369a1; border: 1px solid #bae6fd; }
-    .tag-amber { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
-    .tag-green { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
-    .tag-purple { background: #faf5ff; color: #6d28d9; border: 1px solid #ddd6fe; }
-
-    .stat-number {
-        font-size: 2.2rem;
-        font-weight: 900;
-        color: #0f172a;
-        line-height: 1;
-        margin-bottom: .35rem;
-        letter-spacing: -0.02em;
-    }
-
-    .stat-title {
-        font-size: .84rem;
-        font-weight: 700;
-        color: #64748b;
-    }
-
-    /* Charts Section */
-    .charts-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 1.5rem;
-    }
-
-    @media (max-width: 992px) {
-        .charts-grid {
-            grid-template-columns: 1fr;
-        }
-    }
-
-    .chart-card-header {
-        padding: 1.25rem 1.6rem;
-        border-bottom: 1.5px solid #f1f5f9;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        background: #ffffff;
-    }
-
-    .chart-card-header h3 {
-        font-size: 1rem;
-        font-weight: 800;
-        color: #0f172a;
-        margin: 0;
-        display: flex;
-        align-items: center;
-        gap: .55rem;
-    }
-
-    .chart-card-body {
-        padding: 1.5rem 1.6rem;
-        background: #ffffff;
-    }
-
-    /* Rank legend items */
-    .rank-legend-item {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: .55rem .75rem;
-        border-radius: 10px;
-        background: #f8fafc;
-        margin-bottom: .45rem;
-        border: 1px solid #f1f5f9;
-        font-size: .82rem;
-        font-weight: 700;
-    }
-
-    .rank-legend-dot {
-        width: 10px;
-        height: 10px;
-        border-radius: 50%;
-        display: inline-block;
-        margin-{{ app()->getLocale() === 'ar' ? 'left' : 'right' }}: .45rem;
-    }
-
-    /* Progress bar */
-    .progress-track {
-        height: 8px;
-        background: #e2e8f0;
-        border-radius: 999px;
-        overflow: hidden;
-        margin-top: .4rem;
-    }
-
-    .progress-fill {
-        height: 100%;
-        background: linear-gradient(90deg, #10b981, #059669);
-        border-radius: 999px;
-        transition: width .6s ease;
-    }
-
-    /* Tables layout */
-    .tables-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 1.5rem;
-    }
-
-    @media (max-width: 992px) {
-        .tables-grid {
-            grid-template-columns: 1fr;
-        }
-    }
-
-    .table-modern {
-        width: 100%;
-        border-collapse: separate;
-        border-spacing: 0;
-    }
-
-    .table-modern thead th {
-        background: #f8fafc;
-        padding: .85rem 1.25rem;
-        font-size: .78rem;
-        font-weight: 800;
-        color: #64748b;
-        border-bottom: 1.5px solid #e2e8f0;
-        text-align: {{ app()->getLocale() === 'ar' ? 'right' : 'left' }};
-    }
-
-    .table-modern tbody td {
-        padding: .95rem 1.25rem;
-        border-bottom: 1px solid #f1f5f9;
-        font-size: .86rem;
-        color: #334155;
-        vertical-align: middle;
-    }
-
-    .table-modern tbody tr:last-child td {
-        border-bottom: none;
-    }
-
-    .table-modern tbody tr:hover td {
-        background: #f8fafc;
-    }
-
-    .member-avatar {
-        width: 36px;
-        height: 36px;
-        border-radius: 10px;
-        background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
-        color: #ffffff;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-weight: 800;
-        font-size: .88rem;
-        flex-shrink: 0;
-    }
-</style>
+    <link rel="stylesheet" href="{{ asset('css/admin-dashboard.css') }}">
 @endpush
 
 @section('content')
@@ -318,12 +46,9 @@
                 <i class="fas fa-user-plus"></i>
                 <span>{{ app()->getLocale() === 'ar' ? 'إضافة أستاذ جديد' : 'Add New Faculty' }}</span>
             </a>
-            <a href="{{ route('admin.reviews.index', ['locale' => app()->getLocale()]) }}" class="btn" style="border-radius:12px; padding:.7rem 1.35rem; font-weight:800; font-size:.9rem; border:1.5px solid #cbd5e1; background:#fff; color:#334155; text-decoration:none; display:inline-flex; align-items:center; gap:.5rem;">
-                <i class="fas fa-clipboard-check" style="color:#0284c7;"></i>
-                <span>{{ app()->getLocale() === 'ar' ? 'مراجعة الطلبات' : 'Review Queue' }}</span>
-                @if(($stats['pending_reviews'] ?? 0) > 0)
-                    <span style="background:#ef4444; color:#fff; font-size:.72rem; padding:.1rem .45rem; border-radius:999px;">{{ $stats['pending_reviews'] }}</span>
-                @endif
+            <a href="{{ route('admin.faculty.index', ['locale' => app()->getLocale()]) }}" class="btn" style="border-radius:12px; padding:.7rem 1.35rem; font-weight:800; font-size:.9rem; border:1.5px solid #cbd5e1; background:#fff; color:#334155; text-decoration:none; display:inline-flex; align-items:center; gap:.5rem;">
+                <i class="fas fa-users" style="color:#0284c7;"></i>
+                <span>{{ app()->getLocale() === 'ar' ? 'إدارة الأساتذة' : 'Faculty List' }}</span>
             </a>
         </div>
     </div>
@@ -378,25 +103,19 @@
             </div>
         </div>
 
-        {{-- Stat 2: Pending Reviews --}}
+        {{-- Stat 2: Academic Programs --}}
         <div class="elevated-stat stat-amber">
             <div class="stat-top-row">
                 <div class="stat-icon-box icon-amber">
-                    <i class="fas fa-hourglass-half"></i>
+                    <i class="fas fa-sitemap"></i>
                 </div>
-                @if(($stats['pending_reviews'] ?? 0) > 0)
-                    <span class="stat-tag tag-amber" style="animation: pulse 2s infinite;">
-                        <i class="fas fa-exclamation-circle"></i> {{ app()->getLocale() === 'ar' ? 'تتطلب تدقيق' : 'Needs Action' }}
-                    </span>
-                @else
-                    <span class="stat-tag tag-green">
-                        <i class="fas fa-check"></i> {{ app()->getLocale() === 'ar' ? 'محدثة بالكامل' : 'All Clear' }}
-                    </span>
-                @endif
+                <span class="stat-tag tag-amber">
+                    <i class="fas fa-graduation-cap"></i> {{ app()->getLocale() === 'ar' ? 'الهيكل الأكاديمي' : 'Structure' }}
+                </span>
             </div>
             <div>
-                <div class="stat-number">{{ $stats['pending_reviews'] ?? 0 }}</div>
-                <div class="stat-title">{{ app()->getLocale() === 'ar' ? 'طلبات بانتظار المراجعة والاعتماد' : 'Pending Profile Reviews' }}</div>
+                <div class="stat-number">{{ $stats['total_programs'] ?? 0 }}</div>
+                <div class="stat-title">{{ !empty($isCoordinator) ? (app()->getLocale() === 'ar' ? 'البرامج التابعة لك' : 'Managed Programs') : (app()->getLocale() === 'ar' ? 'البرامج الأكاديمية بالكلية' : 'Academic Programs') }}</div>
             </div>
         </div>
 
@@ -535,24 +254,10 @@
                             </div>
                         </div>
 
-                        {{-- Status Progress 2: Under Review --}}
                         @php
                             $totalF = max($stats['total_faculty'] ?? 1, 1);
-                            $reviewPct = round((($statusBreakdown['under_review'] ?? 0) / $totalF) * 100);
                             $draftPct = round((($statusBreakdown['draft'] ?? 0) / $totalF) * 100);
                         @endphp
-                        <div>
-                            <div style="display:flex; align-items:center; justify-content:space-between; font-size:.85rem; font-weight:800; margin-bottom:.35rem;">
-                                <div style="display:flex; align-items:center; gap:.45rem; color:#d97706;">
-                                    <i class="fas fa-clock"></i>
-                                    <span>{{ app()->getLocale() === 'ar' ? 'ملفات قيد المراجعة والتدقيق' : 'Under Review' }}</span>
-                                </div>
-                                <span style="font-weight:900; color:#0f172a;">{{ $statusBreakdown['under_review'] ?? 0 }} ({{ $reviewPct }}%)</span>
-                            </div>
-                            <div class="progress-track" style="height:10px;">
-                                <div class="progress-fill" style="width: {{ $reviewPct }}%; background: linear-gradient(90deg, #f59e0b, #d97706);"></div>
-                            </div>
-                        </div>
 
                         {{-- Status Progress 3: Draft --}}
                         <div>
@@ -583,77 +288,103 @@
 
     {{-- ── 4. Prominent Data Tables Section ── --}}
     <div class="tables-grid">
-        {{-- Card A: Recent Review Requests --}}
+        {{-- Card A: Recent Faculty Members --}}
         <div class="prominent-card">
             <div class="chart-card-header">
                 <h3>
-                    <i class="fas fa-clipboard-check" style="color:#0284c7;"></i>
-                    <span>{{ !empty($isCoordinator) ? (app()->getLocale() === 'ar' ? 'طلبات تحديث أساتذة برامجك' : 'Program Review Requests') : (app()->getLocale() === 'ar' ? 'الطلبات الحديثة' : 'Recent Requests') }}</span>
+                    <i class="fas fa-users" style="color:#0284c7;"></i>
+                    <span>{{ !empty($isCoordinator) ? (app()->getLocale() === 'ar' ? 'أساتذة برامجك' : 'Program Faculty') : (app()->getLocale() === 'ar' ? 'أعضاء هيئة التدريس المحدثون' : 'Recent Faculty') }}</span>
                 </h3>
-                <a href="{{ route('admin.reviews.index', ['locale' => app()->getLocale()]) }}" class="btn btn-outline btn-sm" style="border-radius:8px; font-weight:800; font-size:.8rem;">
+                <a href="{{ route('admin.faculty.index', ['locale' => app()->getLocale()]) }}" class="btn btn-outline btn-sm" style="border-radius:8px; font-weight:800; font-size:.8rem;">
                     {{ app()->getLocale() === 'ar' ? 'عرض الكل' : 'View All' }}
                     <i class="fas {{ app()->getLocale() === 'ar' ? 'fa-arrow-left' : 'fa-arrow-right' }}"></i>
                 </a>
             </div>
-            <div style="overflow-x:auto;">
+            <div class="desktop-table-wrap" style="overflow-x:auto;">
                 <table class="table-modern">
                     <thead>
                         <tr>
                             <th>{{ app()->getLocale() === 'ar' ? 'عضو التدريس' : 'Faculty' }}</th>
-                            <th>{{ app()->getLocale() === 'ar' ? 'الحالة' : 'Status' }}</th>
-                            <th>{{ app()->getLocale() === 'ar' ? 'بتاريخ' : 'Date' }}</th>
+                            <th>{{ app()->getLocale() === 'ar' ? 'البرنامج' : 'Program' }}</th>
+                            <th>{{ app()->getLocale() === 'ar' ? 'الرتبة' : 'Rank' }}</th>
                             <th style="text-align:center;">{{ app()->getLocale() === 'ar' ? 'إجراء' : 'Action' }}</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse($recentRequests ?? [] as $req)
+                        @forelse($recentFaculty ?? [] as $fac)
                         <tr>
                             <td>
                                 <div style="display:flex; align-items:center; gap:.75rem;">
                                     <div class="member-avatar">
-                                        {{ Str::upper(Str::substr($req->facultyMember?->display_name ?? 'F', 0, 1)) }}
+                                        {{ Str::upper(Str::substr($fac->display_name ?? 'F', 0, 1)) }}
                                     </div>
                                     <div>
-                                        <div style="font-weight:800; font-size:.88rem; color:#0f172a;">{{ $req->facultyMember?->display_name }}</div>
-                                        <div style="font-size:.76rem; color:#64748b;">{{ $req->facultyMember?->department?->name_ar }}</div>
+                                        <div style="font-weight:800; font-size:.88rem; color:#0f172a;">{{ $fac->display_name }}</div>
+                                        <div style="font-size:.76rem; color:#64748b;" dir="ltr">{{ $fac->institutional_email ?? $fac->user?->email }}</div>
                                     </div>
                                 </div>
                             </td>
                             <td>
-                                @if($req->status === 'submitted')
-                                    <span class="badge badge-submitted"><i class="fas fa-paper-plane"></i> {{ app()->getLocale() === 'ar' ? 'جديد' : 'Submitted' }}</span>
-                                @elseif($req->status === 'under_review')
-                                    <span class="badge badge-under_review"><i class="fas fa-clock"></i> {{ app()->getLocale() === 'ar' ? 'قيد المراجعة' : 'In Review' }}</span>
-                                @else
-                                    <span class="badge badge-draft">{{ ucfirst(str_replace('_',' ',$req->status)) }}</span>
-                                @endif
+                                <span style="font-size:.75rem; font-weight:800; background:#f0f9ff; color:#0369a1; padding:.22rem .55rem; border-radius:8px; border:1px solid #bae6fd; display:inline-block;">
+                                    {{ $fac->department?->name_ar }}
+                                </span>
                             </td>
-                            <td style="font-size:.78rem; color:#64748b; font-weight:600;">
-                                {{ $req->submitted_at?->diffForHumans() }}
+                            <td style="font-size:.82rem; font-weight:700; color:#334155;">
+                                {{ $fac->academicRank?->name_ar ?? '—' }}
                             </td>
                             <td style="text-align:center;">
-                                <a href="{{ route('admin.reviews.show', ['locale' => app()->getLocale(), 'request' => $req->id]) }}" class="btn btn-navy btn-sm" style="border-radius:8px; font-weight:800; padding:.35rem .75rem;">
-                                    {{ app()->getLocale() === 'ar' ? 'مراجعة' : 'Review' }}
+                                <a href="{{ route('admin.faculty.show', ['locale' => app()->getLocale(), 'member' => $fac->id]) }}" class="btn btn-navy btn-sm" style="border-radius:8px; font-weight:800; padding:.35rem .75rem;">
+                                    {{ app()->getLocale() === 'ar' ? 'الملف' : 'Profile' }}
                                 </a>
                             </td>
                         </tr>
                         @empty
                         <tr>
                             <td colspan="4" style="text-align:center; padding:2.5rem 1.5rem; color:#64748b;">
-                                <div style="width:52px; height:52px; border-radius:50%; background:#ecfdf5; color:#10b981; display:flex; align-items:center; justify-content:center; font-size:1.5rem; margin:0 auto .75rem auto;">
-                                    <i class="fas fa-check-double"></i>
-                                </div>
-                                <div style="font-weight:800; font-size:.92rem; color:#0f172a; margin-bottom:.25rem;">
-                                    {{ app()->getLocale() === 'ar' ? 'جميع الملفات محدثة ومعتمدة' : 'All Profiles Are Up to Date' }}
-                                </div>
-                                <div style="font-size:.8rem; color:#64748b;">
-                                    {{ app()->getLocale() === 'ar' ? 'لا توجد طلبات تعديل معلقة تتطلب التدقيق حالياً' : 'No pending review requests require action at this time.' }}
+                                <div style="font-weight:800; font-size:.92rem; color:#0f172a;">
+                                    {{ app()->getLocale() === 'ar' ? 'لم تتم إضافة أعضاء تدريس بعد' : 'No faculty members added yet' }}
                                 </div>
                             </td>
                         </tr>
                         @endforelse
                     </tbody>
                 </table>
+            </div>
+
+            {{-- Mobile Cards: Recent Faculty --}}
+            <div class="mobile-cards-list">
+                @forelse($recentFaculty ?? [] as $fac)
+                <div class="m-card">
+                    <div class="m-card-header">
+                        <div style="display:flex; align-items:center; gap:.7rem;">
+                            <div class="member-avatar">{{ Str::upper(Str::substr($fac->display_name ?? 'F', 0, 1)) }}</div>
+                            <div>
+                                <div class="m-card-title">{{ $fac->display_name }}</div>
+                                <div class="m-card-sub" dir="ltr">{{ $fac->institutional_email ?? $fac->user?->email }}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="m-card-body">
+                        <div class="m-card-row">
+                            <span class="m-card-label">{{ app()->getLocale() === 'ar' ? 'البرنامج:' : 'Program:' }}</span>
+                            <span class="m-card-val">{{ $fac->department?->name_ar }}</span>
+                        </div>
+                        <div class="m-card-row">
+                            <span class="m-card-label">{{ app()->getLocale() === 'ar' ? 'الرتبة:' : 'Rank:' }}</span>
+                            <span class="m-card-val">{{ $fac->academicRank?->name_ar ?? '—' }}</span>
+                        </div>
+                    </div>
+                    <div class="m-card-footer">
+                        <a href="{{ route('admin.faculty.show', ['locale' => app()->getLocale(), 'member' => $fac->id]) }}" class="btn btn-navy btn-sm" style="border-radius:8px; font-weight:800;">
+                            {{ app()->getLocale() === 'ar' ? 'عرض الملف' : 'Profile' }}
+                        </a>
+                    </div>
+                </div>
+                @empty
+                <div style="text-align:center; padding:2rem; color:#64748b;">
+                    {{ app()->getLocale() === 'ar' ? 'لم تتم إضافة أعضاء تدريس بعد' : 'No faculty members added yet' }}
+                </div>
+                @endforelse
             </div>
         </div>
 
@@ -672,7 +403,7 @@
                     </a>
                 </div>
             </div>
-            <div style="overflow-x:auto;">
+            <div class="desktop-table-wrap" style="overflow-x:auto;">
                 <table class="table-modern">
                     <thead>
                         <tr>
@@ -733,6 +464,56 @@
                         @endforelse
                     </tbody>
                 </table>
+            </div>
+
+            {{-- Mobile Cards: Program Faculty --}}
+            <div class="mobile-cards-list">
+                @forelse($programFaculty ?? [] as $fac)
+                <div class="m-card">
+                    <div class="m-card-header">
+                        <div style="display:flex; align-items:center; gap:.7rem;">
+                            <div class="member-avatar">{{ Str::upper(Str::substr($fac->full_name_ar ?? 'A', 0, 1)) }}</div>
+                            <div>
+                                <div class="m-card-title">{{ $fac->full_name_ar }}</div>
+                                <div class="m-card-sub" dir="ltr">{{ $fac->institutional_email ?? $fac->user?->email }}</div>
+                            </div>
+                        </div>
+                        @if($fac->profile_status === 'published')
+                            <span class="badge badge-approved"><i class="fas fa-check"></i> {{ app()->getLocale() === 'ar' ? 'منشور' : 'Published' }}</span>
+                        @elseif($fac->profile_status === 'under_review')
+                            <span class="badge badge-under_review"><i class="fas fa-clock"></i> {{ app()->getLocale() === 'ar' ? 'قيد المراجعة' : 'Review' }}</span>
+                        @else
+                            <span class="badge badge-draft"><i class="fas fa-pencil-alt"></i> {{ app()->getLocale() === 'ar' ? 'مسودة' : 'Draft' }}</span>
+                        @endif
+                    </div>
+                    <div class="m-card-body">
+                        <div class="m-card-row">
+                            <span class="m-card-label">{{ app()->getLocale() === 'ar' ? 'البرنامج:' : 'Program:' }}</span>
+                            <span class="m-card-val">{{ $fac->department?->name_ar }}</span>
+                        </div>
+                        <div class="m-card-row">
+                            <span class="m-card-label">{{ app()->getLocale() === 'ar' ? 'الرتبة:' : 'Rank:' }}</span>
+                            <span class="m-card-val">{{ $fac->academicRank?->name_ar ?? '—' }}</span>
+                        </div>
+                    </div>
+                    <div class="m-card-footer">
+                        <a href="{{ route('admin.faculty.show', ['locale' => app()->getLocale(), 'member' => $fac->id]) }}" class="btn btn-outline btn-sm" style="border-radius:8px;">
+                            <i class="fas fa-eye" style="color:#0284c7;"></i>
+                            <span>{{ app()->getLocale() === 'ar' ? 'عرض الملف' : 'View Profile' }}</span>
+                        </a>
+                    </div>
+                </div>
+                @empty
+                <div style="text-align:center; padding:2rem; color:#64748b;">
+                    <div style="font-weight:700; font-size:.9rem; margin-bottom:.5rem;">
+                        {{ app()->getLocale() === 'ar' ? 'لم تتم إضافة أساتذة في برامجك بعد' : 'No faculty added yet in your programs' }}
+                    </div>
+                    <a href="{{ route('admin.faculty.index', ['locale' => app()->getLocale(), 'open_modal' => 1]) }}" class="btn btn-gold btn-sm">
+                        <i class="fas fa-user-plus"></i>
+                        <span>{{ app()->getLocale() === 'ar' ? 'إضافة أستاذ الآن' : 'Add Faculty Now' }}</span>
+                    </a>
+                </div>
+                @endforelse
             </div>
         </div>
         @else

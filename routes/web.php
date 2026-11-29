@@ -5,14 +5,12 @@ use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Faculty\DashboardController;
 use App\Http\Controllers\Faculty\ProfileController;
 use App\Http\Controllers\Faculty\PublicationFacultyController;
-use App\Http\Controllers\Faculty\UpdateRequestController;
 use App\Http\Controllers\Public\DepartmentController;
 use App\Http\Controllers\Public\FacultyDirectoryController;
 use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\PublicationController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminAccountController;
-use App\Http\Controllers\Admin\ReviewController;
 use App\Http\Controllers\Admin\FacultyManagementController;
 use App\Http\Controllers\Admin\AcademicStructureController;
 use App\Http\Controllers\Admin\ProgramCoordinatorController;
@@ -24,6 +22,9 @@ use Illuminate\Support\Facades\Route;
 | Web Routes – Al Fajr Faculty & Researchers Portal
 |--------------------------------------------------------------------------
 */
+
+// Dynamic XML Sitemap for Google & Academic Search Engines
+Route::get('/sitemap.xml', [\App\Http\Controllers\Public\SitemapController::class, 'index'])->name('sitemap');
 
 // Language Switch
 Route::get('/language/{locale}', function (string $locale) {
@@ -55,6 +56,8 @@ Route::prefix('{locale}')->whereIn('locale', ['ar', 'en'])->group(function () {
     Route::get('/', [HomeController::class, 'index'])->name('public.home');
     Route::get('/faculty', [FacultyDirectoryController::class, 'index'])->name('public.faculty.index');
     Route::get('/faculty/{slug}', [FacultyDirectoryController::class, 'show'])->name('public.faculty.show');
+    Route::get('/faculty/{slug}/cv/download', [FacultyDirectoryController::class, 'downloadCv'])->name('public.faculty.cv.download');
+    Route::get('/faculty/{slug}/cv/view', [FacultyDirectoryController::class, 'viewCv'])->name('public.faculty.cv.view');
     Route::get('/departments', [DepartmentController::class, 'index'])->name('public.departments.index');
     Route::get('/departments/{slug}', [DepartmentController::class, 'show'])->name('public.departments.show');
     Route::get('/publications', [PublicationController::class, 'index'])->name('public.publications.index');
@@ -71,7 +74,7 @@ Route::prefix('{locale}')->whereIn('locale', ['ar', 'en'])->group(function () {
     Route::post('/reset-password', [PasswordResetController::class, 'updatePassword'])->name('password.update');
 
     // Faculty Member Portal (authenticated)
-    Route::middleware(['auth', 'role:faculty_member,super_admin'])->prefix('portal')->name('faculty.')->group(function () {
+    Route::middleware(['auth', 'role:faculty_member,super_admin,program_coordinator', 'faculty.profile'])->prefix('portal')->name('faculty.')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
         // Profile management
@@ -82,6 +85,8 @@ Route::prefix('{locale}')->whereIn('locale', ['ar', 'en'])->group(function () {
         Route::put('/profile/academic', [ProfileController::class, 'updateAcademic'])->name('profile.academic.update');
         Route::get('/profile/bio', [ProfileController::class, 'editBio'])->name('profile.bio');
         Route::put('/profile/bio', [ProfileController::class, 'updateBio'])->name('profile.bio.update');
+        Route::get('/profile/cv/download', [ProfileController::class, 'downloadCv'])->name('profile.cv.download');
+        Route::get('/profile/cv/view', [ProfileController::class, 'viewCv'])->name('profile.cv.view');
         Route::post('/profile/photo', [ProfileController::class, 'updatePhoto'])->name('profile.photo');
 
         // Qualifications
@@ -102,10 +107,8 @@ Route::prefix('{locale}')->whereIn('locale', ['ar', 'en'])->group(function () {
         // Publications
         Route::resource('/publications', PublicationFacultyController::class)->names('publications');
 
-        // Update requests
-        Route::get('/requests', [UpdateRequestController::class, 'index'])->name('requests.index');
-        Route::post('/requests', [UpdateRequestController::class, 'store'])->name('requests.store');
-        Route::get('/requests/{request}', [UpdateRequestController::class, 'show'])->name('requests.show');
+        // Update requests redirected directly to dashboard
+        Route::any('/requests{any?}', fn($locale) => redirect()->route('faculty.dashboard', ['locale' => $locale]))->where('any', '.*')->name('requests.index');
 
         // Profile preview
         Route::get('/preview', [ProfileController::class, 'preview'])->name('profile.preview');
@@ -123,12 +126,11 @@ Route::prefix('{locale}')->whereIn('locale', ['ar', 'en'])->group(function () {
         Route::get('/account', [AdminAccountController::class, 'edit'])->name('account.edit');
         Route::put('/account/profile', [AdminAccountController::class, 'updateProfile'])->name('account.profile.update');
         Route::put('/account/password', [AdminAccountController::class, 'updatePassword'])->name('account.password.update');
+        Route::post('/account/faculty', [AdminAccountController::class, 'createFacultyProfile'])->name('account.faculty.create');
+        Route::delete('/account/faculty', [AdminAccountController::class, 'destroyFacultyProfile'])->name('account.faculty.destroy');
 
-        // Review workflow
-        Route::get('/reviews', [ReviewController::class, 'index'])->name('reviews.index');
-        Route::get('/reviews/{request}', [ReviewController::class, 'show'])->name('reviews.show');
-        Route::post('/reviews/{request}/approve', [ReviewController::class, 'approve'])->name('reviews.approve');
-        Route::post('/reviews/{request}/reject', [ReviewController::class, 'reject'])->name('reviews.reject');
+        // Review workflow redirected directly to admin dashboard
+        Route::any('/reviews{any?}', fn($locale) => redirect()->route('admin.dashboard', ['locale' => $locale]))->where('any', '.*')->name('reviews.index');
 
         // Faculty management
         Route::get('/faculty', [FacultyManagementController::class, 'index'])->name('faculty.index');

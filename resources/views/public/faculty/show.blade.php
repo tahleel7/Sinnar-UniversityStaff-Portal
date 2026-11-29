@@ -10,256 +10,150 @@
 @endphp
 
 @section('title', (app()->getLocale() === 'ar' ? $member->full_name_ar : $member->full_name_en) . ' — ' . (app()->getLocale() === 'ar' ? 'الملف الأكاديمي — كلية الفجر للعلوم والتكنولوجيا' : 'Academic Profile — Al Fajr College'))
-@section('meta_description', app()->getLocale() === 'ar' ? ($member->biography_ar ? Str::limit($member->biography_ar, 160) : 'الملف الأكاديمي لـ ' . $member->full_name_ar) : ($member->biography_en ? Str::limit($member->biography_en, 160) : 'Academic profile of ' . $member->full_name_en))
+@section('meta_description', app()->getLocale() === 'ar' ? ($member->biography_ar ? Str::limit($member->biography_ar, 160) : 'الملف الأكاديمي لـ ' . $member->full_name_ar . ' بكلية الفجر للعلوم والتكنولوجيا.') : ($member->biography_en ? Str::limit($member->biography_en, 160) : 'Academic profile of ' . $member->full_name_en . ' at Al Fajr College of Science and Technology.'))
+@section('meta_keywords', (app()->getLocale() === 'ar' ? $member->full_name_ar : $member->full_name_en) . ', ' . ($member->department?->name_ar ?? '') . ', كلية الفجر للعلوم والتكنولوجيا, باحث, أبحاث علمية, السودان')
 @section('og_image', $member->photo_url)
+@section('og_type', 'profile')
+@section('canonical', route('public.faculty.show', ['locale' => 'ar', 'slug' => $member->slug]))
+
+@push('head_meta')
+    {{-- Google Scholar & Webometrics Academic Meta Tags --}}
+    <meta name="citation_author" content="{{ $member->full_name_en ?: $member->full_name_ar }}">
+    <meta name="citation_author_institution" content="Al Fajr College of Science and Technology">
+    @if($member->department)
+        <meta name="citation_author_department" content="{{ $member->department->name_en ?: $member->department->name_ar }}">
+    @endif
+    @foreach($publications->take(10) as $pub)
+        <meta name="citation_title" content="{{ $pub->title_en ?: $pub->title_ar }}">
+        <meta name="citation_publication_date" content="{{ $pub->publication_year }}">
+        @if($pub->journal_or_conference_name)
+            <meta name="citation_journal_title" content="{{ $pub->journal_or_conference_name }}">
+        @endif
+        @if($pub->volume)
+            <meta name="citation_volume" content="{{ $pub->volume }}">
+        @endif
+        @if($pub->issue)
+            <meta name="citation_issue" content="{{ $pub->issue }}">
+        @endif
+        @if($pub->doi)
+            <meta name="citation_doi" content="{{ $pub->doi }}">
+        @endif
+        @if($pub->repository_url || $pub->publisher_url)
+            <meta name="citation_pdf_url" content="{{ $pub->repository_url ?: $pub->publisher_url }}">
+        @endif
+    @endforeach
+@endpush
+
+@php
+    $personSchema = [
+        '@type' => 'Person',
+        '@id' => route('public.faculty.show', ['locale' => app()->getLocale(), 'slug' => $member->slug]) . '#person',
+        'name' => $member->full_name_ar,
+        'alternateName' => $member->full_name_en,
+        'jobTitle' => $member->academicRank?->name_ar ?: $member->academicRank?->name_en,
+        'worksFor' => [
+            '@type' => 'CollegeOrUniversity',
+            '@id' => 'https://fajr.edu.sd#university',
+            'name' => 'كلية الفجر للعلوم والتكنولوجيا',
+            'alternateName' => 'Al Fajr College of Science and Technology',
+            'url' => 'https://fajr.edu.sd',
+        ],
+        'url' => route('public.faculty.show', ['locale' => app()->getLocale(), 'slug' => $member->slug]),
+    ];
+
+    if ($member->photo_url) {
+        $personSchema['image'] = $member->photo_url;
+    }
+    if ($member->institutional_email) {
+        $personSchema['email'] = 'mailto:' . $member->institutional_email;
+    }
+    if ($member->department) {
+        $personSchema['worksFor']['department'] = [
+            '@type' => 'Department',
+            'name' => $member->department->name_ar,
+            'alternateName' => $member->department->name_en,
+        ];
+    }
+    $bioText = $member->biography_ar ?: $member->biography_en;
+    if ($bioText) {
+        $personSchema['description'] = Str::limit(strip_tags($bioText), 300);
+    }
+    $sameAsUrls = $identifiers->map(fn($id) => $id->link_url)->filter()->values()->all();
+    if (!empty($sameAsUrls)) {
+        $personSchema['sameAs'] = $sameAsUrls;
+    }
+    if ($qualifications->isNotEmpty()) {
+        $personSchema['alumniOf'] = $qualifications->map(fn($q) => [
+            '@type' => 'EducationalOrganization',
+            'name' => $q->institution_ar ?: $q->institution_en,
+        ])->all();
+    }
+    if ($member->researchInterests->isNotEmpty()) {
+        $personSchema['knowsAbout'] = $member->researchInterests->pluck('name_ar')->filter()->values()->all();
+    }
+
+    $breadcrumbSchema = [
+        '@type' => 'BreadcrumbList',
+        '@id' => route('public.faculty.show', ['locale' => app()->getLocale(), 'slug' => $member->slug]) . '#breadcrumbs',
+        'itemListElement' => [
+            [
+                '@type' => 'ListItem',
+                'position' => 1,
+                'name' => app()->getLocale() === 'ar' ? 'الرئيسية' : 'Home',
+                'item' => route('public.home', ['locale' => app()->getLocale()]),
+            ],
+            [
+                '@type' => 'ListItem',
+                'position' => 2,
+                'name' => app()->getLocale() === 'ar' ? 'دليل أعضاء التدريس' : 'Faculty Directory',
+                'item' => route('public.faculty.index', ['locale' => app()->getLocale()]),
+            ],
+            [
+                '@type' => 'ListItem',
+                'position' => 3,
+                'name' => app()->getLocale() === 'ar' ? $member->full_name_ar : $member->full_name_en,
+                'item' => route('public.faculty.show', ['locale' => app()->getLocale(), 'slug' => $member->slug]),
+            ],
+        ],
+    ];
+
+    $profilePageSchema = [
+        '@context' => 'https://schema.org',
+        '@graph' => [
+            [
+                '@type' => 'ProfilePage',
+                '@id' => route('public.faculty.show', ['locale' => app()->getLocale(), 'slug' => $member->slug]),
+                'url' => route('public.faculty.show', ['locale' => app()->getLocale(), 'slug' => $member->slug]),
+                'name' => (app()->getLocale() === 'ar' ? $member->full_name_ar : $member->full_name_en) . ' — ' . (app()->getLocale() === 'ar' ? 'الملف الأكاديمي' : 'Academic Profile'),
+                'isPartOf' => [
+                    '@type' => 'WebSite',
+                    '@id' => route('public.home', ['locale' => app()->getLocale()]) . '#website',
+                    'name' => app()->getLocale() === 'ar' ? 'بوابة أعضاء هيئة التدريس والباحثين — كلية الفجر للعلوم والتكنولوجيا' : 'Faculty & Researchers Portal — Al Fajr College of Science and Technology',
+                    'url' => route('public.home', ['locale' => app()->getLocale()]),
+                ],
+                'mainEntity' => $personSchema,
+            ],
+            $breadcrumbSchema,
+        ],
+    ];
+@endphp
+
+@push('schema')
+<script type="application/ld+json">
+{!! json_encode($profilePageSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) !!}
+</script>
+@endpush
 
 @push('styles')
-<style>
-    /* ── Profile Hero Header ── */
-    .profile-hero-banner {
-        background: linear-gradient(135deg, #071f3a 0%, #0d3866 50%, #155592 100%);
-        color: var(--white);
-        padding: 3rem 0 3.5rem;
-        position: relative;
-        overflow: hidden;
-        border-bottom: 3px solid var(--primary-gold);
-    }
-    .profile-hero-grid {
-        display: flex;
-        align-items: center;
-        gap: 2.5rem;
-        flex-wrap: wrap;
-    }
-    .profile-avatar-wrap {
-        position: relative;
-        flex-shrink: 0;
-    }
-    .profile-avatar-img {
-        width: 150px;
-        height: 150px;
-        border-radius: 50%;
-        border: 4px solid var(--primary-gold);
-        object-fit: cover;
-        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
-        background: var(--primary-navy);
-    }
-    .profile-verified-badge {
-        position: absolute;
-        bottom: 6px;
-        {{ app()->getLocale() === 'ar' ? 'left: 6px' : 'right: 6px' }};
-        background: #10b981;
-        color: white;
-        width: 32px;
-        height: 32px;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border: 3px solid #0d3866;
-        box-shadow: 0 4px 10px rgba(0,0,0,0.25);
-    }
-    .profile-hero-details {
-        flex: 1;
-        min-width: 280px;
-    }
-    .profile-hero-name {
-        font-size: clamp(1.8rem, 3vw, 2.4rem);
-        font-weight: 900;
-        color: var(--white);
-        line-height: 1.25;
-        margin-bottom: 0.35rem;
-    }
-    .profile-hero-rank {
-        font-size: 1.1rem;
-        color: var(--primary-gold);
-        font-weight: 800;
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        margin-bottom: 0.35rem;
-    }
-    .profile-hero-affiliation {
-        font-size: 0.95rem;
-        color: rgba(255, 255, 255, 0.85);
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        margin-bottom: 1rem;
-    }
-    .profile-identifiers-pills {
-        display: flex;
-        align-items: center;
-        gap: 0.6rem;
-        flex-wrap: wrap;
-    }
-    .pill-identifier {
-        background: rgba(255, 255, 255, 0.12);
-        color: var(--white);
-        padding: 0.4rem 0.9rem;
-        border-radius: var(--radius-pill);
-        font-size: 0.82rem;
-        font-weight: 700;
-        text-decoration: none;
-        display: inline-flex;
-        align-items: center;
-        gap: 0.45rem;
-        border: 1px solid rgba(255, 255, 255, 0.25);
-        transition: all 0.2s ease;
-        backdrop-filter: blur(4px);
-    }
-    .pill-identifier:hover {
-        background: var(--white);
-        color: var(--primary-navy);
-        border-color: var(--white);
-        transform: translateY(-2px);
-    }
-
-    /* ── Layout & Sections ── */
-    .profile-layout-grid {
-        display: grid;
-        grid-template-columns: 280px 1fr;
-        gap: 2rem;
-        margin-top: 2rem;
-    }
-    .profile-sidebar-rail {
-        position: sticky;
-        top: 90px;
-    }
-    .profile-nav-card {
-        background: var(--white);
-        border: 1.5px solid var(--card-border);
-        border-radius: var(--radius-card);
-        padding: 1.25rem 1rem;
-        box-shadow: var(--shadow-subtle);
-    }
-    .profile-nav-title {
-        font-size: 0.78rem;
-        font-weight: 800;
-        text-transform: uppercase;
-        color: var(--text-light);
-        padding: 0.4rem 0.75rem 0.6rem;
-        letter-spacing: 0.05em;
-    }
-    .profile-nav-item {
-        display: flex;
-        align-items: center;
-        gap: 0.65rem;
-        padding: 0.65rem 0.85rem;
-        border-radius: 10px;
-        color: var(--primary-navy);
-        text-decoration: none;
-        font-size: 0.9rem;
-        font-weight: 700;
-        transition: all 0.15s ease;
-        margin-bottom: 0.25rem;
-    }
-    .profile-nav-item:hover {
-        background: #eff6ff;
-        color: var(--primary-blue-mid);
-    }
-    .profile-nav-item i {
-        width: 18px;
-        text-align: center;
-        color: var(--primary-blue);
-    }
-
-    /* ── Content Cards ── */
-    .profile-content-card {
-        background: var(--white);
-        border: 1.5px solid var(--card-border);
-        border-radius: var(--radius-card);
-        overflow: hidden;
-        box-shadow: var(--shadow-subtle);
-        margin-bottom: 2rem;
-    }
-    .profile-card-head {
-        padding: 1.25rem 1.75rem;
-        background: #fafcff;
-        border-bottom: 1px solid var(--card-border);
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-    }
-    .profile-card-head h2 {
-        font-size: 1.15rem;
-        font-weight: 800;
-        color: var(--primary-navy);
-        display: flex;
-        align-items: center;
-        gap: 0.6rem;
-        margin: 0;
-    }
-    .profile-card-head h2 i {
-        color: var(--primary-gold);
-    }
-    .profile-card-body {
-        padding: 1.75rem;
-    }
-
-    /* Timeline and Items */
-    .timeline-item-row {
-        display: flex;
-        gap: 1.25rem;
-        padding: 1.2rem 0;
-        border-bottom: 1px solid #edf2f7;
-    }
-    .timeline-item-row:last-child {
-        border-bottom: none;
-        padding-bottom: 0;
-    }
-    .timeline-icon-badge {
-        width: 48px;
-        height: 48px;
-        border-radius: 12px;
-        background: #eff6ff;
-        color: var(--primary-blue-mid);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.2rem;
-        flex-shrink: 0;
-    }
-
-    @media (max-width: 992px) {
-        .profile-layout-grid { grid-template-columns: 1fr; }
-        .profile-sidebar-rail { display: none; }
-    }
-</style>
-
-<script type="application/ld+json">
-{
-    "@@context": "https://schema.org",
-    "@@type": "ProfilePage",
-    "mainEntity": {
-        "@@type": "Person",
-        "name": "{{ $member->full_name_en }}",
-        "givenName": "{{ $member->first_name_en }}",
-        "familyName": "{{ $member->last_name_en }}",
-        "jobTitle": "{{ $member->academicRank->name_en ?? '' }}",
-        "worksFor": {
-            "@@type": "EducationalOrganization",
-            "name": "Al Fajr College of Science and Technology",
-            "url": "https://fajr.edu.sd/ar"
-        },
-        "image": "{{ $member->photo_url }}"
-        @if($member->institutional_email),"email": "{{ $member->institutional_email }}"@endif
-        @if($identifiers->where('identifier_type','orcid')->where('is_verified',true)->isNotEmpty())
-        ,"identifier": {
-            "@@type": "PropertyValue",
-            "propertyID": "ORCID",
-            "value": "{{ $identifiers->where('identifier_type','orcid')->first()->identifier_value }}"
-        }
-        @endif
-    }
-}
-</script>
+    <link rel="stylesheet" href="{{ asset('css/public-faculty-show.css') }}">
 @endpush
 
 @section('content')
 
 {{-- ── Profile Hero Banner ── --}}
 <div class="profile-hero-banner">
-    <div class="container">
+    @include('partials.hero-shapes')
+    <div class="container" style="position: relative; z-index: 3;">
         <div class="breadcrumbs" style="margin-bottom: 1.25rem;">
             <a href="{{ route('public.home', ['locale' => app()->getLocale()]) }}"><i class="fas fa-home"></i> {{ app()->getLocale() === 'ar' ? 'الرئيسية' : 'Home' }}</a>
             <i class="fas fa-chevron-{{ app()->getLocale() === 'ar' ? 'left' : 'right' }}" style="font-size:.65rem; opacity:.7;"></i>
@@ -295,31 +189,69 @@
                     </span>
                 </div>
 
-                <div class="profile-identifiers-pills">
-                    @foreach($identifiers->where('is_verified', true) as $id)
-                        <a href="{{ $id->url }}" target="_blank" rel="noopener noreferrer" class="pill-identifier">
-                            @if($id->identifier_type === 'orcid') <i class="fab fa-orcid" style="color:#a6ce39;"></i>
-                            @elseif($id->identifier_type === 'google_scholar') <i class="fab fa-google" style="color:#4285F4;"></i>
-                            @elseif($id->identifier_type === 'researchgate') <i class="fab fa-researchgate" style="color:#00CCBB;"></i>
-                            @elseif($id->identifier_type === 'scopus') <i class="fas fa-atom" style="color:#f59e0b;"></i>
-                            @else <i class="fas fa-id-badge"></i> @endif
-                            <span>{{ $id->type_label }}</span>
-                            <i class="fas fa-external-link-alt" style="font-size:.65rem; opacity:.7;"></i>
-                        </a>
-                    @endforeach
-                </div>
+                @php
+                    $orderedIdentifiers = $identifiers->sortBy(function($id) {
+                        $priority = [
+                            'orcid' => 1,
+                            'google_scholar' => 2,
+                            'scopus' => 3,
+                            'researchgate' => 4,
+                            'linkedin' => 5,
+                        ];
+                        return $priority[$id->identifier_type] ?? 99;
+                    });
+                @endphp
 
-                @if($member->cv_path)
-                <div style="margin-top:1.15rem;">
-                    <a href="{{ asset('storage/' . $member->cv_path) }}" target="_blank" download style="display:inline-flex; align-items:center; gap:.65rem; background:linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color:#ffffff; padding:.65rem 1.45rem; border-radius:30px; font-weight:800; font-size:.88rem; text-decoration:none; box-shadow:0 6px 20px rgba(2,132,199,0.35); transition:all .25s ease;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 10px 24px rgba(2,132,199,0.45)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 6px 20px rgba(2,132,199,0.35)'">
-                        <i class="fas fa-file-arrow-down" style="font-size:1.05rem;"></i>
-                        <span>{{ app()->getLocale() === 'ar' ? 'تحميل السيرة الذاتية (CV)' : 'Download Curriculum Vitae (CV)' }}</span>
-                    </a>
+                <div class="profile-hero-actions-bar">
+                    @if($member->cv_url)
+                        <div class="hero-cv-actions">
+                            <a href="{{ route('public.faculty.cv.download', ['locale' => app()->getLocale(), 'slug' => $member->slug]) }}" class="btn-hero-cv-download">
+                                <i class="fas fa-file-pdf"></i>
+                                <span>{{ app()->getLocale() === 'ar' ? 'تحميل السيرة الذاتية (CV)' : 'Download CV' }}</span>
+                                <i class="fas fa-arrow-down" style="font-size:0.75rem; opacity:0.85;"></i>
+                            </a>
+                            <a href="{{ route('public.faculty.cv.view', ['locale' => app()->getLocale(), 'slug' => $member->slug]) }}" target="_blank" class="btn-hero-cv-view">
+                                <i class="fas fa-eye"></i>
+                                <span>{{ app()->getLocale() === 'ar' ? 'معاينة في المتصفح' : 'View in Browser' }}</span>
+                                <i class="fas fa-external-link-alt" style="font-size:0.7rem; opacity:0.75;"></i>
+                            </a>
+                        </div>
+                    @endif
+
+                    @if($orderedIdentifiers->isNotEmpty())
+                        @if($member->cv_url)
+                            <div class="hero-actions-divider" aria-hidden="true"></div>
+                        @endif
+                        <div class="hero-identifiers-group" title="{{ app()->getLocale() === 'ar' ? 'المعرفات والحسابات الأكاديمية المعتمدة' : 'Verified Academic Profiles' }}">
+                            @foreach($orderedIdentifiers as $id)
+                                <a href="{{ $id->link_url ?: '#' }}"
+                                   target="{{ $id->link_url ? '_blank' : '_self' }}"
+                                   rel="noopener noreferrer"
+                                   class="hero-identifier-btn id-{{ $id->identifier_type }}"
+                                   title="{{ $id->type_label }}{{ $id->identifier_value ? ' (' . $id->identifier_value . ')' : '' }}"
+                                   aria-label="{{ $id->type_label }}">
+                                    @if($id->identifier_type === 'orcid')
+                                        <i class="fab fa-orcid"></i>
+                                    @elseif($id->identifier_type === 'google_scholar')
+                                        <i class="fab fa-google"></i>
+                                    @elseif($id->identifier_type === 'researchgate')
+                                        <i class="fab fa-researchgate"></i>
+                                    @elseif($id->identifier_type === 'scopus')
+                                        <i class="fas fa-atom"></i>
+                                    @elseif($id->identifier_type === 'linkedin')
+                                        <i class="fab fa-linkedin-in"></i>
+                                    @else
+                                        <i class="fas fa-graduation-cap"></i>
+                                    @endif
+                                </a>
+                            @endforeach
+                        </div>
+                    @endif
                 </div>
-                @endif
             </div>
         </div>
     </div>
+    @include('partials.hero-curve')
 </div>
 
 {{-- ── Main Layout with Sidebar TOC ── --}}
@@ -347,11 +279,15 @@
                         <a href="#projects" class="profile-nav-item"><i class="fas fa-project-diagram"></i> {{ app()->getLocale() === 'ar' ? 'المشاريع البحثية' : 'Projects' }}</a>
                     @endif
 
-                    @if($member->cv_path)
-                    <div style="margin-top:1.25rem; padding-top:1.1rem; border-top:1px dashed #cbd5e1;">
-                        <a href="{{ asset('storage/' . $member->cv_path) }}" target="_blank" download style="display:flex; align-items:center; justify-content:center; gap:.5rem; width:100%; padding:.65rem 1rem; background:#f0f9ff; color:#0284c7; border:1.5px solid #bae6fd; border-radius:12px; font-weight:800; font-size:.85rem; text-decoration:none; transition:all .2s; box-shadow:0 2px 6px rgba(2,132,199,0.08);" onmouseover="this.style.background='#0284c7'; this.style.color='#ffffff'" onmouseout="this.style.background='#f0f9ff'; this.style.color='#0284c7'">
-                            <i class="fas fa-file-pdf" style="color:#ef4444; font-size:1.1rem;"></i>
+                    @if($member->cv_url)
+                    <div class="sidebar-cv-box">
+                        <a href="{{ route('public.faculty.cv.download', ['locale' => app()->getLocale(), 'slug' => $member->slug]) }}" class="btn-sidebar-cv">
+                            <i class="fas fa-file-pdf" style="color:#ef4444; font-size:1.15rem;"></i>
                             <span>{{ app()->getLocale() === 'ar' ? 'تحميل السيرة الذاتية (CV)' : 'Download CV' }}</span>
+                        </a>
+                        <a href="{{ route('public.faculty.cv.view', ['locale' => app()->getLocale(), 'slug' => $member->slug]) }}" target="_blank" class="btn-sidebar-cv" style="margin-top:0.45rem; background:#ffffff; color:#475569 !important; border-color:#e2e8f0;">
+                            <i class="fas fa-eye" style="color:#0284c7;"></i>
+                            <span>{{ app()->getLocale() === 'ar' ? 'معاينة في المتصفح' : 'View in Browser' }}</span>
                         </a>
                     </div>
                     @endif
@@ -364,18 +300,29 @@
                 <section id="biography" class="profile-content-card">
                     <div class="profile-card-head" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
                         <h2><i class="fas fa-user-tie"></i> {{ app()->getLocale() === 'ar' ? 'السيرة الذاتية ومعلومات الاتصال' : 'Biography & Contact Info' }}</h2>
-                        @if($member->cv_path)
-                            <a href="{{ asset('storage/' . $member->cv_path) }}" target="_blank" download class="btn btn-sm" style="background:#f0f9ff; color:#0284c7; border:1.5px solid #bae6fd; font-weight:800; font-size:.84rem; padding:.45rem 1.15rem; border-radius:20px; text-decoration:none; display:inline-flex; align-items:center; gap:.5rem; transition:all .2s;" onmouseover="this.style.background='#0284c7'; this.style.color='#ffffff'" onmouseout="this.style.background='#f0f9ff'; this.style.color='#0284c7'">
-                                <i class="fas fa-download"></i>
-                                <span>{{ app()->getLocale() === 'ar' ? 'تحميل ملف الـ CV' : 'Download CV Document' }}</span>
-                            </a>
+                        @if($member->cv_url)
+                            <div class="bio-cv-actions" style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+                                <a href="{{ route('public.faculty.cv.download', ['locale' => app()->getLocale(), 'slug' => $member->slug]) }}" class="btn-sidebar-cv" style="width:auto; padding:0.45rem 1.15rem; font-size:0.84rem; border-radius:20px; white-space:nowrap;">
+                                    <i class="fas fa-file-pdf" style="color:#ef4444;"></i>
+                                    <span>{{ app()->getLocale() === 'ar' ? 'تحميل السيرة الذاتية (CV)' : 'Download CV Document' }}</span>
+                                </a>
+                                <a href="{{ route('public.faculty.cv.view', ['locale' => app()->getLocale(), 'slug' => $member->slug]) }}" target="_blank" class="btn-sidebar-cv" style="width:auto; padding:0.45rem 1rem; font-size:0.84rem; border-radius:20px; background:#ffffff; color:#475569 !important; border-color:#e2e8f0; white-space:nowrap;">
+                                    <i class="fas fa-eye" style="color:#0284c7;"></i>
+                                    <span>{{ app()->getLocale() === 'ar' ? 'معاينة' : 'View' }}</span>
+                                </a>
+                            </div>
                         @endif
                     </div>
                     <div class="profile-card-body">
                         @if($member->biography_ar || $member->biography_en)
-                            <p style="font-size:1rem; line-height:1.9; color:var(--text-dark); margin-bottom:1.5rem;">
+                            <p class="profile-bio-text">
                                 {{ app()->getLocale() === 'ar' ? ($member->biography_ar ?: $member->biography_en) : ($member->biography_en ?: $member->biography_ar) }}
                             </p>
+                        @else
+                            <div style="background:#f8fafc; border:1px dashed #cbd5e1; border-radius:12px; padding:1.25rem; text-align:center; color:#64748b; font-size:0.92rem; margin-bottom:1.5rem;">
+                                <i class="fas fa-info-circle" style="color:#0284c7; margin-inline-end:0.4rem;"></i>
+                                <span>{{ app()->getLocale() === 'ar' ? 'لم تتم إضافة النبذة التعريفية بعد.' : 'No biography added yet.' }}</span>
+                            </div>
                         @endif
 
                         <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:1.25rem; padding-top:1.25rem; border-top:1px solid #edf2f7;">
@@ -581,3 +528,34 @@
 </section>
 @endsection
 
+@push('scripts')
+@php
+    $schemaIdentifiers = $identifiers->where('identifier_type','orcid')->first();
+    $schema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'ProfilePage',
+        'mainEntity' => array_filter([
+            '@type' => 'Person',
+            'name' => $member->full_name_en,
+            'givenName' => $member->first_name_en,
+            'familyName' => $member->last_name_en,
+            'jobTitle' => $member->academicRank->name_en ?? '',
+            'worksFor' => [
+                '@type' => 'EducationalOrganization',
+                'name' => 'Al Fajr College of Science and Technology',
+                'url' => 'https://fajr.edu.sd/ar',
+            ],
+            'image' => $member->photo_url,
+            'email' => $member->institutional_email ?: null,
+            'identifier' => $schemaIdentifiers ? [
+                '@type' => 'PropertyValue',
+                'propertyID' => 'ORCID',
+                'value' => $schemaIdentifiers->identifier_value,
+            ] : null,
+        ]),
+    ];
+@endphp
+<script type="application/ld+json">
+{!! json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}
+</script>
+@endpush

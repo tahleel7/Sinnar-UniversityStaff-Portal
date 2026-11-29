@@ -1,0 +1,459 @@
+    /* ── Profile Hero Header ── */
+    .profile-hero-banner {
+        position: relative;
+        padding: 2.75rem 0 4.8rem;
+        overflow: hidden;
+    }
+    .profile-hero-grid {
+        display: flex;
+        align-items: center;
+        gap: 2.5rem;
+        flex-wrap: wrap;
+    }
+    .profile-avatar-wrap {
+        position: relative;
+        flex-shrink: 0;
+    }
+    .profile-avatar-img {
+        width: 155px;
+        height: 155px;
+        border-radius: 50%;
+        border: 4px solid #ffffff;
+        object-fit: cover;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4), 0 0 0 4px rgba(56, 189, 248, 0.4);
+        background: #071f3a;
+        transition: transform 0.3s ease;
+    }
+    .profile-avatar-img:hover {
+        transform: scale(1.03);
+    }
+    .profile-verified-badge {
+        position: absolute;
+        bottom: 6px;
+        inset-inline-end: 6px;
+        background: #10b981;
+        color: white;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 3px solid #0d3866;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+    }
+    .profile-hero-details {
+        flex: 1;
+        min-width: 280px;
+    }
+    .profile-hero-name {
+        font-size: clamp(2rem, 3.2vw, 2.75rem);
+        font-weight: 900;
+        color: #ffffff;
+        line-height: 1.25;
+        margin-bottom: 0.5rem;
+        font-family: 'Cairo', sans-serif;
+        text-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Rank Badge: Solid Sunrise Orange Background with White Text (Exact match with user requirement) */
+    .profile-hero-rank {
+        font-size: 0.95rem;
+        background: linear-gradient(135deg, #ea580c 0%, #d97706 100%) !important;
+        color: #ffffff !important;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.65rem;
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        padding: 0.35rem 1.05rem;
+        border-radius: 8px;
+        box-shadow: 0 4px 14px rgba(234, 88, 12, 0.4);
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .profile-hero-rank:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 18px rgba(234, 88, 12, 0.55);
+    }
+    .profile-hero-rank i {
+        color: #ffffff !important;
+        font-size: 0.95rem;
+    }
+
+    .profile-hero-affiliation {
+        font-size: 1rem;
+        color: rgba(255, 255, 255, 0.9);
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+        margin-bottom: 1.15rem;
+        font-weight: 600;
+        text-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+    }
+    .profile-hero-affiliation i {
+        color: #38bdf8;
+    }
+
+    /* ── Hero Actions Bar (Unified Single-Line Layout) ── */
+    .profile-hero-actions-bar {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+        margin-top: 1.25rem;
+    }
+    .hero-cv-actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        flex-wrap: wrap;
+    }
+    .hero-actions-divider {
+        width: 1.5px;
+        height: 28px;
+        background: rgba(255, 255, 255, 0.28);
+        border-radius: 2px;
+        margin: 0 0.25rem;
+        flex-shrink: 0;
+    }
+    .hero-identifiers-group {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+
+    /* Circular Hero Identifier Buttons */
+    .hero-identifier-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.95rem;
+        text-decoration: none !important;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(8px);
+        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 1.5px solid rgba(255, 255, 255, 0.75);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.16);
+        flex-shrink: 0;
+    }
+    .hero-identifier-btn:hover {
+        transform: translateY(-2px) scale(1.12);
+        background: #ffffff;
+    }
+    .hero-identifier-btn.id-orcid {
+        color: #16a34a;
+    }
+    .hero-identifier-btn.id-orcid:hover {
+        color: #ffffff;
+        background: #16a34a;
+        border-color: #16a34a;
+        box-shadow: 0 6px 16px rgba(22, 163, 74, 0.45);
+    }
+    .hero-identifier-btn.id-google_scholar {
+        color: #2563eb;
+    }
+    .hero-identifier-btn.id-google_scholar:hover {
+        color: #ffffff;
+        background: #2563eb;
+        border-color: #2563eb;
+        box-shadow: 0 6px 16px rgba(37, 99, 235, 0.45);
+    }
+    .hero-identifier-btn.id-scopus {
+        color: #ea580c;
+    }
+    .hero-identifier-btn.id-scopus:hover {
+        color: #ffffff;
+        background: #ea580c;
+        border-color: #ea580c;
+        box-shadow: 0 6px 16px rgba(234, 88, 12, 0.45);
+    }
+    .hero-identifier-btn.id-researchgate {
+        color: #0d9488;
+    }
+    .hero-identifier-btn.id-researchgate:hover {
+        color: #ffffff;
+        background: #0d9488;
+        border-color: #0d9488;
+        box-shadow: 0 6px 16px rgba(13, 148, 136, 0.45);
+    }
+    .hero-identifier-btn.id-linkedin {
+        color: #0284c7;
+    }
+    .hero-identifier-btn.id-linkedin:hover {
+        color: #ffffff;
+        background: #0284c7;
+        border-color: #0284c7;
+        box-shadow: 0 6px 16px rgba(2, 132, 199, 0.45);
+    }
+    .hero-identifier-btn.id-other {
+        color: #475569;
+    }
+    .hero-identifier-btn.id-other:hover {
+        color: #ffffff;
+        background: #475569;
+        border-color: #475569;
+        box-shadow: 0 6px 16px rgba(71, 85, 105, 0.45);
+    }
+
+    /* CV Download & View Buttons in Hero */
+    .btn-hero-cv-download {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+        color: #ffffff !important;
+        padding: 0.5rem 1.25rem;
+        border-radius: 9999px;
+        font-weight: 800;
+        font-size: 0.88rem;
+        text-decoration: none !important;
+        box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        transition: all 0.25s ease;
+        backdrop-filter: blur(8px);
+    }
+    .btn-hero-cv-download:hover {
+        background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(2, 132, 199, 0.55);
+    }
+    .btn-hero-cv-download i.fa-file-pdf {
+        color: #fca5a5;
+        font-size: 1rem;
+    }
+    .btn-hero-cv-view {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: rgba(255, 255, 255, 0.15);
+        color: #ffffff !important;
+        padding: 0.5rem 1.1rem;
+        border-radius: 9999px;
+        font-weight: 700;
+        font-size: 0.86rem;
+        text-decoration: none !important;
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        transition: all 0.25s ease;
+        backdrop-filter: blur(8px);
+    }
+    .btn-hero-cv-view:hover {
+        background: #ffffff;
+        color: #071f3a !important;
+        border-color: #ffffff;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Fallback pill identifier (used in other contexts if any) */
+    .pill-identifier {
+        background: rgba(255, 255, 255, 0.12);
+        color: #ffffff !important;
+        padding: 0.42rem 1.05rem;
+        border-radius: 9999px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        text-decoration: none !important;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        transition: all 0.25s ease;
+        backdrop-filter: blur(6px);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+    .pill-identifier:hover {
+        background: #ffffff;
+        color: #0b1f3a !important;
+        border-color: #ffffff;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+    }
+
+    /* ── Layout & Sections ── */
+    .profile-layout-grid {
+        display: grid;
+        grid-template-columns: 290px 1fr;
+        gap: 2rem;
+        margin-top: 2rem;
+        align-items: start;
+    }
+    .profile-sidebar-rail {
+        position: sticky;
+        top: 90px;
+    }
+    .profile-nav-card {
+        background: #ffffff;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 20px;
+        padding: 1.25rem 1rem;
+        box-shadow: 0 8px 24px rgba(11, 31, 58, 0.05);
+    }
+    .profile-nav-title {
+        font-size: 0.8rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        color: #64748b;
+        padding: 0.4rem 0.75rem 0.65rem;
+        letter-spacing: 0.05em;
+        font-family: 'Cairo', sans-serif;
+    }
+    .profile-nav-item {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        padding: 0.7rem 0.9rem;
+        border-radius: 12px;
+        color: #1e293b;
+        text-decoration: none;
+        font-size: 0.92rem;
+        font-weight: 700;
+        transition: all 0.2s ease;
+        margin-bottom: 0.3rem;
+    }
+    .profile-nav-item:hover {
+        background: #f0f9ff;
+        color: #0284c7;
+        transform: translateX(-3px);
+    }
+    html[dir="ltr"] .profile-nav-item:hover {
+        transform: translateX(3px);
+    }
+    .profile-nav-item i {
+        width: 20px;
+        text-align: center;
+        color: #0284c7;
+        font-size: 0.95rem;
+    }
+
+    /* Sidebar CV Download Box */
+    .sidebar-cv-box {
+        margin-top: 1.25rem;
+        padding-top: 1.15rem;
+        border-top: 1.5px dashed #e2e8f0;
+    }
+    .btn-sidebar-cv {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.6rem;
+        width: 100%;
+        padding: 0.75rem 1rem;
+        background: #f0f9ff;
+        color: #0284c7 !important;
+        border: 1.5px solid #bae6fd;
+        border-radius: 14px;
+        font-weight: 800;
+        font-size: 0.88rem;
+        text-decoration: none !important;
+        transition: all 0.25s ease;
+        box-shadow: 0 2px 6px rgba(2, 132, 199, 0.08);
+    }
+    .btn-sidebar-cv:hover {
+        background: #0284c7;
+        color: #ffffff !important;
+        border-color: #0284c7;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(2, 132, 199, 0.3);
+    }
+    .btn-sidebar-cv:hover i {
+        color: #ffffff !important;
+    }
+
+    /* ── Content Cards ── */
+    .profile-content-card {
+        background: #ffffff;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 8px 24px rgba(11, 31, 58, 0.05);
+        margin-bottom: 2rem;
+    }
+    .profile-card-head {
+        padding: 1.35rem 1.75rem;
+        background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+        border-bottom: 1.5px solid #f1f5f9;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+    .profile-card-head h2 {
+        font-size: 1.2rem;
+        font-weight: 800;
+        color: #0f172a;
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        margin: 0;
+        font-family: 'Cairo', sans-serif;
+    }
+    .profile-card-head h2 i {
+        color: #0284c7;
+        font-size: 1.25rem;
+    }
+    .profile-card-body {
+        padding: 1.75rem;
+    }
+
+    /* Timeline and Items */
+    .timeline-item-row {
+        display: flex;
+        gap: 1.25rem;
+        padding: 1.25rem 0;
+        border-bottom: 1px solid #f1f5f9;
+    }
+    .timeline-item-row:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+    .timeline-icon-badge {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: #e0f2fe;
+        color: #0284c7;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        flex-shrink: 0;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    @media (max-width: 992px) {
+        .profile-layout-grid { grid-template-columns: 1fr; }
+        .profile-sidebar-rail { display: none; }
+        .profile-hero-grid { flex-direction: column; text-align: center; }
+        .profile-hero-affiliation { justify-content: center; }
+        .profile-hero-details { text-align: center; }
+        .profile-hero-actions-bar { justify-content: center; }
+        .hero-cv-actions { justify-content: center; }
+        .hero-identifiers-group { justify-content: center; }
+    }
+
+    @media (max-width: 640px) {
+        .hero-actions-divider { display: none; }
+        .profile-hero-actions-bar { flex-direction: column; gap: 0.85rem; }
+        .hero-cv-actions { width: 100%; flex-direction: column; }
+        .hero-cv-actions .btn-hero-cv-download,
+        .hero-cv-actions .btn-hero-cv-view { width: 100%; justify-content: center; }
+        .bio-cv-actions { width: 100%; }
+        .bio-cv-actions .btn-sidebar-cv { flex: 1 1 auto !important; justify-content: center !important; }
+    }
+
+    /* Biography paragraph styling */
+    .profile-bio-text {
+        font-size: 1.05rem;
+        line-height: 2;
+        color: #334155;
+        margin-bottom: 1.5rem;
+        text-align: justify;
+        font-weight: 500;
+    }

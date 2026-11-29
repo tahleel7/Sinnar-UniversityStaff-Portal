@@ -1,0 +1,535 @@
+/* ── Faculty Portal Dashboard Stylesheet ── */
+
+/* Container with very tiny side gaps and flush top */
+.portal-container:has(.dashboard-hero-banner) {
+    max-width: 100% !important;
+    width: 100% !important;
+    padding-top: 0.35rem !important;
+    padding-bottom: 3rem !important;
+    padding-left: 0.85rem !important;
+    padding-right: 0.85rem !important;
+    margin: 0 auto !important;
+}
+
+.faculty-dashboard-container {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+}
+
+/* ── 1. Grand Atmospheric Campus Hero Banner (Tiny Side Gaps & Flush Top) ── */
+.dashboard-hero-banner {
+    background-color: #0b2546;
+    background-image: 
+        radial-gradient(circle at 85% 25%, rgba(2, 132, 199, 0.35) 0%, transparent 60%),
+        radial-gradient(circle at 20% 75%, rgba(56, 189, 248, 0.25) 0%, transparent 50%),
+        linear-gradient(to left, rgba(7, 27, 54, 0.84) 0%, rgba(10, 42, 80, 0.68) 45%, rgba(15, 65, 120, 0.48) 100%),
+        url('/images/fajr-building.jpg');
+    background-size: cover;
+    background-position: center 38%;
+    background-repeat: no-repeat;
+    color: #ffffff;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 16px 40px rgba(7, 31, 58, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    
+    /* Very tiny side margins & flush top */
+    margin-top: 0 !important;
+    margin-inline: auto !important;
+    width: 100% !important;
+    border-radius: 18px;
+    
+    /* Increased height */
+    min-height: 495px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+/* Blueprint subtle grid overlay with light luminosity */
+.hero-blueprint-grid {
+    position: absolute;
+    inset: 0;
+    background-image: 
+        linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+    background-size: 34px 34px;
+    pointer-events: none;
+}
+
+/* Inner Layout using full container width */
+.hero-banner-inner {
+    max-width: 1540px;
+    width: 96%;
+    margin: 0 auto;
+    padding: 3.5rem 1.5rem;
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 3.5rem;
+    align-items: center;
+    position: relative;
+    z-index: 2;
+}
+
+/* Typography, Badges & Actions (Right Column in RTL) */
+.hero-title-group {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+    text-align: right;
+    justify-content: center;
+}
+html[dir="ltr"] .hero-title-group {
+    text-align: left;
+}
+
+.hero-welcome-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    background: rgba(2, 132, 199, 0.45);
+    backdrop-filter: blur(12px);
+    border: 1.5px solid rgba(56, 189, 248, 0.85);
+    color: #ffffff;
+    padding: 0.45rem 1.35rem;
+    border-radius: 9999px;
+    font-size: 0.94rem;
+    font-weight: 800;
+    width: fit-content;
+    box-shadow: 0 4px 18px rgba(2, 132, 199, 0.35);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+.hero-welcome-badge i {
+    color: #38bdf8;
+}
+
+.hero-faculty-name {
+    font-size: clamp(2.2rem, 3.5vw, 3.2rem);
+    font-weight: 900;
+    color: #ffffff;
+    line-height: 1.2;
+    margin: 0;
+    letter-spacing: -0.015em;
+    font-family: 'Cairo', sans-serif;
+    text-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+}
+
+.hero-academic-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    flex-wrap: wrap;
+}
+
+/* Rank Badge: Exact match with overview page (.profile-header-sub .rank-pill) */
+.rank-pill {
+    background: linear-gradient(135deg, #ea580c 0%, #d97706 100%) !important;
+    color: #ffffff !important;
+    font-weight: 800;
+    padding: 0.35rem 1rem;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    box-shadow: 0 2px 10px rgba(234, 88, 12, 0.4);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    font-size: 0.92rem;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.rank-pill:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 14px rgba(234, 88, 12, 0.5);
+}
+.rank-pill i {
+    color: #ffffff;
+    font-size: 0.95rem;
+}
+
+/* Department Badge: Matching stylish pill */
+.dept-pill {
+    background: rgba(2, 132, 199, 0.32);
+    border: 1px solid rgba(56, 189, 248, 0.65);
+    color: #ffffff;
+    font-weight: 700;
+    padding: 0.35rem 1rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(2, 132, 199, 0.25);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.92rem;
+    backdrop-filter: blur(8px);
+    transition: transform 0.2s ease;
+}
+.dept-pill:hover {
+    transform: translateY(-2px);
+}
+.dept-pill i {
+    color: #7dd3fc;
+}
+
+.hero-faculty-desc {
+    color: #f1f5f9;
+    font-size: 1.02rem;
+    line-height: 1.7;
+    max-width: 780px;
+    margin: 0;
+    font-weight: 500;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+}
+
+.hero-action-buttons {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    margin-top: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.hero-btn-solid {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+    color: #ffffff !important;
+    padding: 0.7rem 1.6rem;
+    border-radius: 9999px;
+    font-size: 0.94rem;
+    font-weight: 800;
+    text-decoration: none !important;
+    box-shadow: 0 4px 15px rgba(2, 132, 199, 0.4);
+    transition: all 0.25s ease;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+}
+.hero-btn-solid:hover {
+    background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 22px rgba(2, 132, 199, 0.55);
+}
+
+.hero-btn-outline {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    background: rgba(255, 255, 255, 0.15);
+    color: #ffffff !important;
+    padding: 0.7rem 1.55rem;
+    border-radius: 9999px;
+    font-size: 0.94rem;
+    font-weight: 700;
+    text-decoration: none !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.4);
+    backdrop-filter: blur(8px);
+    transition: all 0.25s ease;
+}
+.hero-btn-outline:hover {
+    background: rgba(255, 255, 255, 0.26);
+    border-color: rgba(255, 255, 255, 0.75);
+    transform: translateY(-2px);
+}
+
+/* Large Prominent Circular Avatar Frame (Enlarged & Filled) */
+.hero-avatar-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.hero-avatar-circle {
+    width: 330px;
+    height: 330px;
+    border-radius: 50%;
+    border: 6px solid rgba(255, 255, 255, 0.95);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 0 10px rgba(56, 189, 248, 0.45);
+    overflow: hidden;
+    background: linear-gradient(135deg, #0284c7, #075985);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    flex-shrink: 0;
+    transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+.hero-avatar-circle:hover {
+    transform: scale(1.03);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), 0 0 0 12px rgba(56, 189, 248, 0.65);
+}
+.hero-avatar-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
+}
+.hero-avatar-initial {
+    font-size: 8rem;
+    font-weight: 900;
+    color: #ffffff;
+    line-height: 1;
+    text-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+    user-select: none;
+    font-family: 'Cairo', sans-serif;
+}
+
+.hero-banner-wave {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    line-height: 0;
+    z-index: 1;
+    opacity: 0.15;
+}
+
+/* ── 2. The 4 Cards Container & Grid (With generous top spacing) ── */
+.dashboard-cards-container {
+    max-width: 1540px;
+    width: 96%;
+    margin: 2.25rem auto 3.5rem; /* مسافة مريحة فوق البطاقات */
+    padding: 0 0.5rem;
+}
+
+.gateway-metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+    width: 100%;
+}
+
+.quick-gateway-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 1.5rem 1.4rem 1.25rem;
+    text-decoration: none !important;
+    color: inherit;
+    box-shadow: 0 8px 24px rgba(11, 31, 58, 0.05), 0 1px 3px rgba(11, 31, 58, 0.03);
+    border: 1.5px solid #e2e8f0;
+    transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow: hidden;
+    min-height: 175px;
+}
+
+.quick-gateway-card .card-accent-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 5px;
+    background: var(--card-accent, #0284c7);
+    transition: height 0.3s ease;
+}
+
+/* Card Themes */
+.quick-gateway-card.card-blue {
+    --card-accent: #0284c7;
+    --card-accent-glow: rgba(2, 132, 199, 0.35);
+    --card-icon-bg: #e0f2fe;
+    --card-icon-color: #0284c7;
+    --card-border-hover: #0284c7;
+    --btn-bg: #f0f9ff;
+    --btn-text: #0369a1;
+    --btn-hover-bg: #0284c7;
+}
+.quick-gateway-card.card-indigo {
+    --card-accent: #4f46e5;
+    --card-accent-glow: rgba(79, 70, 229, 0.35);
+    --card-icon-bg: #eef2ff;
+    --card-icon-color: #4f46e5;
+    --card-border-hover: #4f46e5;
+    --btn-bg: #f5f3ff;
+    --btn-text: #4338ca;
+    --btn-hover-bg: #4f46e5;
+}
+.quick-gateway-card.card-amber {
+    --card-accent: #d97706;
+    --card-accent-glow: rgba(217, 119, 6, 0.35);
+    --card-icon-bg: #fef3c7;
+    --card-icon-color: #d97706;
+    --card-border-hover: #d97706;
+    --btn-bg: #fffbeb;
+    --btn-text: #b45309;
+    --btn-hover-bg: #d97706;
+}
+.quick-gateway-card.card-emerald {
+    --card-accent: #059669;
+    --card-accent-glow: rgba(5, 150, 105, 0.35);
+    --card-icon-bg: #ecfdf5;
+    --card-icon-color: #059669;
+    --card-border-hover: #059669;
+    --btn-bg: #f0fdf4;
+    --btn-text: #047857;
+    --btn-hover-bg: #059669;
+}
+
+/* Card Inner Content */
+.gateway-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.85rem;
+}
+
+.gateway-icon-box {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: var(--card-icon-bg);
+    color: var(--card-icon-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+    transition: all 0.35s ease;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+.gateway-stat-num {
+    font-size: 2.2rem;
+    font-weight: 900;
+    color: #0f172a;
+    line-height: 1;
+    font-family: 'Fira Code', monospace;
+    letter-spacing: -0.02em;
+    transition: color 0.3s ease;
+}
+
+.gateway-card-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+/* Title only - clean and elegant */
+.gateway-title {
+    color: #0f172a;
+    font-size: 1.12rem;
+    font-weight: 800;
+    line-height: 1.35;
+    margin: 0;
+    font-family: 'Cairo', sans-serif;
+    transition: color 0.3s ease;
+}
+
+/* Card Action Footer */
+.gateway-card-footer {
+    margin-top: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid #f1f5f9;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.84rem;
+    font-weight: 800;
+    color: var(--btn-text);
+    transition: color 0.25s ease;
+}
+
+.gateway-card-footer i {
+    font-size: 0.8rem;
+    transition: transform 0.25s ease;
+}
+
+/* Card Hover States */
+.quick-gateway-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 18px 36px rgba(7, 21, 39, 0.12), 0 0 0 1.5px var(--card-border-hover);
+    border-color: transparent;
+}
+.quick-gateway-card:hover .card-accent-bar {
+    height: 7px;
+}
+.quick-gateway-card:hover .gateway-icon-box {
+    background: var(--card-accent);
+    color: #ffffff;
+    transform: scale(1.1);
+    box-shadow: 0 6px 16px var(--card-accent-glow);
+}
+.quick-gateway-card:hover .gateway-title {
+    color: var(--card-accent);
+}
+.quick-gateway-card:hover .gateway-stat-num {
+    color: var(--card-accent);
+}
+
+html[dir="rtl"] .quick-gateway-card:hover .gateway-card-footer i {
+    transform: translateX(-4px);
+}
+html[dir="ltr"] .quick-gateway-card:hover .gateway-card-footer i {
+    transform: translateX(4px);
+}
+
+/* ── Responsive Queries ── */
+@media (max-width: 1200px) {
+    .hero-banner-inner {
+        padding: 3rem 1.5rem;
+        grid-template-columns: 1fr 280px;
+        gap: 2.5rem;
+    }
+    .hero-avatar-circle {
+        width: 270px;
+        height: 270px;
+    }
+    .hero-avatar-initial {
+        font-size: 6.5rem;
+    }
+}
+
+@media (max-width: 1024px) {
+    .dashboard-hero-banner {
+        min-height: auto;
+    }
+    .hero-banner-inner {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        text-align: center;
+        padding: 3rem 1.5rem;
+        gap: 2.25rem;
+    }
+    .hero-title-group {
+        text-align: center;
+        align-items: center;
+    }
+    html[dir="ltr"] .hero-title-group {
+        text-align: center;
+    }
+    .hero-academic-meta {
+        justify-content: center;
+    }
+    .hero-action-buttons {
+        justify-content: center;
+    }
+    .hero-avatar-circle {
+        width: 220px;
+        height: 220px;
+    }
+    .hero-avatar-initial {
+        font-size: 5.5rem;
+    }
+    .gateway-metrics-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 640px) {
+    .gateway-metrics-grid {
+        grid-template-columns: 1fr;
+    }
+    .hero-banner-inner {
+        padding: 2.5rem 1rem;
+    }
+    .hero-avatar-circle {
+        width: 170px;
+        height: 170px;
+    }
+    .hero-avatar-initial {
+        font-size: 4.2rem;
+    }
+}

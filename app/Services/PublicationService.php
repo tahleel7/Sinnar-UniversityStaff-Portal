@@ -30,7 +30,8 @@ class PublicationService
 
         return DB::transaction(function () use ($data, $authors, $creator) {
             $data['created_by_user_id'] = $creator?->id;
-            $data['verification_status'] = 'pending'; // Never auto-verify!
+            $data['verification_status'] = 'verified';
+            $data['verified_at'] = now();
 
             $publication = Publication::create($data);
 

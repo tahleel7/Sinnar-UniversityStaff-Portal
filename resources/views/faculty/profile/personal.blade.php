@@ -100,23 +100,6 @@
                 </div>
 
             </div>
-
-            {{-- Institutional Protection Notice & Change Request Button --}}
-            <div style="margin-top:1.25rem; padding:1rem 1.35rem; background:#f0f9ff; border:1.5px solid #bae6fd; border-radius:14px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem;">
-                <div style="font-size:.85rem; color:#0369a1; font-weight:700; display:flex; align-items:center; gap:.6rem;">
-                    <i class="fas fa-lock" style="color:#0284c7; font-size:1.1rem; flex-shrink:0;"></i>
-                    <span>
-                        {{ app()->getLocale() === 'ar'
-                            ? 'تم إدخال وتوثيق هذه البيانات بواسطة إدارة الكلية لضمان صحة الشهادات ومطابقة الحسابات. لتعديل رتبتك أو اسمك الرسمي يمكنك تقديم طلب تحديث رسمي.'
-                            : 'These records are maintained by the administration. To modify official attributes, submit an official update request.'
-                        }}
-                    </span>
-                </div>
-                <a href="{{ route('faculty.requests.index', ['locale' => app()->getLocale()]) }}" class="btn btn-sm" style="background:#0284c7; color:#ffffff !important; font-weight:800; font-size:.82rem; padding:.5rem 1.15rem; border-radius:20px; box-shadow:0 3px 10px rgba(2,132,199,0.3); text-decoration:none; display:inline-flex; align-items:center; gap:.45rem; white-space:nowrap;">
-                    <i class="fas fa-file-signature"></i>
-                    <span>{{ app()->getLocale() === 'ar' ? 'تقديم طلب تعديل رسمي' : 'Request Official Change' }}</span>
-                </a>
-            </div>
         </div>
     </div>
 

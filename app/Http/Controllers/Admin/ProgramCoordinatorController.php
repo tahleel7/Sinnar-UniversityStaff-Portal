@@ -51,6 +51,7 @@ class ProgramCoordinatorController extends Controller
             'email'            => ['nullable', 'required_if:assign_type,new', 'email', 'unique:users,email'],
             'password'         => ['nullable', 'required_if:assign_type,new', 'string', 'min:6'],
             'phone'            => ['nullable', 'string', 'max:30'],
+            'is_faculty'       => ['nullable', 'boolean'],
             'academic_rank_id' => ['nullable', 'exists:academic_ranks,id'],
             'gender'           => ['nullable', 'in:male,female'],
             'title_ar'         => ['nullable', 'string', 'max:20'],
@@ -89,36 +90,41 @@ class ProgramCoordinatorController extends Controller
 
                 $user->roles()->syncWithoutDetaching([$coordinatorRole->id]);
 
-                // Also attach faculty_member role so the coordinator has access to their own academic profile
-                $facultyRole = Role::firstOrCreate(['name' => 'faculty_member'], ['label_ar' => 'عضو هيئة تدريس', 'label_en' => 'Faculty Member']);
-                $user->roles()->syncWithoutDetaching([$facultyRole->id]);
+                // Create academic profile and attach faculty_member role ONLY if the coordinator is also an academic faculty member
+                if ($request->boolean('is_faculty')) {
+                    $facultyRole = Role::firstOrCreate(['name' => 'faculty_member'], ['label_ar' => 'عضو هيئة تدريس', 'label_en' => 'Faculty Member']);
+                    $user->roles()->syncWithoutDetaching([$facultyRole->id]);
 
-                // Create coordinator FacultyMember profile
-                $slug = Str::slug($validated['first_name_en'] . '-' . $validated['last_name_en']);
-                if (FacultyMember::where('slug', $slug)->exists()) {
-                    $slug .= '-' . $user->id;
+                    // Create coordinator FacultyMember profile
+                    $slug = Str::slug(($validated['first_name_en'] ?? 'faculty') . '-' . ($validated['last_name_en'] ?? $user->id));
+                    if (empty($slug)) {
+                        $slug = 'faculty-' . $user->id;
+                    }
+                    if (FacultyMember::where('slug', $slug)->exists()) {
+                        $slug .= '-' . $user->id;
+                    }
+
+                    $defaultStatus = EmploymentStatus::first();
+
+                    FacultyMember::create([
+                        'user_id'              => $user->id,
+                        'department_id'        => $department->id,
+                        'academic_rank_id'     => $validated['academic_rank_id'] ?? AcademicRank::first()?->id,
+                        'employment_status_id' => $defaultStatus?->id,
+                        'first_name_ar'        => $validated['first_name_ar'],
+                        'last_name_ar'         => $validated['last_name_ar'],
+                        'first_name_en'        => $validated['first_name_en'],
+                        'last_name_en'         => $validated['last_name_en'],
+                        'slug'                 => $slug,
+                        'title_ar'             => $validated['title_ar'] ?? 'د.',
+                        'title_en'             => $validated['title_en'] ?? 'Dr.',
+                        'gender'               => $validated['gender'] ?? 'male',
+                        'institutional_email'  => $validated['email'],
+                        'phone'                => $validated['phone'] ?? null,
+                        'profile_status'       => 'published',
+                        'is_public'            => true,
+                    ]);
                 }
-
-                $defaultStatus = EmploymentStatus::first();
-
-                FacultyMember::create([
-                    'user_id'              => $user->id,
-                    'department_id'        => $department->id,
-                    'academic_rank_id'     => $validated['academic_rank_id'] ?? AcademicRank::first()?->id,
-                    'employment_status_id' => $defaultStatus?->id,
-                    'first_name_ar'        => $validated['first_name_ar'],
-                    'last_name_ar'         => $validated['last_name_ar'],
-                    'first_name_en'        => $validated['first_name_en'],
-                    'last_name_en'         => $validated['last_name_en'],
-                    'slug'                 => $slug,
-                    'title_ar'             => $validated['title_ar'] ?? 'د.',
-                    'title_en'             => $validated['title_en'] ?? 'Dr.',
-                    'gender'               => $validated['gender'] ?? 'male',
-                    'institutional_email'  => $validated['email'],
-                    'phone'                => $validated['phone'] ?? null,
-                    'profile_status'       => 'published',
-                    'is_public'            => true,
-                ]);
 
                 $newCredentials = [
                     'name'     => $user->name,
@@ -160,6 +166,8 @@ class ProgramCoordinatorController extends Controller
             'last_name_en'     => ['nullable', 'required_if:mode,update_current', 'required_if:mode,create_new', 'string', 'max:80'],
             'email'            => ['nullable', 'required_if:mode,update_current', 'required_if:mode,create_new', 'email'],
             'phone'            => ['nullable', 'string', 'max:30'],
+            'is_faculty'       => ['nullable', 'boolean'],
+            'is_faculty_toggle'=> ['nullable', 'boolean'],
             'password'         => ['nullable', 'required_if:mode,create_new', 'string', 'min:6'],
             'academic_rank_id' => ['nullable', 'exists:academic_ranks,id'],
             'gender'           => ['nullable', 'in:male,female'],
@@ -198,7 +206,48 @@ class ProgramCoordinatorController extends Controller
                 }
                 $user->save();
 
-                if ($user->facultyMember) {
+                if ($request->has('is_faculty_toggle')) {
+                    $isFaculty = $request->boolean('is_faculty');
+                    if ($isFaculty && !$user->facultyMember) {
+                        $facultyRole = Role::firstOrCreate(['name' => 'faculty_member'], ['label_ar' => 'عضو هيئة تدريس', 'label_en' => 'Faculty Member']);
+                        $user->roles()->syncWithoutDetaching([$facultyRole->id]);
+
+                        $slug = Str::slug(($validated['first_name_en'] ?? 'faculty') . '-' . ($validated['last_name_en'] ?? $user->id));
+                        if (empty($slug)) {
+                            $slug = 'faculty-' . $user->id;
+                        }
+                        if (FacultyMember::where('slug', $slug)->exists()) {
+                            $slug .= '-' . $user->id;
+                        }
+
+                        $defaultStatus = EmploymentStatus::first();
+
+                        FacultyMember::create([
+                            'user_id'              => $user->id,
+                            'department_id'        => $department->id,
+                            'academic_rank_id'     => $validated['academic_rank_id'] ?? AcademicRank::first()?->id,
+                            'employment_status_id' => $defaultStatus?->id,
+                            'first_name_ar'        => $validated['first_name_ar'] ?? $user->name,
+                            'last_name_ar'         => $validated['last_name_ar'] ?? '',
+                            'first_name_en'        => $validated['first_name_en'] ?? 'Faculty',
+                            'last_name_en'         => $validated['last_name_en'] ?? 'Member',
+                            'slug'                 => $slug,
+                            'title_ar'             => $validated['title_ar'] ?? 'د.',
+                            'title_en'             => $validated['title_en'] ?? 'Dr.',
+                            'gender'               => $validated['gender'] ?? 'male',
+                            'institutional_email'  => $user->email,
+                            'phone'                => $user->phone,
+                            'profile_status'       => 'published',
+                            'is_public'            => true,
+                        ]);
+                    } elseif (!$isFaculty && $user->facultyMember) {
+                        $user->facultyMember->delete();
+                        $facultyRole = Role::where('name', 'faculty_member')->first();
+                        if ($facultyRole) {
+                            $user->roles()->detach($facultyRole->id);
+                        }
+                    }
+                } elseif ($user->facultyMember) {
                     $user->facultyMember->update([
                         'first_name_ar'       => $validated['first_name_ar'] ?? $user->facultyMember->first_name_ar,
                         'last_name_ar'        => $validated['last_name_ar'] ?? $user->facultyMember->last_name_ar,
@@ -236,34 +285,44 @@ class ProgramCoordinatorController extends Controller
                     'email_verified_at' => now(),
                 ]);
 
-                $facultyRole = Role::firstOrCreate(['name' => 'faculty_member'], ['label_ar' => 'عضو هيئة تدريس', 'label_en' => 'Faculty Member']);
-                $newUser->roles()->sync([$coordinatorRole->id, $facultyRole->id]);
-
-                $slug = Str::slug($validated['first_name_en'] . '-' . $validated['last_name_en']);
-                if (FacultyMember::where('slug', $slug)->exists()) {
-                    $slug .= '-' . $newUser->id;
+                $userRoles = [$coordinatorRole->id];
+                $isFaculty = $request->boolean('is_faculty');
+                if ($isFaculty) {
+                    $facultyRole = Role::firstOrCreate(['name' => 'faculty_member'], ['label_ar' => 'عضو هيئة تدريس', 'label_en' => 'Faculty Member']);
+                    $userRoles[] = $facultyRole->id;
                 }
+                $newUser->roles()->sync($userRoles);
 
-                $defaultStatus = EmploymentStatus::first();
+                if ($isFaculty) {
+                    $slug = Str::slug($validated['first_name_en'] . '-' . $validated['last_name_en']);
+                    if (empty($slug)) {
+                        $slug = 'faculty-' . $newUser->id;
+                    }
+                    if (FacultyMember::where('slug', $slug)->exists()) {
+                        $slug .= '-' . $newUser->id;
+                    }
 
-                FacultyMember::create([
-                    'user_id'              => $newUser->id,
-                    'department_id'        => $department->id,
-                    'academic_rank_id'     => $validated['academic_rank_id'] ?? AcademicRank::first()?->id,
-                    'employment_status_id' => $defaultStatus?->id,
-                    'first_name_ar'        => $validated['first_name_ar'],
-                    'last_name_ar'         => $validated['last_name_ar'],
-                    'first_name_en'        => $validated['first_name_en'],
-                    'last_name_en'         => $validated['last_name_en'],
-                    'slug'                 => $slug,
-                    'title_ar'             => 'د.',
-                    'title_en'             => 'Dr.',
-                    'gender'               => 'male',
-                    'institutional_email'  => $validated['email'],
-                    'phone'                => $validated['phone'] ?? null,
-                    'profile_status'       => 'published',
-                    'is_public'            => true,
-                ]);
+                    $defaultStatus = EmploymentStatus::first();
+
+                    FacultyMember::create([
+                        'user_id'              => $newUser->id,
+                        'department_id'        => $department->id,
+                        'academic_rank_id'     => $validated['academic_rank_id'] ?? AcademicRank::first()?->id,
+                        'employment_status_id' => $defaultStatus?->id,
+                        'first_name_ar'        => $validated['first_name_ar'],
+                        'last_name_ar'         => $validated['last_name_ar'],
+                        'first_name_en'        => $validated['first_name_en'],
+                        'last_name_en'         => $validated['last_name_en'],
+                        'slug'                 => $slug,
+                        'title_ar'             => $validated['title_ar'] ?? 'د.',
+                        'title_en'             => $validated['title_en'] ?? 'Dr.',
+                        'gender'               => $validated['gender'] ?? 'male',
+                        'institutional_email'  => $validated['email'],
+                        'phone'                => $validated['phone'] ?? null,
+                        'profile_status'       => 'published',
+                        'is_public'            => true,
+                    ]);
+                }
 
                 $department->update(['manager_user_id' => $newUser->id]);
 
