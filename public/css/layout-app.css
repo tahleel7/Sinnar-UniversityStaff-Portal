@@ -179,7 +179,7 @@
         }
 
         /* ── Header Navbar (Luxury Executive Smart Blue Alignment) ── */
-        .fajr-navbar { width: 100%; max-width: 100%;
+        .fajr-navbar { width: 100%; max-width: 100%; overflow-x: clip;
             background: #ffffff;
             box-shadow: 0 2px 20px rgba(7, 21, 39, 0.06);
             position: sticky;
@@ -1310,7 +1310,9 @@
             }
             .fajr-nav-link.active,
             .fajr-nav-link:hover { border-inline-start-color: var(--primary-blue); }
-            .fajr-nav-actions { order: 2; margin-inline-start: auto; flex-wrap: wrap; gap: .4rem; max-width: 100%; }
+            .fajr-nav-actions { order: 2; margin-inline-start: auto; flex-shrink: 1; min-width: 0; flex-wrap: wrap; gap: .35rem; max-width: calc(100% - 48px); }
+            .btn-lang-pill { padding: .38rem .72rem; font-size: .78rem; }
+            .btn-fajr-gold { padding: .4rem .9rem; font-size: .8rem; gap: .35rem; }
             .fajr-brand { max-width: 60vw; }
             .fajr-brand-subtitle { display: none; }
             .fajr-logo-img { height: 36px; }
@@ -1414,6 +1416,14 @@
             .container {
                 padding-left: 0.85rem !important;
                 padding-right: 0.85rem !important;
+            }
+            .btn-lang-pill { padding: .34rem .6rem; font-size: .75rem; }
+            .btn-fajr-gold { padding: .36rem .75rem; font-size: .76rem; }
+        }
+        @media (max-width: 768px) {
+            .fajr-anim-card.is-visible.is-in-focus,
+            .fajr-anim-card.is-visible:hover {
+                transform: translateY(-4px);
             }
         }
 
