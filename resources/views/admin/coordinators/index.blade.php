@@ -134,12 +134,12 @@
                     @php $mgr = $dept->manager; @endphp
                     <tr style="border-bottom:1px solid #f1f5f9; transition:background .15s;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='#ffffff'">
                         <td style="padding:1.25rem 1.5rem;">
-                            <div style="font-weight:900; color:#0f172a; font-size:.98rem;">{{ $dept->name_ar }}</div>
+                            <div style="font-weight:900; color:#0f172a; font-size:.98rem;">{{ app()->getLocale() === 'ar' ? $dept->name_ar : $dept->name_en }}</div>
                             <div style="color:#64748b; font-size:.82rem;" dir="ltr">{{ $dept->name_en }}</div>
                         </td>
 
                         <td style="padding:1.25rem 1.5rem;">
-                            <span style="font-weight:700; color:#334155;">{{ $dept->college?->name_ar }}</span>
+                            <span style="font-weight:700; color:#334155;">{{ app()->getLocale() === 'ar' ? $dept->college?->name_ar : $dept->college?->name_en }}</span>
                         </td>
 
                         <td style="padding:1.25rem 1.5rem;">
@@ -165,7 +165,7 @@
                                     @if($mgrFac)
                                     <span style="display:inline-flex; align-items:center; gap:.25rem; font-size:.72rem; font-weight:800; background:#ecfdf5; color:#059669; padding:.15rem .55rem; border-radius:6px; border:1px solid #a7f3d0;">
                                         <i class="fas fa-graduation-cap"></i>
-                                        <span>{{ $mgrFac->academicRank?->name_ar ?? (app()->getLocale() === 'ar' ? 'عضو تدريس' : 'Faculty') }}</span>
+                                        <span>{{ (app()->getLocale() === 'ar' ? $mgrFac->academicRank?->name_ar : $mgrFac->academicRank?->name_en) ?? (app()->getLocale() === 'ar' ? 'عضو تدريس' : 'Faculty') }}</span>
                                     </span>
                                     @else
                                     <span style="display:inline-flex; align-items:center; gap:.25rem; font-size:.72rem; font-weight:800; background:#f1f5f9; color:#475569; padding:.15rem .55rem; border-radius:6px; border:1px solid #cbd5e1;">
@@ -252,7 +252,7 @@
             <div class="m-card">
                 <div class="m-card-header">
                     <div>
-                        <div class="m-card-title">{{ $dept->name_ar }}</div>
+                        <div class="m-card-title">{{ app()->getLocale() === 'ar' ? $dept->name_ar : $dept->name_en }}</div>
                         <div class="m-card-sub" dir="ltr">{{ $dept->name_en }}</div>
                     </div>
                     <span style="background:#f1f5f9; color:#0f172a; font-weight:800; font-size:.76rem; padding:.25rem .65rem; border-radius:10px; border:1px solid #e2e8f0; flex-shrink:0;">
@@ -263,7 +263,7 @@
                 <div class="m-card-body">
                     <div class="m-card-row">
                         <span class="m-card-label">{{ app()->getLocale() === 'ar' ? 'الكلية:' : 'College:' }}</span>
-                        <span class="m-card-val">{{ $dept->college?->name_ar }}</span>
+                        <span class="m-card-val">{{ app()->getLocale() === 'ar' ? $dept->college?->name_ar : $dept->college?->name_en }}</span>
                     </div>
                     <div class="m-card-row">
                         <span class="m-card-label">{{ app()->getLocale() === 'ar' ? 'المنسق:' : 'Coordinator:' }}</span>
@@ -284,7 +284,7 @@
                                 <span class="m-card-val">{{ $mgr->name }}</span>
                                 @if($mgrFac)
                                     <span style="font-size:.7rem; font-weight:800; background:#ecfdf5; color:#059669; padding:.15rem .5rem; border-radius:6px; border:1px solid #a7f3d0;">
-                                        <i class="fas fa-graduation-cap"></i> {{ $mgrFac->academicRank?->name_ar ?? (app()->getLocale() === 'ar' ? 'عضو تدريس' : 'Faculty') }}
+                                        <i class="fas fa-graduation-cap"></i> {{ (app()->getLocale() === 'ar' ? $mgrFac->academicRank?->name_ar : $mgrFac->academicRank?->name_en) ?? (app()->getLocale() === 'ar' ? 'عضو تدريس' : 'Faculty') }}
                                     </span>
                                 @else
                                     <span style="font-size:.7rem; font-weight:800; background:#f1f5f9; color:#475569; padding:.15rem .5rem; border-radius:6px; border:1px solid #cbd5e1;">

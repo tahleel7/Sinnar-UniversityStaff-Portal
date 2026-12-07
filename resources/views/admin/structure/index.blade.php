@@ -367,7 +367,7 @@
                     <td style="padding:1.15rem 1.5rem; font-size:.92rem; color:var(--navy); font-weight:800;">
                         <span style="background:#f1f5f9; padding:.4rem .95rem; border-radius:10px; border:1.5px solid #cbd5e1; display:inline-flex; align-items:center; gap:.5rem;">
                             <i class="fas fa-graduation-cap" style="color:var(--navy-light); font-size:.9rem;"></i>
-                            {{ $spec->department?->name_ar ?? 'غير محدد' }}
+                            {{ app()->getLocale() === 'ar' ? ($spec->department?->name_ar ?? 'غير محدد') : ($spec->department?->name_en ?? 'Unassigned') }}
                         </span>
                     </td>
                     <td style="padding:1.15rem 1.5rem; text-align:center;">
@@ -419,7 +419,7 @@
             <div class="m-card-body">
                 <div class="m-card-row">
                     <span class="m-card-label">{{ app()->getLocale() === 'ar' ? 'البرنامج:' : 'Program:' }}</span>
-                    <span class="m-card-val">{{ $spec->department?->name_ar ?? 'غير محدد' }}</span>
+                    <span class="m-card-val">{{ app()->getLocale() === 'ar' ? ($spec->department?->name_ar ?? 'غير محدد') : ($spec->department?->name_en ?? 'Unassigned') }}</span>
                 </div>
             </div>
             <div class="m-card-footer">
@@ -801,7 +801,7 @@
                         <label class="expert-label"><i class="fas fa-sitemap text-sky-600"></i> {{ app()->getLocale() === 'ar' ? 'البرنامج الأكاديمي التابع له *' : 'Parent Academic Program *' }}</label>
                         <select name="department_id" required class="expert-input" style="cursor:pointer;">
                             @foreach($departments as $dept)
-                                <option value="{{ $dept->id }}">{{ $dept->name_ar }} ({{ $dept->code }})</option>
+                                <option value="{{ $dept->id }}">{{ app()->getLocale() === 'ar' ? $dept->name_ar : $dept->name_en }} ({{ $dept->code }})</option>
                             @endforeach
                         </select>
                     </div>
@@ -884,7 +884,7 @@
                         <label class="expert-label"><i class="fas fa-sitemap text-sky-600"></i> {{ app()->getLocale() === 'ar' ? 'البرنامج الأكاديمي التابع له *' : 'Parent Academic Program *' }}</label>
                         <select id="edit_spec_dept_id" name="department_id" required class="expert-input" style="cursor:pointer;">
                             @foreach($departments as $dept)
-                                <option value="{{ $dept->id }}">{{ $dept->name_ar }} ({{ $dept->code }})</option>
+                                <option value="{{ $dept->id }}">{{ app()->getLocale() === 'ar' ? $dept->name_ar : $dept->name_en }} ({{ $dept->code }})</option>
                             @endforeach
                         </select>
                     </div>

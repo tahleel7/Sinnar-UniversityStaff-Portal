@@ -326,11 +326,11 @@
                             </td>
                             <td>
                                 <span style="font-size:.75rem; font-weight:800; background:#f0f9ff; color:#0369a1; padding:.22rem .55rem; border-radius:8px; border:1px solid #bae6fd; display:inline-block;">
-                                    {{ $fac->department?->name_ar }}
+                                    {{ app()->getLocale() === 'ar' ? $fac->department?->name_ar : ($fac->department?->name_en ?? $fac->department?->name_ar) }}
                                 </span>
                             </td>
                             <td style="font-size:.82rem; font-weight:700; color:#334155;">
-                                {{ $fac->academicRank?->name_ar ?? '—' }}
+                                {{ (app()->getLocale() === 'ar' ? $fac->academicRank?->name_ar : ($fac->academicRank?->name_en ?? $fac->academicRank?->name_ar)) ?? '—' }}
                             </td>
                             <td style="text-align:center;">
                                 <a href="{{ route('admin.faculty.show', ['locale' => app()->getLocale(), 'member' => $fac->id]) }}" class="btn btn-navy btn-sm" style="border-radius:8px; font-weight:800; padding:.35rem .75rem;">
@@ -367,11 +367,11 @@
                     <div class="m-card-body">
                         <div class="m-card-row">
                             <span class="m-card-label">{{ app()->getLocale() === 'ar' ? 'البرنامج:' : 'Program:' }}</span>
-                            <span class="m-card-val">{{ $fac->department?->name_ar }}</span>
+                            <span class="m-card-val">{{ app()->getLocale() === 'ar' ? $fac->department?->name_ar : ($fac->department?->name_en ?? $fac->department?->name_ar) }}</span>
                         </div>
                         <div class="m-card-row">
                             <span class="m-card-label">{{ app()->getLocale() === 'ar' ? 'الرتبة:' : 'Rank:' }}</span>
-                            <span class="m-card-val">{{ $fac->academicRank?->name_ar ?? '—' }}</span>
+                            <span class="m-card-val">{{ (app()->getLocale() === 'ar' ? $fac->academicRank?->name_ar : ($fac->academicRank?->name_en ?? $fac->academicRank?->name_ar)) ?? '—' }}</span>
                         </div>
                     </div>
                     <div class="m-card-footer">
@@ -420,20 +420,20 @@
                             <td>
                                 <div style="display:flex; align-items:center; gap:.75rem;">
                                     <div class="member-avatar">
-                                        {{ Str::upper(Str::substr($fac->full_name_ar ?? 'A', 0, 1)) }}
+                                        {{ Str::upper(Str::substr($fac->display_name ?? 'A', 0, 1)) }}
                                     </div>
                                     <div>
-                                        <div style="font-weight:800; font-size:.88rem; color:#0f172a;">{{ $fac->full_name_ar }}</div>
+                                        <div style="font-weight:800; font-size:.88rem; color:#0f172a;">{{ $fac->display_name }}</div>
                                         <div style="font-size:.76rem; color:#64748b;" dir="ltr">{{ $fac->institutional_email ?? $fac->user?->email }}</div>
                                     </div>
                                 </div>
                             </td>
                             <td>
                                 <span style="font-size:.75rem; font-weight:800; background:#f0f9ff; color:#0369a1; padding:.22rem .55rem; border-radius:8px; border:1px solid #bae6fd; display:inline-block;">
-                                    {{ $fac->department?->name_ar }}
+                                    {{ app()->getLocale() === 'ar' ? $fac->department?->name_ar : ($fac->department?->name_en ?? $fac->department?->name_ar) }}
                                 </span>
                             </td>
-                            <td style="font-size:.82rem; font-weight:700; color:#334155;">{{ $fac->academicRank?->name_ar ?? '—' }}</td>
+                            <td style="font-size:.82rem; font-weight:700; color:#334155;">{{ (app()->getLocale() === 'ar' ? $fac->academicRank?->name_ar : ($fac->academicRank?->name_en ?? $fac->academicRank?->name_ar)) ?? '—' }}</td>
                             <td>
                                 @if($fac->profile_status === 'published')
                                     <span class="badge badge-approved"><i class="fas fa-check"></i> {{ app()->getLocale() === 'ar' ? 'منشور' : 'Published' }}</span>
@@ -472,9 +472,9 @@
                 <div class="m-card">
                     <div class="m-card-header">
                         <div style="display:flex; align-items:center; gap:.7rem;">
-                            <div class="member-avatar">{{ Str::upper(Str::substr($fac->full_name_ar ?? 'A', 0, 1)) }}</div>
+                            <div class="member-avatar">{{ Str::upper(Str::substr($fac->display_name ?? 'A', 0, 1)) }}</div>
                             <div>
-                                <div class="m-card-title">{{ $fac->full_name_ar }}</div>
+                                <div class="m-card-title">{{ $fac->display_name }}</div>
                                 <div class="m-card-sub" dir="ltr">{{ $fac->institutional_email ?? $fac->user?->email }}</div>
                             </div>
                         </div>
@@ -489,11 +489,11 @@
                     <div class="m-card-body">
                         <div class="m-card-row">
                             <span class="m-card-label">{{ app()->getLocale() === 'ar' ? 'البرنامج:' : 'Program:' }}</span>
-                            <span class="m-card-val">{{ $fac->department?->name_ar }}</span>
+                            <span class="m-card-val">{{ app()->getLocale() === 'ar' ? $fac->department?->name_ar : ($fac->department?->name_en ?? $fac->department?->name_ar) }}</span>
                         </div>
                         <div class="m-card-row">
                             <span class="m-card-label">{{ app()->getLocale() === 'ar' ? 'الرتبة:' : 'Rank:' }}</span>
-                            <span class="m-card-val">{{ $fac->academicRank?->name_ar ?? '—' }}</span>
+                            <span class="m-card-val">{{ (app()->getLocale() === 'ar' ? $fac->academicRank?->name_ar : ($fac->academicRank?->name_en ?? $fac->academicRank?->name_ar)) ?? '—' }}</span>
                         </div>
                     </div>
                     <div class="m-card-footer">
@@ -538,7 +538,7 @@
                         </div>
                         <div>
                             <div style="font-weight:800; font-size:.88rem; color:#0f172a;">{{ app()->getLocale() === 'ar' ? $dept->name_ar : $dept->name_en }}</div>
-                            <div style="font-size:.76rem; color:#64748b;">{{ $dept->college?->name_ar ?? 'كلية الفجر' }}</div>
+                            <div style="font-size:.76rem; color:#64748b;">{{ app()->getLocale() === 'ar' ? ($dept->college?->name_ar ?? 'كلية الفجر') : ($dept->college?->name_en ?? 'Al Fajr College') }}</div>
                         </div>
                     </div>
                     <div style="display:flex; align-items:center; gap:.5rem;">
