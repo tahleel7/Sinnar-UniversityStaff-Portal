@@ -1255,12 +1255,28 @@
             .neelain-topbar-right { margin-inline-start: auto; }
         }
 
+        /* ── Navbar Large Tablet / iPad Pro (≤ 1240px) ── */
+        @media (max-width: 1240px) {
+            .fajr-nav-container { padding: .7rem 1.25rem; gap: .75rem; }
+            .fajr-nav-menu { gap: .35rem; }
+            .fajr-nav-link { font-size: .84rem; padding: .45rem .65rem; white-space: nowrap; }
+            .fajr-brand { gap: .75rem; }
+            .fajr-logo-img { height: 50px; }
+            .fajr-brand-title { font-size: .98rem; }
+            .fajr-brand-subtitle { font-size: .72rem; }
+            .btn-login-pill, .btn-register-pill { padding: .45rem .9rem; font-size: .82rem; white-space: nowrap; }
+            .hero-wave-container { gap: 2rem; padding: 0 1.5rem; }
+            .hero-circular-frame-wrap { margin-inline-start: 0; }
+            .hero-circular-portal { width: 360px; height: 360px; }
+        }
+
         /* ── Navbar Tablet (≤ 1024px) ── */
         @media (max-width: 1024px) {
-            .fajr-nav-container { padding: 0 1.25rem; }
-            .fajr-nav-menu { gap: .6rem; }
-            .fajr-nav-link { font-size: .82rem; padding: .45rem .7rem; }
+            .fajr-nav-container { padding: .6rem 1rem; gap: .5rem; }
+            .fajr-nav-menu { gap: .25rem; }
+            .fajr-nav-link { font-size: .8rem; padding: .4rem .55rem; white-space: nowrap; }
             .fajr-brand-title { font-size: .88rem; }
+            .fajr-logo-img { height: 44px; }
         }
 
         /* ── Navbar Mobile (≤ 768px) ── */
@@ -1293,7 +1309,7 @@
             }
             .fajr-nav-link.active,
             .fajr-nav-link:hover { border-inline-start-color: var(--primary-blue); }
-            .fajr-nav-actions { order: 2; margin-inline-start: auto; }
+            .fajr-nav-actions { order: 2; margin-inline-start: auto; flex-wrap: wrap; gap: .4rem; max-width: 100%; }
             .fajr-brand { max-width: 60vw; }
             .fajr-brand-subtitle { display: none; }
             .fajr-logo-img { height: 36px; }

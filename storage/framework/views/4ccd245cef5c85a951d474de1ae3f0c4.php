@@ -38,7 +38,7 @@
             <i class="fas fa-chevron-<?php echo e(app()->getLocale() === 'ar' ? 'left' : 'right'); ?>" style="font-size:.65rem; opacity:.7;"></i>
             <span><?php echo e(app()->getLocale() === 'ar' ? 'البرامج الأكاديمية' : 'Academic Programs'); ?></span>
         </div>
-        <h1><?php echo e(app()->getLocale() === 'ar' ? 'البرامج الأكاديمية والمراكز العلمية' : 'Academic Programs & Scientific Centers'); ?></h1>
+        <h1><?php echo e(app()->getLocale() === 'ar' ? 'البرامج الأكاديمية' : 'Academic Programs'); ?></h1>
     </div>
     <?php echo $__env->make('partials.hero-curve', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
 </div>
