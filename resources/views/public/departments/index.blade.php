@@ -37,7 +37,7 @@
             <i class="fas fa-chevron-{{ app()->getLocale() === 'ar' ? 'left' : 'right' }}" style="font-size:.65rem; opacity:.7;"></i>
             <span>{{ app()->getLocale() === 'ar' ? 'البرامج الأكاديمية' : 'Academic Programs' }}</span>
         </div>
-        <h1>{{ app()->getLocale() === 'ar' ? 'البرامج الأكاديمية والمراكز العلمية' : 'Academic Programs & Scientific Centers' }}</h1>
+        <h1>{{ app()->getLocale() === 'ar' ? 'البرامج الأكاديمية' : 'Academic Programs' }}</h1>
     </div>
     @include('partials.hero-curve')
 </div>
