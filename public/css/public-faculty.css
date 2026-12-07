@@ -199,6 +199,7 @@
     .title-highlight-cyan {
         background: linear-gradient(135deg, #ffffff 25%, #7dd3fc 100%);
         -webkit-background-clip: text;
+        background-clip: text;
         -webkit-text-fill-color: transparent;
     }
     .faculty-hero-sub {
