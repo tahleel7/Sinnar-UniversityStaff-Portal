@@ -566,13 +566,38 @@
 
     @media (max-width: 992px) {
         .faculty-cards-grid-modern { grid-template-columns: 1fr 1fr; }
-        .shape-orbit-1 { display: none; }
-        .shape-scholarly-art { display: none; }
+    }
+    @media (max-width: 768px) {
+        .hero-shapes-container { display: none !important; }
+        .faculty-hero-banner { padding: 2rem 0 3.75rem; }
+        .faculty-hero-title { font-size: clamp(1.5rem, 5.5vw, 2rem); }
+        .faculty-hero-sub { font-size: 0.92rem; line-height: 1.65; }
     }
     @media (max-width: 640px) {
         .faculty-cards-grid-modern { grid-template-columns: 1fr; }
         .search-row-luxury { flex-direction: column; align-items: stretch; }
         .search-input-group, .search-select-luxury, .btn-filter-luxury { width: 100%; min-width: 100%; }
+        .search-select-luxury {
+            flex: 0 0 auto;
+            width: 100%;
+            height: 54px;
+            min-height: 54px;
+            padding: 0.65rem 1.15rem;
+            padding-inline-end: 2.75rem;
+            font-size: 0.96rem;
+            line-height: 1.4;
+            box-sizing: border-box;
+            -webkit-appearance: none;
+            appearance: none;
+            background-color: #f8fafc;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%230284c7' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            background-size: 16px 16px;
+        }
+        [dir="rtl"] .search-select-luxury {
+            background-position: left 1rem center;
+        }
         .faculty-hero-banner { padding: 2.5rem 0 4.5rem; }
     }
 

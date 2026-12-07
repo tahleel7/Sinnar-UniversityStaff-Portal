@@ -11,7 +11,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Fira+Code:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <link rel="stylesheet" href="{{ asset('css/layout-admin.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/layout-admin.css') }}?v={{ filemtime(public_path('css/layout-admin.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/footer.css') }}">
     @stack('styles')
 </head>
@@ -64,6 +64,10 @@
             <a href="{{ route('admin.structure.index', ['locale' => app()->getLocale()]) }}" class="nav-link {{ request()->routeIs('admin.structure*') ? 'active' : '' }}">
                 <i class="fas fa-sitemap"></i>
                 {{ app()->getLocale() === 'ar' ? 'الهيكل الأكاديمي' : 'Academic Structure' }}
+            </a>
+            <a href="{{ route('admin.site-settings.index', ['locale' => app()->getLocale()]) }}" class="nav-link {{ request()->routeIs('admin.site-settings*') ? 'active' : '' }}">
+                <i class="fas fa-image"></i>
+                {{ app()->getLocale() === 'ar' ? 'صورة الواجهة الرئيسية' : 'Homepage Hero Image' }}
             </a>
             @endif
 

@@ -66,7 +66,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <?php echo app('Illuminate\Foundation\Vite')(['resources/css/app.css', 'resources/js/app.js']); ?>
 
-    <link rel="stylesheet" href="<?php echo e(asset('css/layout-app.css')); ?>">
+    <link rel="stylesheet" href="<?php echo e(asset('css/layout-app.css')); ?>?v=<?php echo e(filemtime(public_path('css/layout-app.css'))); ?>">
     <link rel="stylesheet" href="<?php echo e(asset('css/footer.css')); ?>">
     <?php echo $__env->yieldPushContent('styles'); ?>
 </head>
@@ -204,6 +204,51 @@
     <?php echo $__env->make('partials.footer', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
 
     <?php echo $__env->yieldPushContent('scripts'); ?>
+
+    
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const cards = Array.from(document.querySelectorAll(
+            '.quick-gateway-card, .fajr-member-box, .faculty-member-card-luxury, .dept-card-item, .dept-card-box, .pub-clean-card, .pub-item-card, .faculty-card, .profile-content-card'
+        ));
+        const headers = Array.from(document.querySelectorAll('.portal-section-header'));
+
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduced || !('IntersectionObserver' in window)) {
+            cards.forEach((el) => el.classList.add('is-visible'));
+            headers.forEach((el) => el.classList.add('is-visible'));
+            return;
+        }
+
+        cards.forEach((card, i) => {
+            card.classList.add('fajr-anim-card');
+            card.style.transitionDelay = ((i % 3) * 85) + 'ms';
+        });
+        headers.forEach((h) => h.classList.add('fajr-anim-header'));
+
+        const revealObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.12, rootMargin: '0px 0px -25px 0px' });
+
+        cards.forEach((c) => revealObserver.observe(c));
+        headers.forEach((h) => revealObserver.observe(h));
+
+        if (window.innerWidth <= 992) {
+            const focusObserver = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    entry.target.classList.toggle('is-in-focus', entry.isIntersecting);
+                });
+            }, { threshold: 0.55, rootMargin: '-12% 0px -12% 0px' });
+
+            cards.forEach((c) => focusObserver.observe(c));
+        }
+    });
+    </script>
 </body>
 </html>
 <?php /**PATH C:\Users\mb\Desktop\fajr-faculty-portal\resources\views/layouts/app.blade.php ENDPATH**/ ?>

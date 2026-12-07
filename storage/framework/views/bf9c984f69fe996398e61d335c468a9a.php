@@ -33,7 +33,7 @@
 <?php $__env->stopPush(); ?>
 
 <?php $__env->startPush('styles'); ?>
-    <link rel="stylesheet" href="<?php echo e(asset('css/public-faculty.css')); ?>">
+    <link rel="stylesheet" href="<?php echo e(asset('css/public-faculty.css')); ?>?v=<?php echo e(filemtime(public_path('css/public-faculty.css'))); ?>">
 <?php $__env->stopPush(); ?>
 
 <?php $__env->startSection('content'); ?>

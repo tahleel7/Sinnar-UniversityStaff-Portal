@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\AdminAccountController;
 use App\Http\Controllers\Admin\FacultyManagementController;
 use App\Http\Controllers\Admin\AcademicStructureController;
 use App\Http\Controllers\Admin\ProgramCoordinatorController;
+use App\Http\Controllers\Admin\SiteSettingController;
 use App\Http\Controllers\Faculty\ProgramCoordinatorFacultyController;
 use Illuminate\Support\Facades\Route;
 
@@ -167,6 +168,14 @@ Route::prefix('{locale}')->whereIn('locale', ['ar', 'en'])->group(function () {
             Route::put('/structure/specialization/{id}', [AcademicStructureController::class, 'updateSpecialization'])->name('structure.specialization.update');
             Route::delete('/structure/specialization/{id}', [AcademicStructureController::class, 'destroySpecialization'])->name('structure.specialization.destroy');
             Route::get('/structure/specialization/{id}', fn($locale) => redirect()->route('admin.structure.index', ['locale' => $locale, 'tab' => 'specializations']));
+
+            // Portal Appearance / Hero Media Settings
+            Route::get('/site-settings', [SiteSettingController::class, 'index'])->name('site-settings.index');
+            Route::post('/site-settings/hero-image', [SiteSettingController::class, 'updateHeroImage'])->name('site-settings.hero-image.update');
+            Route::delete('/site-settings/hero-image/slide', [SiteSettingController::class, 'destroySlide'])->name('site-settings.hero-image.slide.destroy');
+            Route::post('/site-settings/hero-image/move', [SiteSettingController::class, 'moveSlide'])->name('site-settings.hero-image.move');
+            Route::delete('/site-settings/hero-image', [SiteSettingController::class, 'destroyHeroImage'])->name('site-settings.hero-image.destroy');
+            Route::post('/site-settings/hero-image/restore', [SiteSettingController::class, 'restoreHeroImage'])->name('site-settings.hero-image.restore');
         });
     });
 });

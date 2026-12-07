@@ -55,13 +55,16 @@
 
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+        html, body {
+            max-width: 100%;
+            overflow-x: clip;
+        }
         body {
             background-color: var(--bg-light);
             color: var(--text-dark);
             min-height: 100vh;
             display: flex;
             flex-direction: column;
-            overflow-x: hidden;
         }
 
         /* ── University Utility Topbar (Signature Smart Blue Luxury Gradient) ── */
@@ -350,10 +353,12 @@
         }
         .hero-circular-frame-wrap {
             display: flex;
+            flex-direction: column;
             justify-content: center;
             align-items: center;
             position: relative;
             margin-inline-start: 2.5rem;
+            gap: 1.15rem;
         }
         .hero-circular-portal {
             width: 440px;
@@ -373,16 +378,54 @@
             transform: scale(1.02);
             box-shadow: 0 0 0 15px rgba(2, 132, 199, 0.50), 0 0 0 32px rgba(2, 132, 199, 0.24), 0 45px 90px rgba(0, 0, 0, 0.75);
         }
-        .hero-circular-portal img {
+        .hero-circular-portal img,
+        .hero-circular-portal .hero-slide-img {
+            position: absolute;
+            inset: 0;
             width: 100%;
             height: 100%;
             object-fit: cover;
             object-position: center center;
             display: block;
-            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            opacity: 0;
+            transform: scale(1);
+            transition: opacity 1s cubic-bezier(0.4, 0, 0.2, 1), transform 6s ease-out;
+            pointer-events: none;
         }
-        .hero-circular-portal:hover img {
+        .hero-circular-portal .hero-slide-img.is-active {
+            opacity: 1;
             transform: scale(1.06);
+            z-index: 2;
+        }
+        .hero-circular-portal:hover .hero-slide-img.is-active {
+            transform: scale(1.09);
+        }
+        .hero-slider-dots {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            z-index: 6;
+            padding: 0.35rem 0.75rem;
+            border-radius: 999px;
+            background: rgba(7, 31, 58, 0.55);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+        .hero-slider-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            border: none;
+            padding: 0;
+            background: rgba(255, 255, 255, 0.45);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .hero-slider-dot.is-active {
+            width: 22px;
+            background: #38bdf8;
+            box-shadow: 0 0 8px rgba(56, 189, 248, 0.75);
         }
         .hero-text-content {
             text-align: start;
@@ -952,18 +995,169 @@
             background: var(--white);
             border: 1.5px solid var(--card-border);
             border-radius: var(--radius-card);
-            padding: 1.75rem 1.5rem;
+            padding: 1.55rem 1.5rem 1.35rem;
             box-shadow: var(--shadow-subtle);
             text-decoration: none;
             color: inherit;
             transition: all 0.25s ease;
             display: flex;
             flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+        .dept-card-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+            transition: height 0.25s ease;
         }
         .dept-card-box:hover {
             border-color: #0284c7;
             transform: translateY(-4px);
             box-shadow: 0 18px 36px rgba(2, 132, 199, 0.18);
+        }
+        .dept-card-box:hover::before {
+            height: 6px;
+        }
+        .dept-card-box-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+        .dept-card-box .dept-card-icon {
+            width: 50px;
+            height: 50px;
+            background: #e0f2fe;
+            border-radius: 14px;
+            border: 1.5px solid #bae6fd;
+            color: #0284c7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 1.28rem;
+            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.14);
+            transition: all 0.25s ease;
+        }
+        .dept-card-box:hover .dept-card-icon {
+            background: #0284c7;
+            color: #ffffff;
+            box-shadow: 0 6px 18px rgba(2, 132, 199, 0.32);
+            transform: scale(1.06);
+        }
+        .dept-card-badge {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.76rem;
+            font-weight: 800;
+            color: #0369a1;
+            background: #f0f9ff;
+            border: 1px solid #bae6fd;
+            padding: 0.25rem 0.68rem;
+            border-radius: 8px;
+            letter-spacing: 0.04em;
+            line-height: 1.2;
+            flex-shrink: 0;
+        }
+        .dept-card-box-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        .dept-card-box-title {
+            font-size: 1.14rem;
+            font-weight: 800;
+            color: #071527;
+            line-height: 1.42;
+            margin: 0 0 0.45rem;
+            transition: color 0.25s ease;
+        }
+        .dept-card-box:hover .dept-card-box-title {
+            color: #0284c7;
+        }
+        .dept-card-box-desc {
+            font-size: 0.85rem;
+            color: #64748b;
+            line-height: 1.6;
+            margin: 0;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .dept-card-box-footer {
+            margin-top: 1.15rem;
+            padding-top: 0.95rem;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+        .dept-card-faculty-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            background: #f0f9ff;
+            color: #0369a1;
+            border: 1px solid #bae6fd;
+            border-radius: 20px;
+            padding: 0.35rem 0.85rem;
+            font-size: 0.82rem;
+            font-weight: 800;
+        }
+        .dept-card-arrow {
+            background: #0284c7;
+            color: #ffffff;
+            border-color: #0284c7;
+            flex-shrink: 0;
+        }
+
+        @media (max-width: 640px) {
+            .dept-card-box {
+                padding: 1.25rem 1.15rem 1.1rem;
+                border-radius: 16px;
+            }
+            .dept-card-box-header {
+                margin-bottom: 0.85rem;
+            }
+            .dept-card-box .dept-card-icon {
+                width: 44px;
+                height: 44px;
+                border-radius: 12px;
+                font-size: 1.15rem;
+            }
+            .dept-card-badge {
+                font-size: 0.73rem;
+                padding: 0.22rem 0.6rem;
+            }
+            .dept-card-box-title {
+                font-size: 1.04rem;
+                line-height: 1.4;
+                margin-bottom: 0.35rem;
+            }
+            .dept-card-box-desc {
+                font-size: 0.82rem;
+                line-height: 1.55;
+            }
+            .dept-card-box-footer {
+                margin-top: 0.95rem;
+                padding-top: 0.85rem;
+            }
+            .dept-card-faculty-pill {
+                font-size: 0.78rem;
+                padding: 0.3rem 0.75rem;
+            }
+            .dept-card-arrow {
+                width: 34px;
+                height: 34px;
+                font-size: 0.82rem;
+            }
         }
 
         .pub-item-card {
@@ -1106,22 +1300,41 @@
         }
 
         /* ── Hero Section ── */
+        .hero-wave-container.hero-no-image {
+            grid-template-columns: 1fr;
+            max-width: 920px;
+            text-align: center;
+        }
+        .hero-wave-container.hero-no-image .hero-text-content {
+            text-align: center;
+        }
+        .hero-wave-container.hero-no-image .hero-cta-buttons {
+            justify-content: center;
+        }
         @media (max-width: 1024px) {
             .hero-wave-container { grid-template-columns: 1fr; gap: 2rem; text-align: center; }
+            .hero-circular-frame-wrap { order: -1; margin-inline-start: 0; }
+            .hero-text-content { text-align: center; }
             .hero-cta-buttons { justify-content: center; }
-            .hero-circular-portal { width: 320px; height: 320px; margin: 0 auto; }
+            .hero-circular-portal { width: 300px; height: 300px; margin: 0 auto; }
             .hero-campus-image-card { height: 260px; }
         }
         @media (max-width: 640px) {
-            .hero-wave-wrapper { padding: 2.5rem 1rem 0; }
+            .hero-wave-wrapper { padding: 2rem 1rem 0; }
+            .hero-wave-container { padding: 0 0.5rem 1.25rem; gap: 1.5rem; }
             .hero-main-title { font-size: clamp(1.5rem, 6vw, 2.4rem); }
-            .hero-sub-title { font-size: .9rem; }
-            .hero-circular-portal { width: 230px; height: 230px; }
+            .hero-sub-title { font-size: .92rem; }
+            .hero-circular-portal {
+                width: 220px;
+                height: 220px;
+                border-width: 5px;
+                box-shadow: 0 0 0 8px rgba(2, 132, 199, 0.35), 0 0 0 18px rgba(2, 132, 199, 0.16), 0 22px 45px rgba(0, 0, 0, 0.55);
+            }
             .hero-cta-buttons { flex-direction: column; align-items: stretch; gap: .75rem; }
             .btn-cta-gold, .btn-cta-outline { width: 100%; justify-content: center; }
         }
         @media (max-width: 400px) {
-            .hero-circular-portal { width: 180px; height: 180px; }
+            .hero-circular-portal { width: 185px; height: 185px; }
         }
 
         /* ── Metric / Gateway Cards ── */
@@ -1156,10 +1369,35 @@
             .faculty-sidebar { order: -1; }
         }
 
-        /* ── Sections & Containers ── */
+        /* ── Sections, Containers & Navy Hero Banners (Mobile) ── */
         @media (max-width: 768px) {
+            .container {
+                padding-left: 1rem !important;
+                padding-right: 1rem !important;
+            }
             .section-container { padding: 2rem 1rem; }
             .page-section-wrap { padding: 1.5rem 1rem; }
+            .hero-shapes-container { display: none !important; }
+            .page-hero-banner,
+            .faculty-hero-banner,
+            .profile-hero-banner {
+                padding: 2rem 0 3.5rem;
+            }
+            .page-hero-banner h1,
+            .faculty-hero-banner h1 {
+                font-size: clamp(1.45rem, 5.5vw, 1.9rem);
+            }
+            .page-hero-banner p,
+            .faculty-hero-banner p {
+                font-size: 0.92rem;
+                line-height: 1.65;
+            }
+        }
+        @media (max-width: 480px) {
+            .container {
+                padding-left: 0.85rem !important;
+                padding-right: 0.85rem !important;
+            }
         }
 
         /* ── Pagination ── */
@@ -1171,4 +1409,69 @@
         @media (max-width: 400px) {
             .fajr-nav-actions { gap: .3rem; }
             .btn-lang-pill span { display: none; }
+        }
+
+        /* ── Global Dynamic Card Reveal & Elevation (united.sd style) ── */
+        .fajr-anim-card {
+            opacity: 0;
+            transform: scale(0.74) translateY(28px);
+            transition:
+                opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.35s ease,
+                border-color 0.35s ease;
+            will-change: opacity, transform;
+        }
+        .fajr-anim-card.is-visible {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+            box-shadow: 0 10px 25px -4px rgba(11, 31, 58, 0.08), 0 2px 8px -2px rgba(11, 31, 58, 0.04);
+        }
+        .fajr-anim-card.is-visible.is-in-focus,
+        .fajr-anim-card.is-visible:hover {
+            box-shadow: 0 22px 45px -8px rgba(7, 21, 39, 0.14), 0 0 0 1.5px #0284c7;
+            border-color: transparent;
+            transform: translateY(-8px) scale(1.01);
+        }
+
+        /* Independent bounceIn for card icons & avatars when revealed */
+        .fajr-anim-card.is-visible .gateway-icon-box,
+        .fajr-anim-card.is-visible .dept-card-icon,
+        .fajr-anim-card.is-visible .member-photo-frame,
+        .fajr-anim-card.is-visible .pub-card-badge,
+        .fajr-anim-card.is-visible .faculty-card-photo {
+            animation: fajrBounceIn 0.85s cubic-bezier(0.215, 0.61, 0.355, 1) both;
+        }
+        @keyframes fajrBounceIn {
+            0% { opacity: 0; transform: scale3d(0.45, 0.45, 0.45); }
+            45% { opacity: 1; transform: scale3d(1.08, 1.08, 1.08); }
+            72% { transform: scale3d(0.96, 0.96, 0.96); }
+            100% { opacity: 1; transform: scale3d(1, 1, 1); }
+        }
+
+        /* Section headers fadeInUp */
+        .fajr-anim-header {
+            opacity: 0;
+            transform: translateY(22px);
+            transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .fajr-anim-header.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .fajr-anim-card,
+            .fajr-anim-header {
+                opacity: 1 !important;
+                transform: none !important;
+                transition: none !important;
+            }
+            .fajr-anim-card.is-visible .gateway-icon-box,
+            .fajr-anim-card.is-visible .dept-card-icon,
+            .fajr-anim-card.is-visible .member-photo-frame,
+            .fajr-anim-card.is-visible .pub-card-badge,
+            .fajr-anim-card.is-visible .faculty-card-photo {
+                animation: none !important;
+            }
         }

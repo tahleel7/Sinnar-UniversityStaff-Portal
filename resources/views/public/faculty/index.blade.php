@@ -32,7 +32,7 @@
 @endpush
 
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('css/public-faculty.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/public-faculty.css') }}?v={{ filemtime(public_path('css/public-faculty.css')) }}">
 @endpush
 
 @section('content')

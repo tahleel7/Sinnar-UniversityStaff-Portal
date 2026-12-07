@@ -72,7 +72,9 @@
 @endpush
 
 @push('styles')
-    <link rel="preload" as="image" href="{{ asset('images/faculty-members-hero.jpg') }}" fetchpriority="high">
+    @if(!empty($heroCircularImageUrl))
+    <link rel="preload" as="image" href="{{ $heroCircularImageUrl }}" fetchpriority="high">
+    @endif
     <link rel="stylesheet" href="{{ asset('css/public-home.css') }}">
 @endpush
 
@@ -80,7 +82,7 @@
 
 {{-- ── 1. Hero Wave Section (Clean Luxury Focus) ── --}}
 <section class="hero-wave-wrapper">
-    <div class="hero-wave-container">
+    <div class="hero-wave-container {{ empty($heroCircularImageUrl) ? 'hero-no-image' : '' }}">
         {{-- Text & CTAs (Right in RTL, Left in LTR) with High Contrast Typography --}}
         <div class="hero-text-content">
             <h1 class="hero-main-title">
@@ -107,13 +109,34 @@
             </div>
         </div>
 
-        {{-- Campus / Faculty Grand Circular Portal Frame (Left in RTL, Right in LTR) --}}
+        @php
+            $slidesList = !empty($heroSlides) ? $heroSlides : (!empty($heroCircularImageUrl) ? [$heroCircularImageUrl] : []);
+        @endphp
+        @if(!empty($slidesList))
+        {{-- Campus / Faculty Grand Circular Portal Frame (Left in RTL, Right in LTR, Top on Mobile) --}}
         <div class="hero-circular-frame-wrap">
             {{-- Grand Circular Luxury Showcase Portal --}}
-            <div class="hero-circular-portal">
-                <img src="{{ asset('images/faculty-members-hero.jpg') }}" alt="{{ app()->getLocale() === 'ar' ? 'أعضاء هيئة التدريس والباحثين — كلية الفجر للعلوم والتكنولوجيا' : 'Faculty Members & Researchers — Al Fajr College of Science and Technology' }}" fetchpriority="high">
+            <div class="hero-circular-portal" id="heroCircularPortal">
+                @foreach($slidesList as $sIdx => $slideUrl)
+                <img src="{{ $slideUrl }}"
+                     alt="{{ app()->getLocale() === 'ar' ? 'أعضاء هيئة التدريس والباحثين — كلية الفجر للعلوم والتكنولوجيا' : 'Faculty Members & Researchers — Al Fajr College of Science and Technology' }}"
+                     class="hero-slide-img {{ $sIdx === 0 ? 'is-active' : '' }}"
+                     @if($sIdx === 0) fetchpriority="high" @else loading="lazy" @endif>
+                @endforeach
             </div>
+
+            @if(count($slidesList) > 1)
+            <div class="hero-slider-dots" id="heroSliderDots" aria-label="{{ app()->getLocale() === 'ar' ? 'التنقل بين الصور' : 'Slide navigation' }}">
+                @foreach($slidesList as $sIdx => $slideUrl)
+                <button type="button"
+                        class="hero-slider-dot {{ $sIdx === 0 ? 'is-active' : '' }}"
+                        data-slide-index="{{ $sIdx }}"
+                        aria-label="{{ ($sIdx + 1) }}"></button>
+                @endforeach
+            </div>
+            @endif
         </div>
+        @endif
     </div>
 
     {{-- The Signature Curved Wave with Golden Stroke (Exact curve from image 2) --}}
@@ -136,7 +159,7 @@
             <div class="gateway-icon-box">
                 <i class="fas fa-graduation-cap"></i>
             </div>
-            <div class="gateway-stat-num">{{ $stats['departments'] ?? 5 }}</div>
+            <div class="gateway-stat-num" data-count="{{ $stats['departments'] ?? 5 }}">0</div>
             <h3 class="gateway-title">{{ app()->getLocale() === 'ar' ? 'البرامج الأكاديمية' : 'Academic Programs' }}</h3>
             <span class="gateway-action-btn">
                 <span>{{ app()->getLocale() === 'ar' ? 'استكشف البرامج' : 'Explore Programs' }}</span>
@@ -150,7 +173,7 @@
             <div class="gateway-icon-box">
                 <i class="fas fa-user-tie"></i>
             </div>
-            <div class="gateway-stat-num">{{ $stats['faculty'] ?? 2 }}</div>
+            <div class="gateway-stat-num" data-count="{{ $stats['faculty'] ?? 2 }}">0</div>
             <h3 class="gateway-title">{{ app()->getLocale() === 'ar' ? 'أعضاء هيئة التدريس' : 'Faculty Members' }}</h3>
             <span class="gateway-action-btn">
                 <span>{{ app()->getLocale() === 'ar' ? 'تصفح الدليل الأكاديمي' : 'Browse Directory' }}</span>
@@ -164,7 +187,7 @@
             <div class="gateway-icon-box">
                 <i class="fas fa-microscope"></i>
             </div>
-            <div class="gateway-stat-num">{{ $stats['publications'] ?? 3 }}</div>
+            <div class="gateway-stat-num" data-count="{{ $stats['publications'] ?? 3 }}">0</div>
             <h3 class="gateway-title">{{ app()->getLocale() === 'ar' ? 'أبحاث ومنشورات محكمة' : 'Scholarly Publications' }}</h3>
             <span class="gateway-action-btn">
                 <span>{{ app()->getLocale() === 'ar' ? 'دليل الأبحاث والمجلة' : 'Explore Research' }}</span>
@@ -175,7 +198,8 @@
 </section>
 
 {{-- ── 3. Faculty Members Showcase Section ── --}}
-<div class="container" style="max-width:1560px; padding:0 2.5rem; margin-bottom:5rem;">
+<section class="home-band home-band-soft">
+<div class="container" style="max-width:1560px; padding:0 2.5rem;">
     {{-- Main Luxury Section Header (Oxford/Main Site Style) --}}
     <div class="portal-section-header">
         <span class="portal-section-tag">{{ app()->getLocale() === 'ar' ? 'نخبة الكفاءات' : 'Faculty Competencies' }}</span>
@@ -277,9 +301,13 @@
         </div>
         @endforeach
     </div>
+</div>
+</section>
 
-    {{-- ── 4. Academic Programs Showcase ── --}}
-    <div id="departments-section" class="portal-section-header" style="margin-top:4rem;">
+{{-- ── 4. Academic Programs Showcase ── --}}
+<section class="home-band home-band-warm">
+<div class="container" style="max-width:1560px; padding:0 2.5rem;">
+    <div id="departments-section" class="portal-section-header">
         <span class="portal-section-tag" style="background:#e0f2fe; color:#0284c7; border-color:#bae6fd;">{{ app()->getLocale() === 'ar' ? 'البرامج الأكاديمية' : 'Academic Programs' }}</span>
         <h2>{{ app()->getLocale() === 'ar' ? 'البرامج الأكاديمية' : 'Academic Programs' }}</h2>
         <p>{{ app()->getLocale() === 'ar' ? 'استعرض الكادر التدريسي والأبحاث المعتمدة مصنفة وفق البرامج الأكاديمية بكلية الفجر' : 'Explore faculty staff and scientific publications categorized by academic program' }}</p>
@@ -344,9 +372,13 @@
         </a>
         @endforeach
     </div>
+</div>
+</section>
 
-    {{-- ── 5. Scholarly Research & Publications Showcase ── --}}
-    <div id="publications-section" class="portal-section-header" style="margin-top:4.5rem;">
+{{-- ── 5. Scholarly Research & Publications Showcase ── --}}
+<section class="home-band home-band-sky">
+<div class="container" style="max-width:1560px; padding:0 2.5rem;">
+    <div id="publications-section" class="portal-section-header">
         <span class="portal-section-tag" style="background:#e0f2fe; color:#0284c7; border-color:#bae6fd;">{{ app()->getLocale() === 'ar' ? 'الإنتاج العلمي' : 'Scholarly Output' }}</span>
         <h2>{{ app()->getLocale() === 'ar' ? 'الأبحاث والمنشورات' : 'Research & Publications' }}</h2>
         <p>{{ app()->getLocale() === 'ar' ? 'أحدث الأبحاث العلمية والأوراق المحكمة المنشورة لأعضاء هيئة التدريس والباحثين' : 'Latest peer-reviewed scientific research and publications by faculty members' }}</p>
@@ -426,6 +458,116 @@
         @endforelse
     </div>
 </div>
+</section>
 
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    // 1. Circular Hero Multi-Image Slider
+    const portal = document.getElementById('heroCircularPortal');
+    if (portal) {
+        const slides = Array.from(portal.querySelectorAll('.hero-slide-img'));
+        const dots = Array.from(document.querySelectorAll('#heroSliderDots .hero-slider-dot'));
+        if (slides.length > 1) {
+            let current = 0;
+            let timer = null;
+
+            function goToSlide(idx) {
+                slides[current].classList.remove('is-active');
+                if (dots[current]) dots[current].classList.remove('is-active');
+                current = (idx + slides.length) % slides.length;
+                slides[current].classList.add('is-active');
+                if (dots[current]) dots[current].classList.add('is-active');
+            }
+
+            function startAuto() {
+                stopAuto();
+                timer = setInterval(() => goToSlide(current + 1), 4500);
+            }
+
+            function stopAuto() {
+                if (timer) {
+                    clearInterval(timer);
+                    timer = null;
+                }
+            }
+
+            dots.forEach((dot) => {
+                dot.addEventListener('click', () => {
+                    goToSlide(parseInt(dot.dataset.slideIndex, 10));
+                    startAuto();
+                });
+            });
+
+            portal.addEventListener('mouseenter', stopAuto);
+            portal.addEventListener('mouseleave', startAuto);
+
+            // Touch swipe support on mobile
+            let touchStartX = 0;
+            portal.addEventListener('touchstart', (e) => {
+                touchStartX = e.changedTouches[0].screenX;
+            }, { passive: true });
+            portal.addEventListener('touchend', (e) => {
+                const diff = e.changedTouches[0].screenX - touchStartX;
+                if (Math.abs(diff) > 35) {
+                    goToSlide(diff < 0 ? current + 1 : current - 1);
+                    startAuto();
+                }
+            }, { passive: true });
+
+            startAuto();
+        }
+    }
+
+    // 2. Animated Stat Numbers (Count-Up with easeOutCubic)
+    const statElements = document.querySelectorAll('.gateway-stat-num[data-count]');
+    function animateCounter(el) {
+        if (el.dataset.animated === '1') return;
+        el.dataset.animated = '1';
+        const target = parseInt(el.dataset.count, 10) || 0;
+        if (target === 0) {
+            el.textContent = '0';
+            return;
+        }
+        const duration = 1100;
+        const startTime = performance.now();
+
+        function tick(now) {
+            const elapsed = now - startTime;
+            const progress = Math.min(elapsed / duration, 1);
+            const eased = 1 - Math.pow(1 - progress, 3);
+            el.textContent = Math.round(target * eased).toLocaleString('en-US');
+            if (progress < 1) {
+                requestAnimationFrame(tick);
+            } else {
+                el.textContent = target.toLocaleString('en-US');
+                el.classList.add('is-counted');
+            }
+        }
+        requestAnimationFrame(tick);
+    }
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+        statElements.forEach((el) => {
+            el.textContent = (parseInt(el.dataset.count, 10) || 0).toLocaleString('en-US');
+        });
+        return;
+    }
+
+    const statObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+                animateCounter(entry.target);
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.25 });
+
+    statElements.forEach((el) => statObserver.observe(el));
+});
+</script>
+@endpush
 

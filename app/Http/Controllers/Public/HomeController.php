@@ -7,6 +7,7 @@ use App\Models\Department;
 use App\Models\FacultyMember;
 use App\Models\Publication;
 use App\Models\ResearchProject;
+use App\Models\SiteSetting;
 
 class HomeController extends Controller
 {
@@ -41,6 +42,9 @@ class HomeController extends Controller
             ->take(6)
             ->get();
 
-        return view('public.home', compact('stats', 'featuredFaculty', 'departments', 'recentPublications'));
+        $heroSlides = SiteSetting::resolveHeroCircularSlides();
+        $heroCircularImageUrl = $heroSlides[0] ?? null;
+
+        return view('public.home', compact('stats', 'featuredFaculty', 'departments', 'recentPublications', 'heroSlides', 'heroCircularImageUrl'));
     }
 }

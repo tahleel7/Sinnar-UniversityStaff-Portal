@@ -750,7 +750,8 @@
     }
     @media (max-width: 768px) {
         .metric-cards-section {
-            margin-top: -2.2rem;
+            margin-top: 1.35rem;
+            margin-bottom: 2rem;
             padding: 0 1.25rem;
         }
         .metrics-grid-row {
@@ -780,7 +781,7 @@
     }
     @media (max-width: 640px) {
         .metric-cards-section {
-            margin-top: -1.8rem;
+            margin-top: 1.15rem;
             padding: 0 1rem;
         }
         .faculty-cards-grid { grid-template-columns: 1fr; }
@@ -873,4 +874,106 @@
     background: #0284c7;
     color: #ffffff;
     box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35);
+}
+
+/* ── Dynamic Scroll Reveal & Active Card Elevation ── */
+.card-reveal {
+    opacity: 0;
+    transform: translateY(26px) scale(0.975);
+    transition:
+        opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.35s ease,
+        border-color 0.35s ease;
+    will-change: opacity, transform;
+}
+.card-reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+.card-reveal.is-visible.is-in-focus {
+    border-color: rgba(2, 132, 199, 0.55);
+    box-shadow: 0 16px 36px rgba(2, 132, 199, 0.14), 0 4px 12px rgba(11, 31, 58, 0.06);
+    transform: translateY(-3px) scale(1.01);
+}
+.quick-gateway-card .gateway-stat-num.is-counted {
+    animation: statPop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes statPop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.12); color: #0284c7; }
+    100% { transform: scale(1); }
+}
+
+/* ── Alternating Full-Bleed Contrast Bands (Al Fajr Blue/Slate Theme) ── */
+.home-band {
+    padding: 4.5rem 0;
+    position: relative;
+}
+.home-band-soft {
+    background: linear-gradient(180deg, #f4f8fd 0%, #eaf2fb 100%);
+    border-top: 1px solid #dce8f5;
+}
+.home-band-warm {
+    background: linear-gradient(180deg, #e7f1fb 0%, #eef6fd 100%);
+    border-top: 1px solid #d1e3f6;
+    border-bottom: 1px solid #d1e3f6;
+}
+.home-band-sky {
+    background: linear-gradient(180deg, #f4f8fd 0%, #eaf2fb 100%);
+}
+.home-band .fajr-member-box,
+.home-band .faculty-member-card-luxury,
+.home-band .dept-card-item,
+.home-band .pub-clean-card,
+.metric-cards-section .quick-gateway-card {
+    background: linear-gradient(180deg, #f7fbff 0%, #ffffff 36%);
+    border: 1.5px solid #dbe7f3;
+    border-radius: 20px;
+    box-shadow: 0 12px 28px -5px rgba(11, 31, 58, 0.10), 0 4px 10px -2px rgba(2, 132, 199, 0.05);
+}
+.home-band .pub-clean-card::before,
+.home-band .dept-card-item::before,
+.home-band .fajr-member-box::before,
+.home-band .faculty-member-card-luxury::before {
+    height: 4px;
+}
+.home-band .dept-card-item:hover,
+.home-band .pub-clean-card:hover,
+.home-band .fajr-member-box:hover,
+.home-band .faculty-member-card-luxury:hover,
+.metric-cards-section .quick-gateway-card:hover,
+.home-band .dept-card-item.is-in-focus,
+.home-band .pub-clean-card.is-in-focus,
+.home-band .fajr-member-box.is-in-focus,
+.home-band .faculty-member-card-luxury.is-in-focus,
+.metric-cards-section .quick-gateway-card.is-in-focus {
+    transform: translateY(-8px);
+    box-shadow: 0 22px 45px -8px rgba(7, 21, 39, 0.15), 0 0 0 1.5px #0284c7;
+    border-color: transparent;
+}
+.home-band .dept-card-item:hover::before,
+.home-band .pub-clean-card:hover::before,
+.home-band .fajr-member-box:hover::before,
+.home-band .faculty-member-card-luxury:hover::before,
+.home-band .dept-card-item.is-in-focus::before,
+.home-band .pub-clean-card.is-in-focus::before,
+.home-band .fajr-member-box.is-in-focus::before,
+.home-band .faculty-member-card-luxury.is-in-focus::before {
+    height: 6px;
+}
+@media (max-width: 768px) {
+    .home-band {
+        padding: 3rem 0;
+    }
+    .home-band .container {
+        padding: 0 1rem !important;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .card-reveal {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+    }
 }
