@@ -114,6 +114,7 @@
                 <h1>@yield('page-title', app()->getLocale() === 'ar' ? 'لوحة التحكم' : 'Dashboard')</h1>
             </div>
             <div class="topbar-right">
+                <a href="{{ route('language.switch', ['locale' => app()->getLocale() === 'ar' ? 'en' : 'ar']) }}" style="display:inline-flex; align-items:center; gap:.4rem; padding:.38rem .85rem; border-radius:999px; background:#f0f9ff; border:1.5px solid #bae6fd; color:#0284c7; font-size:.82rem; font-weight:800; text-decoration:none; transition:all .2s ease;" title="{{ app()->getLocale() === 'ar' ? 'Switch to English' : 'التبديل إلى العربية' }}"><i class="fas fa-globe"></i><span>{{ app()->getLocale() === 'ar' ? 'EN' : 'عربي' }}</span></a>
                 <a href="{{ route('admin.account.edit', ['locale' => app()->getLocale()]) }}" class="topbar-user" style="text-decoration:none; padding:.35rem .75rem; border-radius:12px; transition:all .15s ease;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='transparent'" title="{{ app()->getLocale() === 'ar' ? 'إعدادات الحساب وتغيير كلمة المرور' : 'Account & Security Settings' }}">
                     <div class="topbar-avatar">{{ Str::upper(Str::substr(auth()->user()->name ?? 'A', 0, 1)) }}</div>
                     <div class="topbar-user-info">

@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <?php echo app('Illuminate\Foundation\Vite')(['resources/css/app.css', 'resources/js/app.js']); ?>
 
-    <link rel="stylesheet" href="<?php echo e(asset('css/layout-faculty.css')); ?>">
+    <link rel="stylesheet" href="<?php echo e(asset('css/layout-faculty.css')); ?>?v=<?php echo e(filemtime(public_path('css/layout-faculty.css'))); ?>">
     <link rel="stylesheet" href="<?php echo e(asset('css/footer.css')); ?>">
     <?php echo $__env->yieldPushContent('styles'); ?>
 </head>

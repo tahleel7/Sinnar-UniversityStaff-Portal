@@ -1,9 +1,11 @@
 /* ── Public Portal Layout Stylesheet ── */
 :root, [dir="rtl"] {
     --hero-gradient: linear-gradient(to left, rgba(7, 21, 39, 0.90) 0%, rgba(7, 21, 39, 0.70) 45%, rgba(11, 31, 58, 0.20) 80%, rgba(11, 31, 58, 0.05) 100%);
+    --hero-bg-pos: left 25%;
 }
 [dir="ltr"] {
     --hero-gradient: linear-gradient(to right, rgba(7, 21, 39, 0.90) 0%, rgba(7, 21, 39, 0.70) 45%, rgba(11, 31, 58, 0.20) 80%, rgba(11, 31, 58, 0.05) 100%);
+    --hero-bg-pos: right 25%;
 }
 
         [dir="rtl"], [dir="rtl"] body {
@@ -326,7 +328,7 @@
             background-image: 
                 var(--hero-gradient), url('../images/fajr-building.jpg');
             background-size: cover;
-            background-position: left 25%;
+            background-position: var(--hero-bg-pos, left 25%);
             background-repeat: no-repeat;
             position: relative;
             color: var(--white);

@@ -29,10 +29,29 @@ Route::get('/sitemap.xml', [\App\Http\Controllers\Public\SitemapController::clas
 
 // Language Switch
 Route::get('/language/{locale}', function (string $locale) {
-    if (in_array($locale, ['ar', 'en'])) {
-        session(['locale' => $locale]);
+    if (!in_array($locale, ['ar', 'en'])) {
+        $locale = 'ar';
     }
-    return back();
+    session(['locale' => $locale]);
+
+    $previous = url()->previous();
+    $parsed = parse_url($previous);
+    $path = $parsed['path'] ?? '/';
+
+    if (preg_match('#^/(ar|en)(/.*)?$#', $path, $matches)) {
+        $newPath = '/' . $locale . ($matches[2] ?? '');
+        $query = [];
+        if (!empty($parsed['query'])) {
+            parse_str($parsed['query'], $query);
+            if (array_key_exists('locale', $query)) {
+                $query['locale'] = $locale;
+            }
+        }
+        $target = $newPath . (!empty($query) ? '?' . http_build_query($query) : '');
+        return redirect($target);
+    }
+
+    return redirect()->route('public.home', ['locale' => $locale]);
 })->name('language.switch');
 
 // Default redirect to Arabic homepage
