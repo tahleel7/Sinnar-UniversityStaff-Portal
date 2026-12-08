@@ -51,7 +51,7 @@ class FacultyManagementController extends Controller
             });
         }
 
-        $members = $query->orderBy('last_name_ar')->paginate(20);
+        $members = $query->orderByRankHierarchy()->paginate(20);
         
         $departments = $isCoordinator
             ? $managedDepts
@@ -59,12 +59,10 @@ class FacultyManagementController extends Controller
 
         $ranks = AcademicRank::orderBy('order_level')->get();
         
-        $specializations = $isCoordinator
-            ? \App\Models\Specialization::where('is_active', true)
-                ->where(function($q) use ($managedDeptIds) {
-                    $q->whereIn('department_id', $managedDeptIds)->orWhereNull('department_id');
-                })->orderBy('name_ar')->get()
-            : \App\Models\Specialization::where('is_active', true)->orderBy('name_ar')->get();
+        $specializations = \App\Models\Specialization::with('department')
+            ->where('is_active', true)
+            ->orderBy('name_ar')
+            ->get();
 
         return view('admin.faculty.index', compact('members', 'departments', 'ranks', 'specializations', 'isCoordinator', 'managedDepts'));
     }
@@ -223,6 +221,14 @@ class FacultyManagementController extends Controller
             $specId = $validated['specialization_id'] ?? null;
             $spec = $specId ? \App\Models\Specialization::find($specId) : null;
 
+            $titleAr = $validated['title_ar'] ?? 'د.';
+            $titleEn = $validated['title_en'] ?? match ($titleAr) {
+                'أ.د.' => 'Prof.',
+                'م.'   => 'Eng.',
+                'أ.'   => 'Mr.',
+                default => 'Dr.',
+            };
+
             // Update FacultyMember Record
             $memberData = [
                 'department_id'         => $validated['department_id'],
@@ -232,14 +238,14 @@ class FacultyManagementController extends Controller
                 'last_name_ar'          => $validated['last_name_ar'],
                 'first_name_en'         => $validated['first_name_en'],
                 'last_name_en'          => $validated['last_name_en'],
-                'title_ar'              => $validated['title_ar'] ?? 'د.',
-                'title_en'              => $validated['title_en'] ?? 'Dr.',
+                'title_ar'              => $titleAr,
+                'title_en'              => $titleEn,
                 'gender'                => $validated['gender'],
                 'institutional_email'   => $validated['email'],
                 'profile_status'        => $validated['profile_status'],
                 'is_public'             => $validated['profile_status'] === 'published',
-                'sub_specialization_ar' => $spec ? $spec->name_ar : ($validated['sub_specialization_ar'] ?? $facultyMember->sub_specialization_ar),
-                'sub_specialization_en' => $spec ? $spec->name_en : ($validated['sub_specialization_en'] ?? $facultyMember->sub_specialization_en),
+                'sub_specialization_ar' => $spec ? $spec->name_ar : ($validated['sub_specialization_ar'] ?? null),
+                'sub_specialization_en' => $spec ? $spec->name_en : ($validated['sub_specialization_en'] ?? null),
             ];
 
             if ($validated['profile_status'] === 'published' && !$facultyMember->published_at) {

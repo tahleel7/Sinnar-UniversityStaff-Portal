@@ -35,11 +35,7 @@ class FacultyDirectoryController extends Controller
             $query->whereHas('academicRank', fn($q) => $q->where('slug', $rankSlug));
         }
 
-        $faculty = $query->join('academic_ranks', 'faculty_members.academic_rank_id', '=', 'academic_ranks.id')
-            ->select('faculty_members.*')
-            ->orderBy('academic_ranks.order_level', 'asc')
-            ->orderBy('faculty_members.first_name_ar', 'asc')
-            ->orderBy('faculty_members.last_name_ar', 'asc')
+        $faculty = $query->orderByRankHierarchy()
             ->paginate(15);
 
         $departments = Department::where('is_active', true)->orderBy('name_ar')->get();

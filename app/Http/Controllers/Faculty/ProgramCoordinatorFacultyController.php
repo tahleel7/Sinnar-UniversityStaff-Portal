@@ -59,10 +59,10 @@ class ProgramCoordinatorFacultyController extends Controller
             $query->where('academic_rank_id', $request->input('rank'));
         }
 
-        $members = $query->latest()->paginate(15)->withQueryString();
+        $members = $query->orderByRankHierarchy()->paginate(15)->withQueryString();
 
         $ranks = AcademicRank::where('is_active', true)->orderBy('order_level')->get();
-        $specializations = Specialization::where('department_id', $department->id)->where('is_active', true)->orderBy('name_ar')->get();
+        $specializations = Specialization::with('department')->where('is_active', true)->orderBy('name_ar')->get();
 
         return view('faculty.coordinator.index', compact('department', 'members', 'ranks', 'specializations'));
     }

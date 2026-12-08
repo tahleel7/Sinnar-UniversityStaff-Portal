@@ -632,12 +632,19 @@
                                     <?php echo e(app()->getLocale() === 'ar' ? 'البرنامج / القسم الأكاديمي *' : 'Academic Program *'); ?>
 
                                 </label>
-                                <select name="department_id" required class="expert-select">
-                                    <option value=""><?php echo e(app()->getLocale() === 'ar' ? '— اختر البرنامج الأكاديمي —' : '— Select Program —'); ?></option>
-                                    <?php $__currentLoopData = $departments; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $dept): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                                        <option value="<?php echo e($dept->id); ?>"><?php echo e(app()->getLocale() === 'ar' ? $dept->name_ar : $dept->name_en); ?></option>
-                                    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-                                </select>
+                                <?php if(isset($managedDepartment) && $managedDepartment && !$user->isSuperAdmin()): ?>
+                                    <input type="hidden" name="department_id" value="<?php echo e($managedDepartment->id); ?>">
+                                    <select class="expert-select" disabled style="background:#f1f5f9 !important; cursor:not-allowed;">
+                                        <option value="<?php echo e($managedDepartment->id); ?>" selected><?php echo e(app()->getLocale() === 'ar' ? $managedDepartment->name_ar : $managedDepartment->name_en); ?></option>
+                                    </select>
+                                <?php else: ?>
+                                    <select name="department_id" required class="expert-select">
+                                        <option value=""><?php echo e(app()->getLocale() === 'ar' ? '— اختر البرنامج الأكاديمي —' : '— Select Program —'); ?></option>
+                                        <?php $__currentLoopData = $departments; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $dept): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                            <option value="<?php echo e($dept->id); ?>" <?php echo e((isset($managedDepartment) && $managedDepartment?->id === $dept->id) ? 'selected' : ''); ?>><?php echo e(app()->getLocale() === 'ar' ? $dept->name_ar : $dept->name_en); ?></option>
+                                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                                    </select>
+                                <?php endif; ?>
                             </div>
 
                             
@@ -774,4 +781,4 @@ document.addEventListener('keydown', function(e) {
 </script>
 <?php $__env->stopSection(); ?>
 
-<?php echo $__env->make('layouts.admin', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\Users\mb\Desktop\fajr-faculty-portal\resources\views/admin/account/index.blade.php ENDPATH**/ ?>
+<?php echo $__env->make('layouts.admin', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\Users\mb\Desktop\fajr-faculty-portal\resources\views\admin\account\index.blade.php ENDPATH**/ ?>

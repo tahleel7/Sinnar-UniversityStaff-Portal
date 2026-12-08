@@ -363,9 +363,12 @@
                         {{ app()->getLocale() === 'ar' ? 'التخصص الدقيق بالبرنامج' : 'Specialization' }}
                     </label>
                     <select name="specialization_id" class="form-control" style="border-radius:10px;">
-                        <option value="">{{ app()->getLocale() === 'ar' ? '— اختر التخصص إن وُجد —' : '— Optional —' }}</option>
+                        <option value="">{{ app()->getLocale() === 'ar' ? '— بدون تخصص —' : '— No Specialization —' }}</option>
                         @foreach($specializations as $sp)
-                            <option value="{{ $sp->id }}">{{ $sp->name_ar }}</option>
+                            <option value="{{ $sp->id }}">
+                                {{ app()->getLocale() === 'ar' ? $sp->name_ar : $sp->name_en }}
+                                @if($sp->department) ({{ app()->getLocale() === 'ar' ? $sp->department->name_ar : $sp->department->code }}) @endif
+                            </option>
                         @endforeach
                     </select>
                 </div>

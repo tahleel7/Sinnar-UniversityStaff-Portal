@@ -128,7 +128,7 @@
                         <th style="padding:1rem 1.5rem;"><?php echo e(app()->getLocale() === 'ar' ? 'الكلية' : 'College'); ?></th>
                         <th style="padding:1rem 1.5rem;"><?php echo e(app()->getLocale() === 'ar' ? 'المنسق المسؤول' : 'Coordinator'); ?></th>
                         <th style="padding:1rem 1.5rem;"><?php echo e(app()->getLocale() === 'ar' ? 'بيانات التواصل' : 'Contact'); ?></th>
-                        <th style="padding:1rem 1.5rem; text-align:center;"><?php echo e(app()->getLocale() === 'ar' ? 'أساتذة البرنامج' : 'Faculty Count'); ?></th>
+                        <th style="padding:1rem 1.25rem; text-align:center; white-space:nowrap;"><?php echo e(app()->getLocale() === 'ar' ? 'أساتذة البرنامج' : 'Faculty Count'); ?></th>
                         <th style="padding:1rem 1.5rem; text-align:center;"><?php echo e(app()->getLocale() === 'ar' ? 'الإجراءات' : 'Actions'); ?></th>
                     </tr>
                 </thead>
@@ -137,12 +137,12 @@
                     <?php $mgr = $dept->manager; ?>
                     <tr style="border-bottom:1px solid #f1f5f9; transition:background .15s;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='#ffffff'">
                         <td style="padding:1.25rem 1.5rem;">
-                            <div style="font-weight:900; color:#0f172a; font-size:.98rem;"><?php echo e($dept->name_ar); ?></div>
+                            <div style="font-weight:900; color:#0f172a; font-size:.98rem;"><?php echo e(app()->getLocale() === 'ar' ? $dept->name_ar : $dept->name_en); ?></div>
                             <div style="color:#64748b; font-size:.82rem;" dir="ltr"><?php echo e($dept->name_en); ?></div>
                         </td>
 
                         <td style="padding:1.25rem 1.5rem;">
-                            <span style="font-weight:700; color:#334155;"><?php echo e($dept->college?->name_ar); ?></span>
+                            <span style="font-weight:700; color:#334155;"><?php echo e(app()->getLocale() === 'ar' ? $dept->college?->name_ar : $dept->college?->name_en); ?></span>
                         </td>
 
                         <td style="padding:1.25rem 1.5rem;">
@@ -169,7 +169,7 @@
                                     <?php if($mgrFac): ?>
                                     <span style="display:inline-flex; align-items:center; gap:.25rem; font-size:.72rem; font-weight:800; background:#ecfdf5; color:#059669; padding:.15rem .55rem; border-radius:6px; border:1px solid #a7f3d0;">
                                         <i class="fas fa-graduation-cap"></i>
-                                        <span><?php echo e($mgrFac->academicRank?->name_ar ?? (app()->getLocale() === 'ar' ? 'عضو تدريس' : 'Faculty')); ?></span>
+                                        <span><?php echo e((app()->getLocale() === 'ar' ? $mgrFac->academicRank?->name_ar : $mgrFac->academicRank?->name_en) ?? (app()->getLocale() === 'ar' ? 'عضو تدريس' : 'Faculty')); ?></span>
                                     </span>
                                     <?php else: ?>
                                     <span style="display:inline-flex; align-items:center; gap:.25rem; font-size:.72rem; font-weight:800; background:#f1f5f9; color:#475569; padding:.15rem .55rem; border-radius:6px; border:1px solid #cbd5e1;">
@@ -198,10 +198,11 @@
                             <?php endif; ?>
                         </td>
 
-                        <td style="padding:1.25rem 1.5rem; text-align:center;">
-                            <span style="background:#f1f5f9; color:#0f172a; font-weight:800; font-size:.88rem; padding:.35rem .85rem; border-radius:12px; border:1px solid #e2e8f0;">
-                                <?php echo e($dept->facultyMembers->count()); ?> <?php echo e(app()->getLocale() === 'ar' ? 'أعضاء' : 'Members'); ?>
-
+                        <td style="padding:1.25rem 1.25rem; text-align:center; white-space:nowrap;">
+                            <span style="display:inline-flex; align-items:center; justify-content:center; gap:.35rem; background:#f1f5f9; color:#0f172a; font-weight:800; font-size:.85rem; padding:.38rem .85rem; border-radius:999px; border:1px solid #e2e8f0; white-space:nowrap;">
+                                <i class="fas fa-users" style="color:#0284c7; font-size:.78rem;"></i>
+                                <span><?php echo e($dept->facultyMembers->count()); ?></span>
+                                <span><?php echo e(app()->getLocale() === 'ar' ? 'أعضاء' : 'Members'); ?></span>
                             </span>
                         </td>
 
@@ -259,19 +260,20 @@
             <div class="m-card">
                 <div class="m-card-header">
                     <div>
-                        <div class="m-card-title"><?php echo e($dept->name_ar); ?></div>
+                        <div class="m-card-title"><?php echo e(app()->getLocale() === 'ar' ? $dept->name_ar : $dept->name_en); ?></div>
                         <div class="m-card-sub" dir="ltr"><?php echo e($dept->name_en); ?></div>
                     </div>
-                    <span style="background:#f1f5f9; color:#0f172a; font-weight:800; font-size:.76rem; padding:.25rem .65rem; border-radius:10px; border:1px solid #e2e8f0; flex-shrink:0;">
-                        <?php echo e($dept->facultyMembers->count()); ?> <?php echo e(app()->getLocale() === 'ar' ? 'أعضاء' : 'Members'); ?>
-
+                    <span style="display:inline-flex; align-items:center; gap:.3rem; background:#f1f5f9; color:#0f172a; font-weight:800; font-size:.76rem; padding:.28rem .7rem; border-radius:999px; border:1px solid #e2e8f0; flex-shrink:0; white-space:nowrap;">
+                        <i class="fas fa-users" style="color:#0284c7; font-size:.7rem;"></i>
+                        <span><?php echo e($dept->facultyMembers->count()); ?></span>
+                        <span><?php echo e(app()->getLocale() === 'ar' ? 'أعضاء' : 'Members'); ?></span>
                     </span>
                 </div>
 
                 <div class="m-card-body">
                     <div class="m-card-row">
                         <span class="m-card-label"><?php echo e(app()->getLocale() === 'ar' ? 'الكلية:' : 'College:'); ?></span>
-                        <span class="m-card-val"><?php echo e($dept->college?->name_ar); ?></span>
+                        <span class="m-card-val"><?php echo e(app()->getLocale() === 'ar' ? $dept->college?->name_ar : $dept->college?->name_en); ?></span>
                     </div>
                     <div class="m-card-row">
                         <span class="m-card-label"><?php echo e(app()->getLocale() === 'ar' ? 'المنسق:' : 'Coordinator:'); ?></span>
@@ -292,7 +294,7 @@
                                 <span class="m-card-val"><?php echo e($mgr->name); ?></span>
                                 <?php if($mgrFac): ?>
                                     <span style="font-size:.7rem; font-weight:800; background:#ecfdf5; color:#059669; padding:.15rem .5rem; border-radius:6px; border:1px solid #a7f3d0;">
-                                        <i class="fas fa-graduation-cap"></i> <?php echo e($mgrFac->academicRank?->name_ar ?? (app()->getLocale() === 'ar' ? 'عضو تدريس' : 'Faculty')); ?>
+                                        <i class="fas fa-graduation-cap"></i> <?php echo e((app()->getLocale() === 'ar' ? $mgrFac->academicRank?->name_ar : $mgrFac->academicRank?->name_en) ?? (app()->getLocale() === 'ar' ? 'عضو تدريس' : 'Faculty')); ?>
 
                                     </span>
                                 <?php else: ?>
@@ -390,8 +392,31 @@
             <button type="button" onclick="closeCoordinatorModal()" style="width:34px; height:34px; border-radius:50%; background:#e2e8f0; border:none; font-size:1.25rem; cursor:pointer; color:#475569; display:flex; align-items:center; justify-content:center; transition:all .2s ease;" onmouseover="this.style.background='#cbd5e1'; this.style.color='#0f172a'" onmouseout="this.style.background='#e2e8f0'; this.style.color='#475569'">&times;</button>
         </div>
 
-        <form method="POST" action="<?php echo e(route('admin.coordinators.store', ['locale' => app()->getLocale()])); ?>" style="padding:.9rem 1.6rem; background:#ffffff; display:flex; flex-direction:column; gap:.75rem; overflow-y:auto;">
+        <form id="addCoordinatorForm" method="POST" action="<?php echo e(route('admin.coordinators.store', ['locale' => app()->getLocale()])); ?>" onsubmit="return validateAddCoordinatorForm(event)" novalidate style="padding:.9rem 1.6rem; background:#ffffff; display:flex; flex-direction:column; gap:.75rem; overflow-y:auto;">
             <?php echo csrf_field(); ?>
+            <input type="hidden" name="_form_type" value="add">
+
+            <?php if($errors->any() && old('_form_type') === 'add'): ?>
+            <div style="background:#fef2f2; border:1.5px solid #fca5a5; border-radius:12px; padding:.75rem 1rem; color:#991b1b; font-size:.84rem;">
+                <div style="font-weight:900; display:flex; align-items:center; gap:.45rem; margin-bottom:.35rem;">
+                    <i class="fas fa-circle-exclamation" style="color:#dc2626;"></i>
+                    <span><?php echo e(app()->getLocale() === 'ar' ? 'يرجى تصحيح الحقول التالية قبل الحفظ:' : 'Please fix the following errors:'); ?></span>
+                </div>
+                <ul style="margin:0; padding-inline-start:1.25rem; display:flex; flex-direction:column; gap:.15rem; font-weight:700;">
+                    <?php $__currentLoopData = $errors->all(); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $err): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                        <li><?php echo e($err); ?></li>
+                    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                </ul>
+            </div>
+            <?php endif; ?>
+
+            <div id="addModalClientError" style="display:none; background:#fef2f2; border:1.5px solid #fca5a5; border-radius:12px; padding:.75rem 1rem; color:#991b1b; font-size:.84rem;">
+                <div style="font-weight:900; display:flex; align-items:center; gap:.45rem; margin-bottom:.35rem;">
+                    <i class="fas fa-circle-exclamation" style="color:#dc2626;"></i>
+                    <span><?php echo e(app()->getLocale() === 'ar' ? 'يرجى استكمال الحقول المطلوبة التالية:' : 'Please complete the required fields:'); ?></span>
+                </div>
+                <ul id="addModalClientErrorList" style="margin:0; padding-inline-start:1.25rem; display:flex; flex-direction:column; gap:.15rem; font-weight:700;"></ul>
+            </div>
 
             
             <?php $unassignedDepts = $departments->whereNull('manager_user_id'); ?>
@@ -408,10 +433,10 @@
 
                         </span>
                     </div>
-                    <select id="modalDepartmentSelect" name="department_id" required class="expert-input" style="font-weight:800; font-size:.88rem; border-color:#0284c7; background:#ffffff !important;">
+                    <select id="modalDepartmentSelect" name="department_id" required class="expert-input" style="font-weight:800; font-size:.88rem; border-color:<?php echo e($errors->has('department_id') && old('_form_type') === 'add' ? '#ef4444' : '#0284c7'); ?>; background:#ffffff !important;">
                         <option value=""><?php echo e(app()->getLocale() === 'ar' ? '— اختر البرنامج الأكاديمي —' : '— Select Academic Program —'); ?></option>
                         <?php $__empty_1 = true; $__currentLoopData = $unassignedDepts; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $d): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
-                            <option value="<?php echo e($d->id); ?>"><?php echo e(app()->getLocale() === 'ar' ? $d->name_ar : $d->name_en); ?></option>
+                            <option value="<?php echo e($d->id); ?>" <?php echo e(old('_form_type') === 'add' && old('department_id') == $d->id ? 'selected' : ''); ?>><?php echo e(app()->getLocale() === 'ar' ? $d->name_ar : $d->name_en); ?></option>
                         <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
                             <option value="" disabled><?php echo e(app()->getLocale() === 'ar' ? 'جميع البرامج الأكاديمية تم تعيين منسقين لها بالفعل' : 'All academic programs already have assigned coordinators'); ?></option>
                         <?php endif; ?>
@@ -426,11 +451,11 @@
                     </div>
                     <div style="display:grid; grid-template-columns:1fr 1fr; gap:.5rem;">
                         <label style="display:flex; align-items:center; justify-content:center; gap:.4rem; font-size:.82rem; font-weight:800; color:#0f172a; cursor:pointer; background:#ffffff; padding:.45rem .6rem; border-radius:8px; border:1.5px solid #bae6fd; box-shadow:0 1px 3px rgba(2,132,199,0.06); text-align:center;">
-                            <input type="radio" name="assign_type" value="new" checked onchange="toggleAssignType('new')" style="accent-color:#0284c7; width:15px; height:15px;">
+                            <input type="radio" name="assign_type" value="new" <?php echo e(old('_form_type') !== 'add' || old('assign_type', 'new') === 'new' ? 'checked' : ''); ?> onchange="toggleAssignType('new')" style="accent-color:#0284c7; width:15px; height:15px;">
                             <span><?php echo e(app()->getLocale() === 'ar' ? 'إنشاء حساب جديد' : 'New Account'); ?></span>
                         </label>
                         <label style="display:flex; align-items:center; justify-content:center; gap:.4rem; font-size:.82rem; font-weight:800; color:#0f172a; cursor:pointer; background:#ffffff; padding:.45rem .6rem; border-radius:8px; border:1.5px solid #e2e8f0; text-align:center;">
-                            <input type="radio" name="assign_type" value="existing" onchange="toggleAssignType('existing')" style="accent-color:#0284c7; width:15px; height:15px;">
+                            <input type="radio" name="assign_type" value="existing" <?php echo e(old('_form_type') === 'add' && old('assign_type') === 'existing' ? 'checked' : ''); ?> onchange="toggleAssignType('existing')" style="accent-color:#0284c7; width:15px; height:15px;">
                             <span><?php echo e(app()->getLocale() === 'ar' ? 'اختيار أستاذ حالي' : 'Existing Faculty'); ?></span>
                         </label>
                     </div>
@@ -444,11 +469,11 @@
                     <?php echo e(app()->getLocale() === 'ar' ? 'اختر الأستاذ الحالي لتعيينه منسقاً لهذا البرنامج *' : 'Select Faculty Member to Assign *'); ?>
 
                 </label>
-                <select name="user_id" class="expert-input" style="font-weight:800; font-size:.88rem; background:#ffffff !important;">
+                <select id="addExistingUserSelect" name="user_id" class="expert-input" style="font-weight:800; font-size:.88rem; background:#ffffff !important; <?php echo e($errors->has('user_id') && old('_form_type') === 'add' ? 'border-color:#ef4444 !important;' : ''); ?>">
                     <option value=""><?php echo e(app()->getLocale() === 'ar' ? '— اختر الأستاذ من أعضاء هيئة التدريس المسجلين —' : '— Select Faculty Member —'); ?></option>
                     <?php $__currentLoopData = $potentialFaculty; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $f): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                         <?php if($f->user): ?>
-                        <option value="<?php echo e($f->user->id); ?>"><?php echo e($f->full_name_ar); ?> — <?php echo e($f->academicRank?->name_ar); ?> (<?php echo e($f->department?->name_ar); ?>)</option>
+                        <option value="<?php echo e($f->user->id); ?>" <?php echo e(old('_form_type') === 'add' && old('user_id') == $f->user->id ? 'selected' : ''); ?>><?php echo e($f->full_name_ar); ?> — <?php echo e($f->academicRank?->name_ar); ?> (<?php echo e($f->department?->name_ar); ?>)</option>
                         <?php endif; ?>
                     <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
                 </select>
@@ -477,11 +502,11 @@
                         <div style="display:grid; grid-template-columns:1fr 1fr; gap:.65rem;">
                             <div>
                                 <label class="expert-label"><?php echo e(app()->getLocale() === 'ar' ? 'الاسم الأول (بالعربية) *' : 'First Name (Arabic) *'); ?></label>
-                                <input type="text" name="first_name_ar" placeholder="مثال: رنا" class="expert-input">
+                                <input type="text" id="addFirstNameAr" name="first_name_ar" value="<?php echo e(old('_form_type') === 'add' ? old('first_name_ar') : ''); ?>" placeholder="مثال: رنا" class="expert-input" style="<?php echo e($errors->has('first_name_ar') && old('_form_type') === 'add' ? 'border-color:#ef4444 !important;' : ''); ?>">
                             </div>
                             <div>
                                 <label class="expert-label"><?php echo e(app()->getLocale() === 'ar' ? 'اسم العائلة (بالعربية) *' : 'Last Name (Arabic) *'); ?></label>
-                                <input type="text" name="last_name_ar" placeholder="مثال: علي" class="expert-input">
+                                <input type="text" id="addLastNameAr" name="last_name_ar" value="<?php echo e(old('_form_type') === 'add' ? old('last_name_ar') : ''); ?>" placeholder="مثال: علي" class="expert-input" style="<?php echo e($errors->has('last_name_ar') && old('_form_type') === 'add' ? 'border-color:#ef4444 !important;' : ''); ?>">
                             </div>
                         </div>
                     </div>
@@ -491,11 +516,11 @@
                         <div style="display:grid; grid-template-columns:1fr 1fr; gap:.65rem;">
                             <div>
                                 <label class="expert-label"><?php echo e(app()->getLocale() === 'ar' ? 'First Name (English) *' : 'First Name (English) *'); ?></label>
-                                <input type="text" name="first_name_en" placeholder="e.g. Rana" dir="ltr" class="expert-input">
+                                <input type="text" id="addFirstNameEn" name="first_name_en" value="<?php echo e(old('_form_type') === 'add' ? old('first_name_en') : ''); ?>" placeholder="e.g. Rana" dir="ltr" class="expert-input" style="<?php echo e($errors->has('first_name_en') && old('_form_type') === 'add' ? 'border-color:#ef4444 !important;' : ''); ?>">
                             </div>
                             <div>
                                 <label class="expert-label"><?php echo e(app()->getLocale() === 'ar' ? 'Last Name (English) *' : 'Last Name (English) *'); ?></label>
-                                <input type="text" name="last_name_en" placeholder="e.g. Ali" dir="ltr" class="expert-input">
+                                <input type="text" id="addLastNameEn" name="last_name_en" value="<?php echo e(old('_form_type') === 'add' ? old('last_name_en') : ''); ?>" placeholder="e.g. Ali" dir="ltr" class="expert-input" style="<?php echo e($errors->has('last_name_en') && old('_form_type') === 'add' ? 'border-color:#ef4444 !important;' : ''); ?>">
                             </div>
                         </div>
                     </div>
@@ -503,7 +528,7 @@
                     
                     <div style="background:#f0fdf4; border:1.5px solid #bbf7d0; border-radius:12px; padding:.75rem 1rem; margin-top:.35rem;">
                         <label style="display:flex; align-items:center; gap:.65rem; cursor:pointer; margin:0; font-weight:800; color:#166534; font-size:.85rem;">
-                            <input type="checkbox" name="is_faculty" id="addCoordIsFaculty" value="1" onchange="document.getElementById('addCoordFacultyFields').style.display = this.checked ? 'flex' : 'none';" style="width:18px; height:18px; accent-color:#16a34a; cursor:pointer;">
+                            <input type="checkbox" name="is_faculty" id="addCoordIsFaculty" value="1" <?php echo e(old('_form_type') === 'add' && old('is_faculty') ? 'checked' : ''); ?> onchange="document.getElementById('addCoordFacultyFields').style.display = this.checked ? 'flex' : 'none';" style="width:18px; height:18px; accent-color:#16a34a; cursor:pointer;">
                             <span><?php echo e(app()->getLocale() === 'ar' ? 'المنسق عضو هيئة تدريس أيضاً (إنشاء ملف أكاديمي)' : 'Coordinator is also a faculty member (create academic profile)'); ?></span>
                         </label>
                         <div style="font-size:.72rem; color:#15803d; margin-top:.3rem; line-height:1.4;">
@@ -512,7 +537,7 @@
                         </div>
                     </div>
 
-                    <div id="addCoordFacultyFields" style="display:none; flex-direction:column; gap:.55rem;">
+                    <div id="addCoordFacultyFields" style="display:<?php echo e(old('_form_type') === 'add' && old('is_faculty') ? 'flex' : 'none'); ?>; flex-direction:column; gap:.55rem;">
                         
                         <div>
                             <label class="expert-label"><?php echo e(app()->getLocale() === 'ar' ? 'الرتبة الأكاديمية للمنسق' : 'Academic Rank'); ?></label>
@@ -559,7 +584,7 @@
                     <div>
                         <label class="expert-label"><?php echo e(app()->getLocale() === 'ar' ? 'البريد الإلكتروني المؤسسي للدخول *' : 'Institutional Email *'); ?></label>
                         <div style="position:relative;">
-                            <input type="email" name="email" placeholder="coordinator@fajr.edu.sd" dir="ltr" class="expert-input" style="padding-<?php echo e(app()->getLocale() === 'ar' ? 'right' : 'left'); ?>:2.25rem;">
+                            <input type="email" id="addCoordEmail" name="email" value="<?php echo e(old('_form_type') === 'add' ? old('email') : ''); ?>" placeholder="coordinator@fajr.edu.sd" dir="ltr" class="expert-input" style="padding-<?php echo e(app()->getLocale() === 'ar' ? 'right' : 'left'); ?>:2.25rem; <?php echo e($errors->has('email') && old('_form_type') === 'add' ? 'border-color:#ef4444 !important;' : ''); ?>">
                             <span style="position:absolute; top:50%; transform:translateY(-50%); <?php echo e(app()->getLocale() === 'ar' ? 'right:10px' : 'left:10px'); ?>; color:#0284c7; font-size:.9rem;"><i class="fas fa-envelope"></i></span>
                         </div>
                     </div>
@@ -568,7 +593,7 @@
                     <div>
                         <label class="expert-label"><?php echo e(app()->getLocale() === 'ar' ? 'كلمة المرور الأولية للدخول *' : 'Initial Password *'); ?></label>
                         <div style="position:relative;">
-                            <input type="text" id="coordPassword" name="password" value="<?php echo e('FajrCoord@' . date('Y')); ?>" dir="ltr" class="expert-input" style="padding-<?php echo e(app()->getLocale() === 'ar' ? 'left' : 'right'); ?>:2.25rem; font-weight:800; color:#0369a1; background:#ffffff !important;">
+                            <input type="text" id="coordPassword" name="password" value="<?php echo e(old('_form_type') === 'add' ? old('password', 'FajrCoord@' . date('Y')) : 'FajrCoord@' . date('Y')); ?>" dir="ltr" class="expert-input" style="padding-<?php echo e(app()->getLocale() === 'ar' ? 'left' : 'right'); ?>:2.25rem; font-weight:800; color:#0369a1; background:#ffffff !important; <?php echo e($errors->has('password') && old('_form_type') === 'add' ? 'border-color:#ef4444 !important;' : ''); ?>">
                             <button type="button" onclick="generateRandomPass()" style="position:absolute; top:50%; transform:translateY(-50%); <?php echo e(app()->getLocale() === 'ar' ? 'left:8px' : 'right:8px'); ?>; background:#e0f2fe; border:none; color:#0284c7; cursor:pointer; width:26px; height:26px; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:.8rem;" title="<?php echo e(app()->getLocale() === 'ar' ? 'توليد كلمة مرور عشوائية' : 'Generate random'); ?>">
                                 <i class="fas fa-arrows-rotate"></i>
                             </button>
@@ -579,7 +604,7 @@
                     <div>
                         <label class="expert-label"><?php echo e(app()->getLocale() === 'ar' ? 'رقم الهاتف / الجوال' : 'Phone Number'); ?></label>
                         <div style="position:relative;">
-                            <input type="text" name="phone" placeholder="+249..." dir="ltr" class="expert-input" style="padding-<?php echo e(app()->getLocale() === 'ar' ? 'right' : 'left'); ?>:2.25rem;">
+                            <input type="text" name="phone" value="<?php echo e(old('_form_type') === 'add' ? old('phone') : ''); ?>" placeholder="+249..." dir="ltr" class="expert-input" style="padding-<?php echo e(app()->getLocale() === 'ar' ? 'right' : 'left'); ?>:2.25rem;">
                             <span style="position:absolute; top:50%; transform:translateY(-50%); <?php echo e(app()->getLocale() === 'ar' ? 'right:10px' : 'left:10px'); ?>; color:#64748b; font-size:.9rem;"><i class="fas fa-phone"></i></span>
                         </div>
                     </div>
@@ -632,9 +657,34 @@
             <button type="button" onclick="closeEditCoordinatorModal()" style="width:34px; height:34px; border-radius:50%; background:#e2e8f0; border:none; font-size:1.25rem; cursor:pointer; color:#475569; display:flex; align-items:center; justify-content:center; transition:all .2s ease;" onmouseover="this.style.background='#cbd5e1'; this.style.color='#0f172a'" onmouseout="this.style.background='#e2e8f0'; this.style.color='#475569'">&times;</button>
         </div>
 
-        <form id="editCoordinatorForm" method="POST" action="" style="padding:.9rem 1.6rem; background:#ffffff; display:flex; flex-direction:column; gap:.75rem; overflow-y:auto;">
+        <form id="editCoordinatorForm" method="POST" action="" onsubmit="return validateEditCoordinatorForm(event)" novalidate style="padding:.9rem 1.6rem; background:#ffffff; display:flex; flex-direction:column; gap:.75rem; overflow-y:auto;">
             <?php echo csrf_field(); ?>
             <?php echo method_field('PUT'); ?>
+            <input type="hidden" name="_form_type" value="edit">
+            <input type="hidden" name="_edit_dept_id" id="editDeptIdHidden" value="<?php echo e(old('_edit_dept_id')); ?>">
+            <input type="hidden" name="_edit_dept_name" id="editDeptNameHidden" value="<?php echo e(old('_edit_dept_name')); ?>">
+
+            <?php if($errors->any() && old('_form_type') === 'edit'): ?>
+            <div style="background:#fef2f2; border:1.5px solid #fca5a5; border-radius:12px; padding:.75rem 1rem; color:#991b1b; font-size:.84rem;">
+                <div style="font-weight:900; display:flex; align-items:center; gap:.45rem; margin-bottom:.35rem;">
+                    <i class="fas fa-circle-exclamation" style="color:#dc2626;"></i>
+                    <span><?php echo e(app()->getLocale() === 'ar' ? 'يرجى تصحيح الحقول التالية قبل حفظ التعديلات:' : 'Please fix the following errors:'); ?></span>
+                </div>
+                <ul style="margin:0; padding-inline-start:1.25rem; display:flex; flex-direction:column; gap:.15rem; font-weight:700;">
+                    <?php $__currentLoopData = $errors->all(); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $err): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                        <li><?php echo e($err); ?></li>
+                    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                </ul>
+            </div>
+            <?php endif; ?>
+
+            <div id="editModalClientError" style="display:none; background:#fef2f2; border:1.5px solid #fca5a5; border-radius:12px; padding:.75rem 1rem; color:#991b1b; font-size:.84rem;">
+                <div style="font-weight:900; display:flex; align-items:center; gap:.45rem; margin-bottom:.35rem;">
+                    <i class="fas fa-circle-exclamation" style="color:#dc2626;"></i>
+                    <span><?php echo e(app()->getLocale() === 'ar' ? 'يرجى استكمال الحقول المطلوبة التالية:' : 'Please complete the required fields:'); ?></span>
+                </div>
+                <ul id="editModalClientErrorList" style="margin:0; padding-inline-start:1.25rem; display:flex; flex-direction:column; gap:.15rem; font-weight:700;"></ul>
+            </div>
 
             
             <div style="background:#f8fafc; border:1.5px solid #e2e8f0; border-radius:14px; padding:.65rem 1.1rem; display:grid; grid-template-columns:1.2fr 1fr; gap:1.25rem; align-items:center;">
@@ -951,6 +1001,129 @@
         document.getElementById('coordPassword').value = pass;
     }
 
+    // ── Client-side Validation Helpers ──
+    function showModalValidationErrors(boxId, listId, errors) {
+        const box = document.getElementById(boxId);
+        const list = document.getElementById(listId);
+        if (!box || !list) return;
+        list.innerHTML = errors.map(err => `<li>${err}</li>`).join('');
+        box.style.display = 'block';
+        box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function clearFieldHighlight(el) {
+        if (el) el.style.borderColor = '';
+    }
+
+    function markFieldError(el) {
+        if (el) el.style.borderColor = '#ef4444';
+    }
+
+    function validateAddCoordinatorForm(e) {
+        const isAr = '<?php echo e(app()->getLocale()); ?>' === 'ar';
+        const errors = [];
+        const deptEl = document.getElementById('modalDepartmentSelect');
+        const assignType = document.querySelector('#addCoordinatorForm input[name="assign_type"]:checked')?.value || 'new';
+        const errBox = document.getElementById('addModalClientError');
+        if (errBox) errBox.style.display = 'none';
+
+        [deptEl, document.getElementById('addExistingUserSelect'), document.getElementById('addFirstNameAr'), document.getElementById('addLastNameAr'), document.getElementById('addFirstNameEn'), document.getElementById('addLastNameEn'), document.getElementById('addCoordEmail'), document.getElementById('coordPassword')].forEach(clearFieldHighlight);
+
+        if (!deptEl || !deptEl.value) {
+            markFieldError(deptEl);
+            errors.push(isAr ? 'يرجى اختيار البرنامج الأكاديمي الشاغر.' : 'Please select a vacant academic program.');
+        }
+
+        if (assignType === 'existing') {
+            const existEl = document.getElementById('addExistingUserSelect');
+            if (!existEl || !existEl.value) {
+                markFieldError(existEl);
+                errors.push(isAr ? 'يرجى اختيار الأستاذ الحالي من القائمة.' : 'Please select an existing faculty member.');
+            }
+        } else {
+            const fnameAr = document.getElementById('addFirstNameAr');
+            const lnameAr = document.getElementById('addLastNameAr');
+            const fnameEn = document.getElementById('addFirstNameEn');
+            const lnameEn = document.getElementById('addLastNameEn');
+            const emailEl = document.getElementById('addCoordEmail');
+            const passEl  = document.getElementById('coordPassword');
+
+            if (!fnameAr.value.trim()) { markFieldError(fnameAr); errors.push(isAr ? 'الاسم الأول (بالعربية) مطلوب.' : 'First Name (Arabic) is required.'); }
+            if (!lnameAr.value.trim()) { markFieldError(lnameAr); errors.push(isAr ? 'اسم العائلة (بالعربية) مطلوب.' : 'Last Name (Arabic) is required.'); }
+            if (!fnameEn.value.trim()) { markFieldError(fnameEn); errors.push(isAr ? 'الاسم الأول (بالإنجليزية) مطلوب.' : 'First Name (English) is required.'); }
+            if (!lnameEn.value.trim()) { markFieldError(lnameEn); errors.push(isAr ? 'اسم العائلة (بالإنجليزية) مطلوب.' : 'Last Name (English) is required.'); }
+            if (!emailEl.value.trim()) {
+                markFieldError(emailEl);
+                errors.push(isAr ? 'البريد الإلكتروني المؤسسي للدخول مطلوب.' : 'Institutional email is required.');
+            } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailEl.value.trim())) {
+                markFieldError(emailEl);
+                errors.push(isAr ? 'صيغة البريد الإلكتروني غير صحيحة.' : 'Please enter a valid email address.');
+            }
+            if (!passEl.value.trim() || passEl.value.trim().length < 6) {
+                markFieldError(passEl);
+                errors.push(isAr ? 'كلمة المرور الأولية مطلوبة (6 أحرف على الأقل).' : 'Password must be at least 6 characters.');
+            }
+        }
+
+        if (errors.length > 0) {
+            e.preventDefault();
+            showModalValidationErrors('addModalClientError', 'addModalClientErrorList', errors);
+            return false;
+        }
+        return true;
+    }
+
+    function validateEditCoordinatorForm(e) {
+        const isAr = '<?php echo e(app()->getLocale()); ?>' === 'ar';
+        const errors = [];
+        const mode = document.getElementById('editModeInput').value;
+        const errBox = document.getElementById('editModalClientError');
+        if (errBox) errBox.style.display = 'none';
+
+        const fnameAr = document.getElementById('editFirstNameAr');
+        const lnameAr = document.getElementById('editLastNameAr');
+        const fnameEn = document.getElementById('editFirstNameEn');
+        const lnameEn = document.getElementById('editLastNameEn');
+        const emailEl = document.getElementById('editEmail');
+        const passEl  = document.getElementById('editPassword');
+        const userEl  = document.getElementById('editSelectUserId');
+        const isFac   = document.getElementById('editIsFaculty').checked;
+
+        [fnameAr, lnameAr, fnameEn, lnameEn, emailEl, passEl, userEl].forEach(clearFieldHighlight);
+
+        if (mode === 'reassign_existing') {
+            if (!userEl.value) {
+                markFieldError(userEl);
+                errors.push(isAr ? 'يرجى اختيار الأستاذ الجديد من القائمة.' : 'Please select the new faculty member.');
+            }
+        } else {
+            if (!fnameAr.value.trim()) { markFieldError(fnameAr); errors.push(isAr ? 'الاسم الأول (بالعربية) مطلوب.' : 'First Name (Arabic) is required.'); }
+            if (!lnameAr.value.trim()) { markFieldError(lnameAr); errors.push(isAr ? 'اسم العائلة (بالعربية) مطلوب.' : 'Last Name (Arabic) is required.'); }
+            if (isFac) {
+                if (!fnameEn.value.trim()) { markFieldError(fnameEn); errors.push(isAr ? 'الاسم الأول (بالإنجليزية) مطلوب عند تفعيل الملف الأكاديمي.' : 'First Name (English) is required for faculty profile.'); }
+                if (!lnameEn.value.trim()) { markFieldError(lnameEn); errors.push(isAr ? 'اسم العائلة (بالإنجليزية) مطلوب عند تفعيل الملف الأكاديمي.' : 'Last Name (English) is required for faculty profile.'); }
+            }
+            if (!emailEl.value.trim()) {
+                markFieldError(emailEl);
+                errors.push(isAr ? 'البريد الإلكتروني المؤسسي مطلوب.' : 'Institutional email is required.');
+            } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailEl.value.trim())) {
+                markFieldError(emailEl);
+                errors.push(isAr ? 'صيغة البريد الإلكتروني غير صحيحة.' : 'Please enter a valid email address.');
+            }
+            if (passEl.value.trim() && passEl.value.trim().length < 6) {
+                markFieldError(passEl);
+                errors.push(isAr ? 'كلمة المرور الجديدة يجب أن لا تقل عن 6 أحرف.' : 'New password must be at least 6 characters.');
+            }
+        }
+
+        if (errors.length > 0) {
+            e.preventDefault();
+            showModalValidationErrors('editModalClientError', 'editModalClientErrorList', errors);
+            return false;
+        }
+        return true;
+    }
+
     // ── Edit Coordinator Modal Controls ──
     function openEditCoordinatorModal(data) {
         const modal = document.getElementById('editCoordinatorModal');
@@ -959,6 +1132,10 @@
         // Set dynamic action URL
         const locale = '<?php echo e(app()->getLocale()); ?>';
         form.action = `/${locale}/admin/coordinators/${data.deptId}`;
+        document.getElementById('editDeptIdHidden').value = data.deptId || '';
+        document.getElementById('editDeptNameHidden').value = data.deptName || '';
+        const errBox = document.getElementById('editModalClientError');
+        if (errBox) errBox.style.display = 'none';
 
         // Populate details header
         document.getElementById('editDeptBadgeText').textContent = data.deptName;
@@ -1083,6 +1260,52 @@
             closeEditCoordinatorModal();
             closeDeleteCoordinatorModal();
         }
+    });
+
+    // Reopen modal & restore previous inputs automatically if server-side validation failed
+    document.addEventListener('DOMContentLoaded', function() {
+        <?php if($errors->any()): ?>
+            const failedFormType = <?php echo json_encode(old('_form_type'), 15, 512) ?>;
+            if (failedFormType === 'add') {
+                toggleAssignType(<?php echo json_encode(old('assign_type', 'new'), 512) ?>);
+                openCoordinatorModal();
+            } else if (failedFormType === 'edit') {
+                const locale = '<?php echo e(app()->getLocale()); ?>';
+                const deptId = <?php echo json_encode(old('_edit_dept_id'), 15, 512) ?>;
+                const deptName = <?php echo json_encode(old('_edit_dept_name'), 15, 512) ?>;
+                const form = document.getElementById('editCoordinatorForm');
+                if (form && deptId) {
+                    form.action = `/${locale}/admin/coordinators/${deptId}`;
+                }
+                if (deptName) {
+                    document.getElementById('editDeptBadgeText').textContent = deptName;
+                }
+                document.getElementById('editFirstNameAr').value = <?php echo json_encode(old('first_name_ar', ''), 512) ?>;
+                document.getElementById('editLastNameAr').value  = <?php echo json_encode(old('last_name_ar', ''), 512) ?>;
+                document.getElementById('editFirstNameEn').value = <?php echo json_encode(old('first_name_en', ''), 512) ?>;
+                document.getElementById('editLastNameEn').value  = <?php echo json_encode(old('last_name_en', ''), 512) ?>;
+                document.getElementById('editEmail').value       = <?php echo json_encode(old('email', ''), 512) ?>;
+                document.getElementById('editPhone').value       = <?php echo json_encode(old('phone', ''), 512) ?>;
+                document.getElementById('editPassword').value    = '';
+
+                const oldRank = <?php echo json_encode(old('academic_rank_id'), 15, 512) ?>;
+                const oldGender = <?php echo json_encode(old('gender'), 15, 512) ?>;
+                const oldTitle = <?php echo json_encode(old('title_ar'), 15, 512) ?>;
+                const oldNewUser = <?php echo json_encode(old('new_user_id'), 15, 512) ?>;
+                if (oldRank) document.getElementById('editAcademicRankId').value = oldRank;
+                if (oldGender) document.getElementById('editGender').value = oldGender;
+                if (oldTitle) document.getElementById('editTitleAr').value = oldTitle;
+                if (oldNewUser) document.getElementById('editSelectUserId').value = oldNewUser;
+
+                const isFac = <?php echo json_encode((bool) old('is_faculty'), 15, 512) ?>;
+                document.getElementById('editIsFaculty').checked = isFac;
+                document.getElementById('editCoordFacultyFields').style.display = isFac ? 'flex' : 'none';
+
+                toggleEditMode(<?php echo json_encode(old('mode', 'update_current'), 512) ?>);
+                document.getElementById('editCoordinatorModal').style.display = 'flex';
+                document.body.style.overflow = 'hidden';
+            }
+        <?php endif; ?>
     });
 </script>
 <?php $__env->stopSection(); ?>

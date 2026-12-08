@@ -27,9 +27,8 @@ class DepartmentController extends Controller
 
         $faculty = $department->facultyMembers()
             ->where('profile_status', 'published')
-            ->with(['academicRank', 'researchInterests'])
-            ->orderBy('first_name_ar')
-            ->orderBy('last_name_ar')
+            ->with(['academicRank', 'specialization', 'researchInterests'])
+            ->orderByRankHierarchy()
             ->get();
 
         return view('public.departments.show', compact('department', 'faculty'));

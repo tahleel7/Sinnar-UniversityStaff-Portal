@@ -11,6 +11,7 @@ use App\Models\Role;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class AdminAccountController extends Controller
 {
@@ -21,10 +22,11 @@ class AdminAccountController extends Controller
     {
         $user = auth()->user();
         $faculty = $user->facultyMember;
+        $managedDepartment = $user->managedDepartments()->first();
         $departments = Department::where('is_active', true)->orderBy('name_ar')->get();
         $academicRanks = AcademicRank::where('is_active', true)->orderBy('order_level')->get();
 
-        return view('admin.account.index', compact('user', 'faculty', 'departments', 'academicRanks'));
+        return view('admin.account.index', compact('user', 'faculty', 'managedDepartment', 'departments', 'academicRanks'));
     }
 
     /**
@@ -34,9 +36,14 @@ class AdminAccountController extends Controller
     {
         $user = auth()->user();
 
+        $emailRules = ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)];
+        if ($user->facultyMember) {
+            $emailRules[] = Rule::unique('faculty_members', 'institutional_email')->ignore($user->facultyMember->id);
+        }
+
         $validated = $request->validate([
             'name'  => 'required|string|max:255',
-            'email' => 'required|email|max:255|unique:users,email,' . $user->id,
+            'email' => $emailRules,
             'phone' => 'nullable|string|max:30',
         ], [
             'name.required'  => $locale === 'ar' ? 'الاسم مطلوب' : 'Name is required.',
@@ -52,6 +59,10 @@ class AdminAccountController extends Controller
 
         if ($user->facultyMember) {
             $faculty = $user->facultyMember;
+            $nameParts = preg_split('/\s+/u', trim($validated['name']));
+            $faculty->first_name_ar = $nameParts[0] ?? $validated['name'];
+            $faculty->last_name_ar = count($nameParts) > 1 ? implode(' ', array_slice($nameParts, 1)) : '';
+            $faculty->institutional_email = $validated['email'];
             $faculty->phone_office = $request->phone;
             $faculty->save();
         }
@@ -124,6 +135,20 @@ class AdminAccountController extends Controller
             'last_name_en'     => ['nullable', 'string', 'max:80'],
         ]);
 
+        // Keep program coordinator's faculty profile unified with their managed program
+        $managedDepartment = $user->managedDepartments()->first();
+        if ($managedDepartment && !$user->isSuperAdmin()) {
+            $validated['department_id'] = $managedDepartment->id;
+        }
+
+        $titleAr = $validated['title_ar'] ?? 'د.';
+        $titleEn = $validated['title_en'] ?? match ($titleAr) {
+            'أ.د.' => 'Prof.',
+            'م.'   => 'Eng.',
+            'أ.'   => 'Mr.',
+            default => 'Dr.',
+        };
+
         // Extract or default Arabic and English names
         $trimmedName = trim($user->name);
         $nameParts = preg_split('/\s+/u', $trimmedName);
@@ -158,8 +183,8 @@ class AdminAccountController extends Controller
                 'first_name_en'        => $defaultFirstEn ?: 'Faculty',
                 'last_name_en'         => $defaultLastEn ?: 'Member',
                 'slug'                 => $slug,
-                'title_ar'             => $validated['title_ar'] ?? 'د.',
-                'title_en'             => $validated['title_en'] ?? 'Dr.',
+                'title_ar'             => $titleAr,
+                'title_en'             => $titleEn,
                 'gender'               => $validated['gender'],
                 'institutional_email'  => $user->email,
                 'phone_office'         => $user->phone,
@@ -184,8 +209,8 @@ class AdminAccountController extends Controller
                 'first_name_en'        => $defaultFirstEn ?: 'Faculty',
                 'last_name_en'         => $defaultLastEn ?: 'Member',
                 'slug'                 => $slug,
-                'title_ar'             => $validated['title_ar'] ?? 'د.',
-                'title_en'             => $validated['title_en'] ?? 'Dr.',
+                'title_ar'             => $titleAr,
+                'title_en'             => $titleEn,
                 'gender'               => $validated['gender'],
                 'institutional_email'  => $user->email,
                 'phone_office'         => $user->phone,

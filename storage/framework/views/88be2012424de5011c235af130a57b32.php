@@ -192,6 +192,12 @@
                             <?php echo e(app()->getLocale() === 'ar' ? ($member->department?->name_ar ?? 'غير محدد') : ($member->department?->name_en ?? 'Unassigned')); ?>
 
                         </span>
+                        <?php if($member->sub_specialization): ?>
+                            <div style="font-size:.76rem; color:#0284c7; font-weight:700; margin-top:.25rem; display:flex; align-items:center; gap:.3rem;">
+                                <i class="fas fa-microscope" style="font-size:.7rem;"></i>
+                                <span><?php echo e($member->sub_specialization); ?></span>
+                            </div>
+                        <?php endif; ?>
                     </td>
                     <td style="padding:1rem 1.25rem; font-size:.85rem; color:var(--navy);">
                         <span style="background:#f1f5f9; padding:.3rem .75rem; border-radius:8px; font-weight:600; border:1px solid #e2e8f0; display:inline-block;">
@@ -494,11 +500,11 @@
 
                     
                     <div>
-                        <label class="expert-label"><?php echo e(app()->getLocale() === 'ar' ? 'التخصص الأكاديمي (خيارات قاعدة البيانات)' : 'Academic Specialization (DB Registered)'); ?></label>
+                        <label class="expert-label"><?php echo e(app()->getLocale() === 'ar' ? 'التخصص الأكاديمي' : 'Academic Specialization'); ?></label>
                         <select id="add_specialization_id" name="specialization_id" class="expert-input" style="cursor:pointer;">
-                            <option value=""><?php echo e(app()->getLocale() === 'ar' ? '-- بدون تخصص / اختر من قاعدة البيانات --' : '-- None / Select Specialization --'); ?></option>
+                            <option value=""><?php echo e(app()->getLocale() === 'ar' ? '— بدون تخصص —' : '— No Specialization —'); ?></option>
                             <?php $__currentLoopData = $specializations ?? []; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $spec): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                                <option value="<?php echo e($spec->id); ?>" data-dept="<?php echo e($spec->department_id); ?>">
+                                <option value="<?php echo e($spec->id); ?>" data-dept="<?php echo e($spec->department_id); ?>" data-name-ar="<?php echo e($spec->name_ar); ?>" data-name-en="<?php echo e($spec->name_en); ?>">
                                     <?php echo e(app()->getLocale() === 'ar' ? $spec->name_ar : $spec->name_en); ?>
 
                                     <?php if($spec->department): ?> (<?php echo e(app()->getLocale() === 'ar' ? $spec->department->name_ar : $spec->department->code); ?>) <?php endif; ?>
@@ -645,11 +651,11 @@
 
                     
                     <div>
-                        <label class="expert-label"><?php echo e(app()->getLocale() === 'ar' ? 'التخصص الأكاديمي (خيارات قاعدة البيانات)' : 'Academic Specialization (DB Registered)'); ?></label>
+                        <label class="expert-label"><?php echo e(app()->getLocale() === 'ar' ? 'التخصص الأكاديمي' : 'Academic Specialization'); ?></label>
                         <select id="edit_specialization_id" name="specialization_id" class="expert-input" style="cursor:pointer;">
-                            <option value=""><?php echo e(app()->getLocale() === 'ar' ? '-- بدون تخصص / اختر من قاعدة البيانات --' : '-- None / Select Specialization --'); ?></option>
+                            <option value=""><?php echo e(app()->getLocale() === 'ar' ? '— بدون تخصص —' : '— No Specialization —'); ?></option>
                             <?php $__currentLoopData = $specializations ?? []; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $spec): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                                <option value="<?php echo e($spec->id); ?>" data-dept="<?php echo e($spec->department_id); ?>">
+                                <option value="<?php echo e($spec->id); ?>" data-dept="<?php echo e($spec->department_id); ?>" data-name-ar="<?php echo e($spec->name_ar); ?>" data-name-en="<?php echo e($spec->name_en); ?>">
                                     <?php echo e(app()->getLocale() === 'ar' ? $spec->name_ar : $spec->name_en); ?>
 
                                     <?php if($spec->department): ?> (<?php echo e(app()->getLocale() === 'ar' ? $spec->department->name_ar : $spec->department->code); ?>) <?php endif; ?>
@@ -780,33 +786,26 @@
 </div>
 
 <script>
-    // ── Dynamic Specialization Filter by Department ──
-    function filterSpecializationsByDept(deptSelectId, specSelectId, selectedSpecId) {
-        const deptEl = document.getElementById(deptSelectId);
+    // ── Specialization Selector (All DB Specializations Visible) ──
+    function filterSpecializationsByDept(deptSelectId, specSelectId, selectedSpecId, fallbackAr, fallbackEn) {
         const specEl = document.getElementById(specSelectId);
-        if (!deptEl || !specEl) return;
-        const currentDept = deptEl.value;
+        if (!specEl) return;
         Array.from(specEl.options).forEach(opt => {
-            if (!opt.value) {
-                opt.hidden = false;
-                opt.disabled = false;
-                return;
-            }
-            const optDept = opt.getAttribute('data-dept');
-            if (!optDept || optDept == currentDept) {
-                opt.hidden = false;
-                opt.disabled = false;
-            } else {
-                opt.hidden = true;
-                opt.disabled = true;
-            }
+            opt.hidden = false;
+            opt.disabled = false;
         });
-        if (selectedSpecId !== undefined) {
-            specEl.value = selectedSpecId;
-        } else {
-            if (specEl.selectedOptions[0] && specEl.selectedOptions[0].disabled) {
-                specEl.value = '';
-            }
+
+        if (selectedSpecId) {
+            specEl.value = String(selectedSpecId);
+        } else if (fallbackAr || fallbackEn) {
+            const match = Array.from(specEl.options).find(opt => {
+                const ar = (opt.getAttribute('data-name-ar') || '').trim();
+                const en = (opt.getAttribute('data-name-en') || '').trim();
+                return (fallbackAr && ar === fallbackAr.trim()) || (fallbackEn && en === fallbackEn.trim());
+            });
+            specEl.value = match ? match.value : '';
+        } else if (selectedSpecId !== undefined) {
+            specEl.value = '';
         }
     }
 
@@ -866,7 +865,7 @@
         document.getElementById('edit_academic_rank_id').value = member.academic_rank_id || '';
         document.getElementById('edit_profile_status').value = member.profile_status || 'published';
         document.getElementById('edit_email').value = member.email || '';
-        filterSpecializationsByDept('edit_department_id', 'edit_specialization_id', member.specialization_id || '');
+        filterSpecializationsByDept('edit_department_id', 'edit_specialization_id', member.specialization_id || '', member.sub_specialization_ar || '', member.sub_specialization_en || '');
         document.getElementById('editPasswordInput').value = '';
 
         modal.style.display = 'flex';

@@ -53,6 +53,16 @@ class FacultyMember extends Model
         ];
     }
 
+    public function scopeOrderByRankHierarchy(Builder $query): Builder
+    {
+        return $query
+            ->leftJoin('academic_ranks as ar_sort', 'faculty_members.academic_rank_id', '=', 'ar_sort.id')
+            ->select('faculty_members.*')
+            ->orderByRaw('COALESCE(ar_sort.order_level, 9999) ASC')
+            ->orderBy('faculty_members.first_name_ar', 'asc')
+            ->orderBy('faculty_members.last_name_ar', 'asc');
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
@@ -177,7 +187,17 @@ class FacultyMember extends Model
 
     public function getSubSpecializationAttribute(): ?string
     {
-        return app()->getLocale() === 'ar' ? $this->sub_specialization_ar : $this->sub_specialization_en;
+        $spec = $this->relationLoaded('specialization')
+            ? $this->specialization
+            : $this->specialization()->first();
+
+        if ($spec) {
+            return $spec->name;
+        }
+
+        return app()->getLocale() === 'ar'
+            ? ($this->sub_specialization_ar ?: $this->sub_specialization_en)
+            : ($this->sub_specialization_en ?: $this->sub_specialization_ar);
     }
 
     public function getPhotoUrlAttribute(): string

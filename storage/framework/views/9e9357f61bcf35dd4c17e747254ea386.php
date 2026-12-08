@@ -342,12 +342,12 @@
                             </td>
                             <td>
                                 <span style="font-size:.75rem; font-weight:800; background:#f0f9ff; color:#0369a1; padding:.22rem .55rem; border-radius:8px; border:1px solid #bae6fd; display:inline-block;">
-                                    <?php echo e($fac->department?->name_ar); ?>
+                                    <?php echo e(app()->getLocale() === 'ar' ? $fac->department?->name_ar : ($fac->department?->name_en ?? $fac->department?->name_ar)); ?>
 
                                 </span>
                             </td>
                             <td style="font-size:.82rem; font-weight:700; color:#334155;">
-                                <?php echo e($fac->academicRank?->name_ar ?? '—'); ?>
+                                <?php echo e((app()->getLocale() === 'ar' ? $fac->academicRank?->name_ar : ($fac->academicRank?->name_en ?? $fac->academicRank?->name_ar)) ?? '—'); ?>
 
                             </td>
                             <td style="text-align:center;">
@@ -387,11 +387,11 @@
                     <div class="m-card-body">
                         <div class="m-card-row">
                             <span class="m-card-label"><?php echo e(app()->getLocale() === 'ar' ? 'البرنامج:' : 'Program:'); ?></span>
-                            <span class="m-card-val"><?php echo e($fac->department?->name_ar); ?></span>
+                            <span class="m-card-val"><?php echo e(app()->getLocale() === 'ar' ? $fac->department?->name_ar : ($fac->department?->name_en ?? $fac->department?->name_ar)); ?></span>
                         </div>
                         <div class="m-card-row">
                             <span class="m-card-label"><?php echo e(app()->getLocale() === 'ar' ? 'الرتبة:' : 'Rank:'); ?></span>
-                            <span class="m-card-val"><?php echo e($fac->academicRank?->name_ar ?? '—'); ?></span>
+                            <span class="m-card-val"><?php echo e((app()->getLocale() === 'ar' ? $fac->academicRank?->name_ar : ($fac->academicRank?->name_en ?? $fac->academicRank?->name_ar)) ?? '—'); ?></span>
                         </div>
                     </div>
                     <div class="m-card-footer">
@@ -443,22 +443,22 @@
                             <td>
                                 <div style="display:flex; align-items:center; gap:.75rem;">
                                     <div class="member-avatar">
-                                        <?php echo e(Str::upper(Str::substr($fac->full_name_ar ?? 'A', 0, 1))); ?>
+                                        <?php echo e(Str::upper(Str::substr($fac->display_name ?? 'A', 0, 1))); ?>
 
                                     </div>
                                     <div>
-                                        <div style="font-weight:800; font-size:.88rem; color:#0f172a;"><?php echo e($fac->full_name_ar); ?></div>
+                                        <div style="font-weight:800; font-size:.88rem; color:#0f172a;"><?php echo e($fac->display_name); ?></div>
                                         <div style="font-size:.76rem; color:#64748b;" dir="ltr"><?php echo e($fac->institutional_email ?? $fac->user?->email); ?></div>
                                     </div>
                                 </div>
                             </td>
                             <td>
                                 <span style="font-size:.75rem; font-weight:800; background:#f0f9ff; color:#0369a1; padding:.22rem .55rem; border-radius:8px; border:1px solid #bae6fd; display:inline-block;">
-                                    <?php echo e($fac->department?->name_ar); ?>
+                                    <?php echo e(app()->getLocale() === 'ar' ? $fac->department?->name_ar : ($fac->department?->name_en ?? $fac->department?->name_ar)); ?>
 
                                 </span>
                             </td>
-                            <td style="font-size:.82rem; font-weight:700; color:#334155;"><?php echo e($fac->academicRank?->name_ar ?? '—'); ?></td>
+                            <td style="font-size:.82rem; font-weight:700; color:#334155;"><?php echo e((app()->getLocale() === 'ar' ? $fac->academicRank?->name_ar : ($fac->academicRank?->name_en ?? $fac->academicRank?->name_ar)) ?? '—'); ?></td>
                             <td>
                                 <?php if($fac->profile_status === 'published'): ?>
                                     <span class="badge badge-approved"><i class="fas fa-check"></i> <?php echo e(app()->getLocale() === 'ar' ? 'منشور' : 'Published'); ?></span>
@@ -498,9 +498,9 @@
                 <div class="m-card">
                     <div class="m-card-header">
                         <div style="display:flex; align-items:center; gap:.7rem;">
-                            <div class="member-avatar"><?php echo e(Str::upper(Str::substr($fac->full_name_ar ?? 'A', 0, 1))); ?></div>
+                            <div class="member-avatar"><?php echo e(Str::upper(Str::substr($fac->display_name ?? 'A', 0, 1))); ?></div>
                             <div>
-                                <div class="m-card-title"><?php echo e($fac->full_name_ar); ?></div>
+                                <div class="m-card-title"><?php echo e($fac->display_name); ?></div>
                                 <div class="m-card-sub" dir="ltr"><?php echo e($fac->institutional_email ?? $fac->user?->email); ?></div>
                             </div>
                         </div>
@@ -515,11 +515,11 @@
                     <div class="m-card-body">
                         <div class="m-card-row">
                             <span class="m-card-label"><?php echo e(app()->getLocale() === 'ar' ? 'البرنامج:' : 'Program:'); ?></span>
-                            <span class="m-card-val"><?php echo e($fac->department?->name_ar); ?></span>
+                            <span class="m-card-val"><?php echo e(app()->getLocale() === 'ar' ? $fac->department?->name_ar : ($fac->department?->name_en ?? $fac->department?->name_ar)); ?></span>
                         </div>
                         <div class="m-card-row">
                             <span class="m-card-label"><?php echo e(app()->getLocale() === 'ar' ? 'الرتبة:' : 'Rank:'); ?></span>
-                            <span class="m-card-val"><?php echo e($fac->academicRank?->name_ar ?? '—'); ?></span>
+                            <span class="m-card-val"><?php echo e((app()->getLocale() === 'ar' ? $fac->academicRank?->name_ar : ($fac->academicRank?->name_en ?? $fac->academicRank?->name_ar)) ?? '—'); ?></span>
                         </div>
                     </div>
                     <div class="m-card-footer">
@@ -566,7 +566,7 @@
                         </div>
                         <div>
                             <div style="font-weight:800; font-size:.88rem; color:#0f172a;"><?php echo e(app()->getLocale() === 'ar' ? $dept->name_ar : $dept->name_en); ?></div>
-                            <div style="font-size:.76rem; color:#64748b;"><?php echo e($dept->college?->name_ar ?? 'كلية الفجر'); ?></div>
+                            <div style="font-size:.76rem; color:#64748b;"><?php echo e(app()->getLocale() === 'ar' ? ($dept->college?->name_ar ?? 'كلية الفجر') : ($dept->college?->name_en ?? 'Al Fajr College')); ?></div>
                         </div>
                     </div>
                     <div style="display:flex; align-items:center; gap:.5rem;">

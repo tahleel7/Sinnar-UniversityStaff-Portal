@@ -614,12 +614,19 @@
                                     <i class="fas fa-building-columns" style="color:#0284c7; margin-left:4px;"></i>
                                     {{ app()->getLocale() === 'ar' ? 'البرنامج / القسم الأكاديمي *' : 'Academic Program *' }}
                                 </label>
-                                <select name="department_id" required class="expert-select">
-                                    <option value="">{{ app()->getLocale() === 'ar' ? '— اختر البرنامج الأكاديمي —' : '— Select Program —' }}</option>
-                                    @foreach($departments as $dept)
-                                        <option value="{{ $dept->id }}">{{ app()->getLocale() === 'ar' ? $dept->name_ar : $dept->name_en }}</option>
-                                    @endforeach
-                                </select>
+                                @if(isset($managedDepartment) && $managedDepartment && !$user->isSuperAdmin())
+                                    <input type="hidden" name="department_id" value="{{ $managedDepartment->id }}">
+                                    <select class="expert-select" disabled style="background:#f1f5f9 !important; cursor:not-allowed;">
+                                        <option value="{{ $managedDepartment->id }}" selected>{{ app()->getLocale() === 'ar' ? $managedDepartment->name_ar : $managedDepartment->name_en }}</option>
+                                    </select>
+                                @else
+                                    <select name="department_id" required class="expert-select">
+                                        <option value="">{{ app()->getLocale() === 'ar' ? '— اختر البرنامج الأكاديمي —' : '— Select Program —' }}</option>
+                                        @foreach($departments as $dept)
+                                            <option value="{{ $dept->id }}" {{ (isset($managedDepartment) && $managedDepartment?->id === $dept->id) ? 'selected' : '' }}>{{ app()->getLocale() === 'ar' ? $dept->name_ar : $dept->name_en }}</option>
+                                        @endforeach
+                                    </select>
+                                @endif
                             </div>
 
                             {{-- Academic Title --}}

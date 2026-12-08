@@ -21,8 +21,8 @@ class HomeController extends Controller
         ];
 
         $featuredFaculty = FacultyMember::where('profile_status', 'published')
-            ->with(['academicRank', 'department', 'researchInterests'])
-            ->latest('published_at')
+            ->with(['academicRank', 'department', 'specialization', 'researchInterests'])
+            ->orderByRankHierarchy()
             ->take(6)
             ->get();
 
